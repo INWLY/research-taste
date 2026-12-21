@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 *.pyo
 demo_figs/
+ref-figures/
+agent-memory/

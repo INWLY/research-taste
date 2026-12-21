@@ -6,23 +6,25 @@
 
 ## 1. Visual Style Presets & Multi-Engine Selection
 
-`researcher-taste` now supports **two first-class publication aesthetics**:
+`researcher-taste` now supports **three first-class publication aesthetics** — defaulting to **`paper-serif`** when true LaTeX/STIX mathematical typography and hairline print craftsmanship are desired:
 
 | Preset | Aesthetic Signature | Best For |
 | :--- | :--- | :--- |
-| **`cvpr-pastel`** *(Modern CVPR/ICLR/NeurIPS Oral)* | Soft Macaron/Morandi pastel containers (sage `#EDF6E8`, lavender `#F1EDF8`, peach `#FEF6E4`, sky `#EBF3FC`, rose `#FBEAEA`), deterministic subtle drop shadows, vertical gradient layer bars, pure-vector 🔥/❄️/✓/✗/💡/🤖 icons, rounded orthogonal & S-curve arrows, soft ribbon arrows, zoomed micro-circuit insets, radar charts, shaded-corner bubble frontiers, and deep-navy hero + hatched ablation bars. | Main architecture pipelines (Fig. 2), multi-stage training diagrams, multi-benchmark comparisons, posters & teasers. |
-| **`kaiming-minimal`** *(Classic ResNet/GroupNorm/MAE)* | Flat white canvas, zero shadows, crimson `#C44E52` vs. academic blue `#2B6CB0` high-contrast curves, direct inline labels, and clean 3D isometric tensor cubes. | Page-1 myth-killer diagnostics, controlled scaling curves, ablation matrices, ultra-clean conceptual comparisons. |
+| **`paper-serif`** *(Flagship NeurIPS/ICML/CVPR PDF — default for math-heavy papers)* | True **Times/STIX serif + native LaTeX `mathtext`**, hairline `0.65pt` spines, borderless/hairline pastel blocks (`#B9E3FB` ice blue, `#FCD3DD` rose pink, `#DFF2E4` sage, `#F7F1D5` cream, `#1B4F72` steel navy), stacked translucent feature slabs (`H`, `Z`), evolving matrix grids, gradient recurrent bars, dual stop-grad glyphs (`--×-- sg` / `⊘`), **live embedded 2D phase plots**, hollow white-filled markers, logit accuracy axes, horizontal speedup arrows (`7× fewer iterations`, `345× fewer FLOPs`), radial metric bars, 3D PCA geometry, and broken-axis dot-whisker plots. | Mathematical mechanism diagrams, unrolled flow/diffusion figures, rigorous scaling laws, error decomposition & calibration suites, real-world robotics/multimodal evaluations. |
+| **`cvpr-pastel`** *(Modern CVPR/ICLR Oral Teasers & Pipelines)* | Soft Macaron/Morandi pastel containers, deterministic subtle drop shadows, vertical gradient layer bars, pure-vector trainable/frozen/bulb/robot icons, smooth S-curve cross-layer injection arrows, ribbon arrows, zoomed gate insets, radar charts, shaded-corner bubble frontiers, and deep-navy hero + hatched ablation bars. | High-level system pipelines, multi-stage training frameworks, posters & teasers. |
+| **`kaiming-minimal`** *(Classic ResNet/GroupNorm/MAE)* | Flat white canvas, zero shadows, crimson `#C44E52` vs. academic blue `#2B6CB0` high-contrast curves, direct inline labels, and clean 3D isometric tensor cubes. | Page-1 myth-killer diagnostics, controlled scaling sweeps, ablation matrices, minimal conceptual comparisons. |
 
 ### Multi-Engine Selection Matrix
 
 | Visual Need | Best Engine in This Skill | Output Formats |
 | :--- | :--- | :--- |
-| **Quantitative data plots** (curves, error bands, Pareto/bubble frontiers, radar charts, hero+hatched bars, ablation deltas, distance matrices, density scatter, zoom insets) | [scripts/kaiming_plot_kit.py](../scripts/kaiming_plot_kit.py) (v3 Matplotlib engine) | `.pdf` + `.svg` + 300-DPI `.png` |
-| **ML/AI architecture, multi-stage & 3D tensor diagrams** (Macaron containers, gradient layer bars, token rows, feature slabs, ribbon arrows, vector icons, zoomed gate insets, GroupNorm 3D cubes, MAE patch grids & trapezoids) | [scripts/kaiming_diagram_kit.py](../scripts/kaiming_diagram_kit.py) (v2 SVG engine) + `resvg_py` | Editable `.svg` + crisp 2× `.png` |
+| **LaTeX-math architecture & mechanism diagrams** (SADL demand–supply & overview, Looped Flows unrolling, Wavelet Video multi-stage pipelines, feature slabs, gradient latent bars, evolving heatmaps, waveforms, distribution circles, live embedded phase diagrams) | [scripts/paper_arch_kit.py](../scripts/paper_arch_kit.py) (v2 STIX Serif Matplotlib vector engine: `--demo`, `--more`, `--all`) | `.pdf` + `.svg` + 300-DPI `.png` |
+| **Quantitative data plots & multi-panel suites** (EBR hollow-marker/logit speedup curves, ACTUS grouped bars/stacked decomposition/broken-axis CI dot-whisker, AuEmoChat circular radial metric bars, SADL 3D PCA, Morandi PCA biplots with misty KDE wash & radiating loadings, floating 3D neural geometry manifolds with ground shadows, theory subspace projections, streaming alarms, entropy contours, Morandi t-SNE & UMAP embedding distributions, plus error bands, Pareto/bubble frontiers, radar, hero bars, diverging ablation bars, heatmaps) | [scripts/kaiming_plot_kit.py](../scripts/kaiming_plot_kit.py) (v7 Matplotlib engine: `apply_paper_serif_style()`, `MORANDI_PALETTES`, `--academic`, `--more-academic`, `--embeddings`, `--neural-geometry`, `--all`) | `.pdf` + `.svg` + 300-DPI `.png` |
+| **Modern pastel SVG pipelines & 3D tensor cubes** (Macaron containers, gradient layer bars, vector icons, ribbon arrows, zoomed insets, GroupNorm 3D cubes, MAE patch grids) | [scripts/kaiming_diagram_kit.py](../scripts/kaiming_diagram_kit.py) (v2 SVG engine) + `resvg_py` | Editable `.svg` + crisp 2× `.png` |
 | **Hybrid Teasers / Posters with real photos or mascots** | Generate isolated clean illustration (or crop real dataset thumbnails) → embed directly inside vector SVG via `DiagramCanvas.add_embedded_image()` (base64 rounded `<clipPath>`) — **never** ask an image model to draw text, formulas, or axes | Editable `.svg` + high-res `.png` |
 | **Static side-by-side paradigm template** | [templates/conceptual_side_by_side.svg](../templates/conceptual_side_by_side.svg) | Editable `.svg` |
 | **LaTeX-native math/geometry diagrams** | [templates/tikz_diagram.tex](../templates/tikz_diagram.tex) | Vector PDF via `pdflatex` |
-| **Multi-subtable ablation grids & PyTorch pseudocode** | [templates/ablation_subtable.tex](../templates/ablation_subtable.tex), [templates/algorithm_pytorch.tex](../templates/algorithm_pytorch.tex) | `booktabs` + `colortbl` / highlighted `lstlisting` LaTeX |
+| **Multi-subtable ablation grids, color-coded delta tables & PyTorch pseudocode** | [templates/ablation_subtable.tex](../templates/ablation_subtable.tex), [templates/results_delta_table.tex](../templates/results_delta_table.tex), [templates/algorithm_pytorch.tex](../templates/algorithm_pytorch.tex) | `booktabs` + `colortbl` (+ `multirow`/`graphicx`/`array`) / highlighted `lstlisting` LaTeX |
 
 ---
 
@@ -43,12 +45,31 @@
 ### Archetype 4: Compact Multi-Subtable Ablation Grid
 - **Examples**: MAE Table 1 (2×3 six subtables); Mask R-CNN Table 2 (five subtables).
 - **Rules**: Use `booktabs` — **strictly zero vertical lines**; scope `\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}\setlength{\extrarowheight}{1.5pt}` inside `table*` so `\rowcolor{baselinecolor}` meets rules cleanly without clipping descenders; use `\usepackage{colortbl}` when `xcolor` is preloaded; state *"Default settings are marked in \colorbox{baselinecolor}{gray}."* in the main caption; bold tied optima consistently.
+- **Color-coded delta comparison variant (`results_delta_table.tex`)**: For main benchmark tables comparing against a Frozen baseline and **Ours**, adapt [templates/results_delta_table.tex](../templates/results_delta_table.tex) (`\poscell` soft blue, `\negcell` soft rose, `\ci{...}` muted gray 95% bootstrap CI, rotated vertical group headers via `multirow` + `graphicx`, and highlighted `\rowcolor{ourrow}` for Ours — still strictly zero vertical lines).
 
-### Archetype 5: Multi-Panel Data Showcase (v3 Primitives)
+### Archetype 5: Multi-Panel Data Showcase (v7 Primitives)
+- **Paper-serif v7 academic primitives in `kaiming_plot_kit.py`** (`--academic` / `--more-academic` / `--embeddings` / `--neural-geometry` / `--all`):
+  - `apply_paper_serif_style()` — Times/STIX serif + native LaTeX `mathtext` + hairline `0.65pt` print styling.
+  - `plot_scaling_speedup(ax, series, speedup_arrows=..., logit_y=True)` — hollow white-filled markers, capped error bars, non-linear logit accuracy axis (`90..99.98%`), and horizontal double-headed speedup arrows (`7× fewer iterations`, `345× fewer FLOPs`).
+  - `plot_grouped_bars_academic(ax, groups, series)` & `plot_stacked_decomp(ax, row_labels, segments)` — ACTUS-style steel-navy/sky/slate/white grouped bars & 100% horizontal error decomposition.
+  - `plot_radial_metric_bars(ax, sectors, rate_labels, rate_colors)` — AuEmoChat-style circular multi-metric radial bar chart with bold blue optima.
+  - `plot_dot_whisker_broken(fig, gs_slot, rows, noise_floor=...)` — broken-axis median + 95% bootstrap CI plot with shaded `noise floor` and right-edge reduction labels.
+  - `plot_pca3d_clean(ax, clusters)` — minimal white-pane 3D representation geometry scatter.
+  - `draw_subspace_projection_diagram(ax)` — geometric tangent/subspace projection diagram illustrating Jacobian & residual components (`J_t G_1`, `J_t G_2`, `J_t \delta`).
+  - `plot_streaming_alarm(ax, ...)` — online shift-detection & Cramér–Rao bound tracking chart (`\hat{\theta}_{\mathrm{rot}} \pm 2\sigma_{\mathrm{CR}}`, alarm/shift markers).
+  - `plot_entropy_contours(ax, ...)` — 2D Gaussian-mixture / consensus-entropy contour diagnostic panels with epoch readouts.
+  - `plot_embedding_projection(ax, clusters, ...)` — 2D t-SNE / UMAP cluster scatter with optional Morandi misty radial `density_wash` (`"rose"`/`"sage"`/`"ochre"`/`"slate"`), pure-NumPy KDE density contours, centroid diamonds, hollow target-domain markers, Nature/NeurIPS-style corner L-axes, and hairline metric badge (`Sil.` / `kNN` / `MMD`).
+  - `plot_umap_manifold(fig, ax, x, y, values, ...)` — continuous UMAP latent manifold colored by the Morandi editorial ramp (`#5B7B95 → #7D9B84 → #D9C37E → #C96868`) with subtle global density contours, dashed geodesic drift arrow, corner L-axes, and matched-height colorbar.
+  - `MORANDI_PALETTES` & `get_density_wash_cmap(tint)` — curated `"rose_sage"`, `"sage_mist"`, and `"pastel_editorial"` palettes plus soft misty KDE density wash colormaps (`"rose"`, `"sage"`, `"ochre"`, `"slate"`).
+  - `plot_pca_biplot(fig, ax, clusters, loadings, ...)` — Morandi PCA biplot with misty radial KDE wash, ultra-fine topographic contour hairlines, dashed zero crosshairs, radiating loading vectors with white-haloed feature names, and slender right-side `Density` colorbar + dot legend.
+  - `plot_neural_geometry_3d(ax, points, ...)` — frameless floating 3D neural geometry manifold (`computed_zorder=False`) with soft tilted floor plane, two-layer projected ambient-occlusion ground shadow, optional sequential/drop connecting threads, and tracked uppercase caption.
+- **Paper-serif v2 architecture primitives in `paper_arch_kit.py`** (`--demo` / `--more` / `--all`):
+  - `ArchCanvas`, `add_math_box()`, `add_tensor_slabs()`, `add_gradient_state_bar()`, `add_matrix_grid()`, `add_stop_grad_circle()`, and `add_arrow(..., stop_grad="cross"|"circle")` with seamless embedded live Matplotlib phase plots.
+  - v2 additions: `add_dashed_column()`, `add_eq_pill()`, `add_mini_waveform()`, `add_distribution_circle()`, and `add_chevron_connector()` for multi-stage pipelines and overview diagrams.
 - **Classic v2 primitives in `kaiming_plot_kit.py`**:
   - `plot_error_band(ax, x, mean, std, color)` — multi-seed mean ± 1σ shaded bands.
   - `plot_pareto_frontier(ax, families, ...)` — log-FLOPs/latency vs. accuracy trajectories with scale markers (`S/B/L/H`).
-  - `plot_ablation_delta(ax, labels, deltas, ...)` — horizontal lollipop/bar delta chart anchored at `x=0`.
+  - `plot_ablation_delta(ax, labels, deltas, ...)` — horizontal diverging bar chart anchored at `x=0` (`style="bar"` default for crisp readability without lollipop dot clutter).
   - `plot_distance_matrix(fig, ax, mat, block_splits=...)` — block-structured heatmap with `add_matched_colorbar()`.
   - `plot_density_scatter(ax, x, y, ...)` — pure-NumPy Gaussian-smoothed contour scatter.
 - **Modern CVPR editorial v3 primitives in `kaiming_plot_kit.py`**:
@@ -115,4 +136,4 @@ After generating **any** Matplotlib plot or SVG diagram, execute this loop befor
 
 - **Data Plots**: Runnable Python script importing `kaiming_plot_kit.py` (resolved via skill `scripts/` path), exported `.pdf` + `.svg` + `.png`, visually verified `.png`, plus a 3-part caption.
 - **Architecture / Tensor Diagrams**: Runnable Python script importing `kaiming_diagram_kit.py` (or standalone `tikz_diagram.tex`), rasterized with `resvg_py`, visually verified `.png`, plus a 3-part caption.
-- **LaTeX Tables & Pseudocode**: Adapted from `ablation_subtable.tex` / `algorithm_pytorch.tex`, zero vertical lines (`|`), zero invented numbers (`XX.X` placeholders), and required preamble packages listed.
+- **LaTeX Tables & Pseudocode**: Adapted from `ablation_subtable.tex` / `results_delta_table.tex` / `algorithm_pytorch.tex`, zero vertical lines (`|`), zero invented numbers (`XX.X` placeholders), and required preamble packages listed.

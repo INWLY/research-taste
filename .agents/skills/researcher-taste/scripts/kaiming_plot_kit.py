@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-kaiming_plot_kit.py (v2) — Publication-grade Matplotlib plotting engine
+kaiming_plot_kit.py (v7) — Publication-grade Matplotlib plotting engine
 inspired by Kaiming He's visual aesthetic (ResNet, GroupNorm, MoCo, MAE, JiT)
 and top-tier CVPR/NeurIPS/Nature typography standards.
 
@@ -30,8 +30,10 @@ import matplotlib as mpl
 import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.patches import FancyArrowPatch
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 from mpl_toolkits.axes_grid1.inset_locator import mark_inset
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import numpy as np
 
 __all__ = [
@@ -41,6 +43,7 @@ __all__ = [
     "COL_WIDTH_DOUBLE",
     "GRID_ALPHA",
     "apply_kaiming_style",
+    "apply_paper_serif_style",
     "get_sequential_cmap",
     "get_diverging_cmap",
     "style_axes",
@@ -60,11 +63,32 @@ __all__ = [
     "plot_radar_chart",
     "plot_bubble_frontier",
     "plot_hero_bars",
+    "plot_scaling_speedup",
+    "plot_grouped_bars_academic",
+    "plot_stacked_decomp",
+    "plot_radial_metric_bars",
+    "plot_dot_whisker_broken",
+    "plot_pca3d_clean",
+    "draw_subspace_projection_diagram",
+    "plot_streaming_alarm",
+    "plot_entropy_contours",
+    "MORANDI_PALETTES",
+    "get_density_wash_cmap",
+    "plot_embedding_projection",
+    "plot_umap_manifold",
+    "plot_pca_biplot",
+    "plot_neural_geometry_3d",
     "save_figure",
     "plot_myth_killer_demo",
     "plot_sweet_spot_demo",
     "plot_data_gallery_demo",
     "plot_cvpr_showcase_demo",
+    "plot_exp_scaling_ebr_demo",
+    "plot_exp_radial_multimodal_demo",
+    "plot_exp_theory_geometry_demo",
+    "plot_exp_streaming_diagnostics_demo",
+    "plot_exp_tsne_umap_demo",
+    "plot_exp_pca_neural_geometry_demo",
 ]
 
 # Muted academic color palette + modern CVPR editorial accents (Single Source of Truth)
@@ -101,8 +125,15 @@ COL_WIDTH_DOUBLE = 6.875  # inches (CVPR/ICCV/ECCV/NeurIPS double column)
 GRID_ALPHA = 0.45         # Subtle dashed horizontal grid opacity
 
 
-def apply_kaiming_style(base_font_size: float = 8.0) -> None:
-    """Configure Matplotlib rcParams for crisp, publication-grade ML conference plots."""
+def apply_kaiming_style(base_font_size: float = 8.0, preset: str = "sans") -> None:
+    """Configure Matplotlib rcParams for crisp, publication-grade ML conference plots.
+
+    Pass ``preset="serif"`` (or call ``apply_paper_serif_style()``) for authentic
+    LaTeX/NeurIPS/ICML Times + STIX math typography.
+    """
+    if preset == "serif":
+        apply_paper_serif_style(base_font_size=base_font_size)
+        return
     mpl.rcParams.update({
         "font.family": "sans-serif",
         "font.sans-serif": ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"],
@@ -143,6 +174,54 @@ def apply_kaiming_style(base_font_size: float = 8.0) -> None:
         "savefig.pad_inches": 0.05,
         "savefig.facecolor": "white",
         "pdf.fonttype": 42,   # Embed editable TrueType fonts in PDF/PS
+        "ps.fonttype": 42,
+        "svg.fonttype": "none",
+    })
+
+
+def apply_paper_serif_style(base_font_size: float = 8.0) -> None:
+    """Configure authentic LaTeX / NeurIPS / ICML serif + STIX math print typography."""
+    mpl.rcParams.update({
+        "font.family": "serif",
+        "font.serif": ["Times New Roman", "STIXGeneral", "DejaVu Serif"],
+        "mathtext.fontset": "stix",
+        "font.size": base_font_size,
+        "axes.titlesize": base_font_size + 0.5,
+        "axes.titleweight": "bold",
+        "axes.titlepad": 5.0,
+        "axes.labelsize": base_font_size,
+        "axes.labelpad": 3.5,
+        "axes.edgecolor": "#1F2937",
+        "axes.linewidth": 0.65,
+        "axes.labelcolor": "#1F2937",
+        "xtick.labelsize": base_font_size - 0.8,
+        "ytick.labelsize": base_font_size - 0.8,
+        "xtick.color": "#1F2937",
+        "ytick.color": "#1F2937",
+        "xtick.direction": "out",
+        "ytick.direction": "out",
+        "xtick.major.width": 0.6,
+        "ytick.major.width": 0.6,
+        "xtick.major.size": 2.4,
+        "ytick.major.size": 2.4,
+        "xtick.minor.size": 1.4,
+        "ytick.minor.size": 1.4,
+        "legend.frameon": False,
+        "legend.fontsize": base_font_size - 0.9,
+        "lines.linewidth": 1.35,
+        "lines.solid_capstyle": "round",
+        "grid.color": "#E5E9F0",
+        "grid.linestyle": "-",
+        "grid.linewidth": 0.55,
+        "grid.alpha": 0.95,
+        "figure.dpi": 150,
+        "figure.facecolor": "white",
+        "axes.facecolor": "white",
+        "savefig.dpi": 300,
+        "savefig.bbox": "tight",
+        "savefig.pad_inches": 0.05,
+        "savefig.facecolor": "white",
+        "pdf.fonttype": 42,
         "ps.fonttype": 42,
         "svg.fonttype": "none",
     })
@@ -604,9 +683,9 @@ def plot_ablation_delta(
     pos_color: Optional[str] = None,
     neg_color: Optional[str] = None,
     xlabel: str = "Δ Top-1 Accuracy",
-    style: str = "lollipop",
+    style: str = "bar",
 ) -> None:
-    """Horizontal delta chart anchored at 0 showing causal ablation impact clearly."""
+    """Horizontal diverging bar chart anchored at 0 showing causal ablation impact clearly."""
     style_axes(ax, grid_axis="x")
     pcol = pos_color or PALETTE["teal"]
     ncol = neg_color or PALETTE["crimson"]
@@ -615,15 +694,13 @@ def plot_ablation_delta(
     d_arr = np.asarray(deltas, dtype=float)
     max_abs = max(float(np.max(np.abs(d_arr))), 0.5)
 
-    ax.axvline(0.0, color=PALETTE["charcoal"], lw=0.95, zorder=2)
-
     for yi, dv in zip(y_pos, d_arr):
         col = pcol if dv >= 0 else ncol
-        if style == "bar":
-            ax.barh(yi, dv, height=0.56, color=col, alpha=0.85, edgecolor="none", zorder=3)
-        else:
+        if style == "lollipop":
             ax.hlines(yi, 0.0, dv, color=col, lw=2.1, zorder=3)
             ax.scatter([dv], [yi], s=44, color=col, edgecolor="white", linewidth=0.8, zorder=4)
+        else:
+            ax.barh(yi, dv, height=0.58, color=col, alpha=0.88, edgecolor=col, linewidth=0.6, zorder=3)
 
         txt = f"{dv:+.1f}{unit}" if dv != 0 else f"0.0{unit}"
         dx_pad = 0.045 * max_abs if dv >= 0 else -0.045 * max_abs
@@ -635,9 +712,11 @@ def plot_ablation_delta(
         )
         t.set_path_effects(_text_halo(2.0, "white"))
 
+    ax.axvline(0.0, color=PALETTE["charcoal"], lw=0.95, zorder=4)
+
     ax.set_yticks(y_pos)
     ax.set_yticklabels(labels, fontsize=mpl.rcParams["font.size"] - 0.7)
-    ax.set_xlim(-1.42 * max_abs, 1.42 * max_abs)
+    ax.set_xlim(-1.45 * max_abs, 1.45 * max_abs)
     ax.set_ylim(-0.65, len(labels) - 0.35)
     ax.spines["left"].set_visible(False)
     ax.tick_params(axis="y", length=0, pad=5)
@@ -907,7 +986,7 @@ def plot_data_gallery_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     add_panel_label(ax, "b", x=-0.16, y=1.05)
 
     # ------------------------------------------------------------------
-    # (c) Controlled Ablation Delta Lollipop Chart
+    # (c) Controlled Ablation Diverging Delta Bars
     # ------------------------------------------------------------------
     ax = axes[1, 0]
     labels = [
@@ -921,7 +1000,7 @@ def plot_data_gallery_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     deltas = [1.4, 0.9, 0.3, -1.1, -1.7, -2.4]
     plot_ablation_delta(
         ax, labels, deltas, baseline_label="83.5%", unit="%",
-        xlabel="Δ Top-1 Acc", style="lollipop",
+        xlabel="Δ Top-1 Acc", style="bar",
     )
     ax.set_title("Single-Factor Ablation Impact")
     add_panel_label(ax, "c", x=-0.44, y=1.05)
@@ -951,7 +1030,7 @@ def plot_data_gallery_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     fig.subplots_adjust(left=0.10, right=0.95, top=0.91, bottom=0.145, wspace=0.40, hspace=0.42)
     fig.text(
         0.5, 0.018,
-        "Illustrative synthetic data generated with scripts/kaiming_plot_kit.py (v2) — all four panels share unified design tokens.",
+        "Illustrative synthetic data generated with scripts/kaiming_plot_kit.py (v6) — all four panels share unified design tokens.",
         ha="center", va="bottom", fontsize=6.5, color=PALETTE["slate"], style="italic",
     )
     if save_stem is not None:
@@ -1283,12 +1362,1636 @@ def plot_cvpr_showcase_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     return fig
 
 
+# =============================================================================
+# v4 Academic Paper-Serif Primitives (EBR / ACTUS / AuEmoChat / SADL Style)
+# =============================================================================
+
+def _logit_pct_fwd(p: np.ndarray) -> np.ndarray:
+    """Smooth monotone logit transform for accuracy (%) in (0, 100)."""
+    p_clip = np.clip(np.asarray(p, dtype=float) / 100.0, 1e-5, 1.0 - 1e-5)
+    return np.log(p_clip / (1.0 - p_clip))
+
+
+def plot_scaling_speedup(
+    ax: plt.Axes,
+    series: Sequence[Dict[str, Any]],
+    speedup_arrows: Sequence[Dict[str, Any]] = (),
+    x_ticks: Optional[Sequence[float]] = None,
+    x_log: bool = True,
+    logit_y: bool = False,
+    y_ticks_pct: Sequence[float] = (90, 95, 98, 99, 99.5, 99.8, 99.9, 99.98),
+    xlabel: str = "Iterations",
+    ylabel: str = "Exact accuracy (%)",
+) -> None:
+    """EBR Fig. 4 & 5-style scaling curve with hollow markers, error bars & speedup arrows.
+
+    Each series dict:
+        {"name": str, "x": seq, "y": seq, "err": seq (opt), "color": str,
+         "marker": str (opt), "ls": str (opt), "lw": float (opt), "fill": bool (opt)}
+    Each speedup_arrow dict:
+        {"x1": float, "x2": float, "y": float (in %), "label": str, "dy": float (pts, opt)}
+    """
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.grid(True, which="major", color="#E5E9F0", lw=0.55)
+    ax.set_axisbelow(True)
+
+    y_fn = _logit_pct_fwd if logit_y else (lambda v: np.asarray(v, dtype=float))
+
+    for s in series:
+        xs = np.asarray(s["x"], dtype=float)
+        ys_raw = np.asarray(s["y"], dtype=float)
+        ys = y_fn(ys_raw)
+        col = s["color"]
+        mk = s.get("marker", "o")
+        ls = s.get("ls", "-")
+        lw = s.get("lw", 1.35)
+        mfc = col if s.get("fill", False) else "white"
+
+        if s.get("err") is not None:
+            err_raw = np.asarray(s["err"], dtype=float)
+            if logit_y:
+                y_lo = ys - y_fn(np.clip(ys_raw - err_raw, 0.01, 99.995))
+                y_hi = y_fn(np.clip(ys_raw + err_raw, 0.01, 99.995)) - ys
+                yerr = np.vstack([y_lo, y_hi])
+            else:
+                yerr = err_raw
+            ax.errorbar(
+                xs, ys, yerr=yerr, color=col, fmt=mk, ls=ls, lw=lw,
+                mfc=mfc, mec=col, mew=1.05, ms=4.3,
+                elinewidth=0.72, capsize=2.0, capthick=0.65,
+                label=s["name"], zorder=4 if s.get("hero") else 3,
+            )
+        else:
+            ax.plot(
+                xs, ys, color=col, marker=mk, ls=ls, lw=lw,
+                mfc=mfc, mec=col, mew=1.05, ms=4.3,
+                label=s["name"], zorder=4 if s.get("hero") else 3,
+            )
+
+    if x_log:
+        ax.set_xscale("log")
+    if x_ticks is not None:
+        ax.set_xticks(x_ticks)
+        ax.set_xticklabels([f"{t:g}" for t in x_ticks])
+        ax.xaxis.set_minor_locator(mpl.ticker.NullLocator())
+
+    if logit_y:
+        yt_vals = y_fn(np.asarray(y_ticks_pct, dtype=float))
+        ax.set_yticks(yt_vals)
+        ax.set_yticklabels([f"{t:g}" for t in y_ticks_pct])
+        ax.set_ylim(float(yt_vals[0]) - 0.15, float(yt_vals[-1]) + 0.25)
+
+    for sp in speedup_arrows:
+        yp = float(y_fn(np.asarray([sp["y"]]))[0])
+        x1, x2 = float(sp["x1"]), float(sp["x2"])
+        ax.annotate(
+            "", xy=(x2, yp), xytext=(x1, yp),
+            arrowprops=dict(arrowstyle="<->", color="#1F2937", lw=0.85, mutation_scale=7.5, shrinkA=0, shrinkB=0),
+            zorder=5,
+        )
+        xm = np.sqrt(x1 * x2) if x_log else 0.5 * (x1 + x2)
+        ax.annotate(
+            sp["label"], xy=(xm, yp), xytext=(0, sp.get("dy", 4.5)),
+            textcoords="offset points", ha="center", va="bottom",
+            fontsize=mpl.rcParams["font.size"] - 1.1, fontweight="bold", color="#1F2937",
+            path_effects=_text_halo(2.2, "white"), zorder=6,
+        )
+
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+
+
+def plot_grouped_bars_academic(
+    ax: plt.Axes,
+    groups: Sequence[str],
+    series: Sequence[Dict[str, Any]],
+    ylabel: str = "AUROC, $n=20$",
+    ylim: Optional[Tuple[float, float]] = None,
+) -> None:
+    """ACTUS Fig. 4a/5d-style crisp grouped bar chart with steel-navy/sky/slate palette."""
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.grid(True, axis="y", color="#E5E9F0", lw=0.55)
+    ax.set_axisbelow(True)
+
+    ng = len(groups)
+    ns = len(series)
+    x = np.arange(ng, dtype=float)
+    total_w = 0.76
+    bw = total_w / ns
+    for i, s in enumerate(series):
+        offset = -0.5 * total_w + (i + 0.5) * bw
+        vals = np.asarray(s["values"], dtype=float)
+        err = s.get("err")
+        ec = s.get("edge", "#475569" if s["color"].lower() in ("#ffffff", "white") else "none")
+        ax.bar(
+            x + offset, vals, width=bw * 0.88,
+            color=s["color"], edgecolor=ec, linewidth=0.55 if ec != "none" else 0.0,
+            yerr=err, error_kw=dict(ecolor="#334155", elinewidth=0.6, capsize=1.5, capthick=0.55),
+            label=s["name"], zorder=3,
+        )
+    ax.set_xticks(x)
+    ax.set_xticklabels(groups)
+    if ylim is not None:
+        ax.set_ylim(*ylim)
+    ax.set_ylabel(ylabel)
+
+
+def plot_stacked_decomp(
+    ax: plt.Axes,
+    row_labels: Sequence[str],
+    segments: Sequence[Dict[str, Any]],
+    xlabel: str = "Share of total shift loss (%)",
+) -> None:
+    """ACTUS Fig. 5b-style 100% horizontal stacked error-decomposition bar chart."""
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.grid(True, axis="x", color="#E5E9F0", lw=0.5)
+    ax.set_axisbelow(True)
+
+    y = np.arange(len(row_labels))[::-1]
+    left = np.zeros(len(row_labels), dtype=float)
+    totals = np.zeros(len(row_labels), dtype=float)
+    for seg in segments:
+        totals += np.asarray(seg["values"], dtype=float)
+
+    for seg in segments:
+        raw = np.asarray(seg["values"], dtype=float)
+        pct = 100.0 * raw / np.maximum(totals, 1e-9)
+        ax.barh(y, pct, left=left, height=0.52, color=seg["color"], edgecolor="white", linewidth=0.8, label=seg["name"], zorder=3)
+        tcol = seg.get("text_color", "white" if seg["color"].lower() in ("#1b4f72", "#1f2937", "#1b3b6f") else "#1F2937")
+        for yi, li, pi, rv in zip(y, left, pct, raw):
+            if pi >= 11.0:
+                ax.text(
+                    li + 0.5 * pi, yi, f"{rv:.1f}",
+                    ha="center", va="center", fontsize=mpl.rcParams["font.size"] - 1.3,
+                    color=tcol, fontweight="bold" if tcol == "white" else "normal", zorder=4,
+                )
+        left += pct
+
+    ax.set_yticks(y)
+    ax.set_yticklabels(row_labels)
+    ax.set_xlim(0, 100)
+    ax.set_xticks([0, 50, 100])
+    ax.set_xlabel(xlabel)
+
+
+def plot_radial_metric_bars(
+    ax: plt.Axes,
+    sectors: Sequence[Dict[str, Any]],
+    rate_labels: Sequence[str],
+    rate_colors: Sequence[str],
+    inner_r: float = 0.36,
+    outer_r: float = 1.0,
+) -> None:
+    """AuEmoChat Fig. 3-style circular multi-metric radial bar chart.
+
+    Each sector dict:
+        {"name": str, "values": Sequence[float], "vmin": float, "vmax": float,
+         "ticks": Tuple[float, float], "best_mode": "max"|"min", "fmt": str (opt)}
+    """
+    n_sec = len(sectors)
+    n_bars = len(rate_labels)
+    ax.set_theta_offset(np.pi / 2)
+    ax.set_theta_direction(-1)
+    ax.set_ylim(0, outer_r + 0.44)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.spines["polar"].set_visible(False)
+    ax.grid(False)
+
+    sec_span = 2 * np.pi / n_sec
+    bar_pad = 0.14 * sec_span
+    usable = sec_span - 2 * bar_pad
+    bw = usable / n_bars
+
+    # Concentric subtle rings
+    th_all = np.linspace(0, 2 * np.pi, 240)
+    for frac in (0.0, 0.33, 0.67, 1.0):
+        rr = inner_r + frac * (outer_r - inner_r)
+        ax.plot(th_all, np.full_like(th_all, rr), color="#94A3B8" if frac in (0.0, 1.0) else "#CBD5E1", lw=0.65 if frac in (0.0, 1.0) else 0.45, ls="-" if frac in (0.0, 1.0) else "--", zorder=1)
+
+    for si, sec in enumerate(sectors):
+        a0 = si * sec_span
+        a_mid = a0 + 0.5 * sec_span
+        # Dashed sector divider
+        ax.plot([a0, a0], [inner_r - 0.03, outer_r + 0.06], color="#94A3B8", lw=0.65, ls="--", zorder=2)
+
+        vals = np.asarray(sec["values"], dtype=float)
+        vmin, vmax = float(sec["vmin"]), float(sec["vmax"])
+        fmt = sec.get("fmt", "{:.2f}")
+        best_idx = int(np.argmax(vals)) if sec.get("best_mode", "max") == "max" else int(np.argmin(vals))
+
+        for bi, (v, col) in enumerate(zip(vals, rate_colors)):
+            ang = a0 + bar_pad + (bi + 0.5) * bw
+            norm = np.clip((v - vmin) / max(vmax - vmin, 1e-9), 0.08, 1.0)
+            bar_h = norm * (outer_r - inner_r)
+            ax.bar(ang, bar_h, width=bw * 0.80, bottom=inner_r, color=col, edgecolor="#334155", linewidth=0.45, zorder=3)
+
+            deg = np.degrees(ang) % 360
+            rot = 90 - deg if deg <= 180 else 270 - deg
+            ha = "left" if deg <= 180 else "right"
+            is_best = (bi == best_idx)
+            ax.text(
+                ang, inner_r + bar_h + 0.035, fmt.format(v),
+                rotation=rot, rotation_mode="anchor", ha=ha, va="center",
+                fontsize=mpl.rcParams["font.size"] - 2.2,
+                fontweight="bold" if is_best else "normal",
+                color="#1D4ED8" if is_best else "#334155",
+                zorder=5,
+            )
+
+        # Outer metric sector title cleanly outside tallest value readouts
+        ax.text(
+            a_mid, outer_r + 0.36, sec["name"],
+            ha="center", va="center",
+            fontsize=mpl.rcParams["font.size"] - 0.85,
+            fontweight="bold", color="#1F2937",
+        )
+
+
+def plot_dot_whisker_broken(
+    fig: plt.Figure,
+    gs_slot: Any,
+    rows: Sequence[Dict[str, Any]],
+    xlim_left: Tuple[float, float] = (0.0, 15.5),
+    xlim_right: Tuple[float, float] = (33.5, 40.5),
+    noise_floor: Tuple[float, float] = (0.0, 1.6),
+    xlabel: str = "Median paired reach error (mm)",
+) -> Tuple[plt.Axes, plt.Axes]:
+    """ACTUS Fig. 6b-style median + 95% bootstrap interval plot with broken x-axis."""
+    sub = gs_slot.subgridspec(1, 2, width_ratios=[2.55, 1.0], wspace=0.08)
+    ax1 = fig.add_subplot(sub[0, 0])
+    ax2 = fig.add_subplot(sub[0, 1], sharey=ax1)
+
+    for ax in (ax1, ax2):
+        ax.spines["top"].set_visible(False)
+        ax.grid(True, axis="x", color="#E5E9F0", lw=0.5)
+        ax.set_axisbelow(True)
+    ax1.spines["right"].set_visible(False)
+    ax2.spines["left"].set_visible(False)
+    ax2.spines["right"].set_visible(False)
+    ax2.tick_params(axis="y", left=False, labelleft=False)
+
+    # Shaded repeat-noise floor on left panel
+    ax1.axvspan(noise_floor[0], noise_floor[1], color="#E2E8F0", alpha=0.65, zorder=0)
+    ax1.text(0.5 * (noise_floor[0] + noise_floor[1]), len(rows) - 0.14, "noise\nfloor", ha="center", va="bottom", fontsize=5.6, color="#64748B")
+
+    ys = np.arange(len(rows))[::-1]
+    for yi, row in zip(ys, rows):
+        # Shaded error band from frozen to nominal
+        froz = row["frozen"]
+        ours, lo, hi = row["ours"], row["lo"], row["hi"]
+        true_s = row["true_shift"]
+        for ax in (ax1, ax2):
+            # Subtle thick pale baseline span
+            ax.plot([ours, froz], [yi, yi], color="#DCE8F3", lw=5.5, solid_capstyle="butt", zorder=1)
+            # Ours 95% CI whisker + solid navy dot
+            ax.plot([lo, hi], [yi, yi], color="#1B4F72", lw=1.25, zorder=3)
+            ax.scatter([ours], [yi], s=26, color="#1B4F72", edgecolor="white", linewidth=0.5, zorder=4)
+            # True shift hollow diamond
+            ax.scatter([true_s], [yi], s=24, marker="D", facecolor="white", edgecolor="#1B4F72", linewidth=0.85, zorder=4)
+            # Frozen gray circle
+            ax.scatter([froz], [yi], s=24, color="#94A3B8", edgecolor="white", linewidth=0.5, zorder=4)
+        # Right-edge reduction %
+        ax2.text(xlim_right[1] - 0.25, yi, row["delta"], ha="right", va="center", fontsize=mpl.rcParams["font.size"] - 1.2, fontweight="bold", color="#1B4F72")
+
+    ax1.set_yticks(ys)
+    ax1.set_yticklabels([r["label"] for r in rows], fontsize=mpl.rcParams["font.size"] - 1.1)
+    ax1.set_ylim(-0.65, len(rows) - 0.25)
+    ax1.set_xlim(*xlim_left)
+    ax2.set_xlim(*xlim_right)
+    ax1.set_xticks([0, 5, 10, 15])
+    ax2.set_xticks([35, 38])
+
+    # Crisp diagonal break slashes '//'
+    d = 0.025
+    kwargs = dict(color="#1F2937", lw=0.75, clip_on=False)
+    ax1.plot([1 - d, 1 + d], [-d, d], transform=ax1.transAxes, **kwargs)
+    ax2.plot([-d * 2.5, d * 2.5], [-d, d], transform=ax2.transAxes, **kwargs)
+
+    fig.text(0.5 * (ax1.get_position().x0 + ax2.get_position().x1), 0.06, xlabel, ha="center", va="center", fontsize=mpl.rcParams["font.size"] - 0.4, color="#1F2937")
+    return ax1, ax2
+
+
+def plot_pca3d_clean(
+    ax: plt.Axes,
+    clusters: Sequence[Dict[str, Any]],
+    xlabel: str = "PC1",
+    ylabel: str = "PC2",
+    zlabel: str = "PC3",
+    elev: float = 20.0,
+    azim: float = -48.0,
+) -> None:
+    """SADL Fig. 3-style ultra-clean minimal 3D representation geometry scatter."""
+    for c in clusters:
+        pts = np.asarray(c["points"], dtype=float)
+        ax.scatter(
+            pts[:, 0], pts[:, 1], pts[:, 2],
+            s=8.5, color=c["color"], alpha=0.78, edgecolor="none", label=c["name"], depthshade=True,
+        )
+    ax.view_init(elev=elev, azim=azim)
+    for pane in (ax.xaxis.pane, ax.yaxis.pane, ax.zaxis.pane):
+        pane.fill = False
+        pane.set_edgecolor("#CBD5E1")
+        pane.set_linewidth(0.55)
+    for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
+        axis._axinfo["grid"]["color"] = (0.86, 0.88, 0.91, 0.85)
+        axis._axinfo["grid"]["linewidth"] = 0.45
+    ax.set_xticklabels([])
+    ax.set_yticklabels([])
+    ax.set_zticklabels([])
+    ax.tick_params(length=0, pad=0)
+    ax.set_xlabel(xlabel, labelpad=-8, fontsize=mpl.rcParams["font.size"] - 1.1)
+    ax.set_ylabel(ylabel, labelpad=-8, fontsize=mpl.rcParams["font.size"] - 1.1)
+    ax.set_zlabel("")
+    ax.text2D(0.03, 0.56, zlabel, transform=ax.transAxes, rotation=90, ha="center", va="center", fontsize=mpl.rcParams["font.size"] - 1.1, color="#1F2937")
+
+
+def plot_exp_scaling_ebr_demo(save_stem: Optional[Path] = None) -> plt.Figure:
+    """Flagship 2x2 serif/STIX experimental suite modeled on EBR Fig. 4–5 & ACTUS Fig. 4–5."""
+    apply_paper_serif_style(base_font_size=7.9)
+    fig = plt.figure(figsize=(7.55, 4.95))
+    gs = fig.add_gridspec(2, 2, hspace=0.45, wspace=0.30, left=0.085, right=0.97, top=0.88, bottom=0.115)
+
+    # (a) EBR Fig. 4a: Test-time iteration scaling (log2 x, hollow markers, 7x speedup)
+    ax_a = fig.add_subplot(gs[0, 0])
+    s_iter = [
+        {"name": "Ours (EBR)", "x": [8, 16, 32, 64], "y": [92.1, 96.4, 98.7, 99.4], "err": [0.7, 0.5, 0.3, 0.2], "color": "#1B4F72", "marker": "o", "hero": True},
+        {"name": "EqR",        "x": [8, 16, 32, 64], "y": [80.2, 86.2, 90.4, 92.8], "err": [1.8, 1.3, 1.0, 0.8], "color": "#3498DB", "marker": "D", "ls": "-"},
+        {"name": "GRAM",       "x": [8, 16, 32],     "y": [80.8, 86.8, 90.9],       "err": [1.6, 1.4, 1.1],      "color": "#5DADE2", "marker": "^", "ls": "--"},
+        {"name": "TRM",        "x": [8, 16, 32, 128, 320], "y": [79.2, 83.8, 86.5, 90.2, 92.1], "err": [1.5, 1.2, 1.1, 1.1, 1.0], "color": "#64748B", "marker": "s", "ls": "--"},
+    ]
+    plot_scaling_speedup(
+        ax_a, s_iter,
+        speedup_arrows=[{"x1": 9.0, "x2": 58.0, "y": 92.6, "label": r"$7\times$ fewer iterations", "dy": 4.2}],
+        x_ticks=[8, 16, 32, 64, 128, 320], xlabel="Iterations", ylabel="Exact accuracy (%)",
+    )
+    ax_a.set_ylim(75, 101.8)
+    ax_a.set_title("(a) Test-time iteration scaling", fontweight="bold", pad=6)
+    handles_a, labels_a = ax_a.get_legend_handles_labels()
+    fig.legend(handles_a, labels_a, loc="upper center", bbox_to_anchor=(0.51, 0.968), ncol=4, frameon=False, columnspacing=1.5, handletextpad=0.45, fontsize=7.6)
+
+    # (b) EBR Fig. 5b: Inference compute scaling with non-linear logit y-axis & 345x callout
+    ax_b = fig.add_subplot(gs[0, 1])
+    s_comp = [
+        {"name": "Ours (stop)", "x": [0.46, 0.50, 0.56, 0.62], "y": [99.66, 99.82, 99.90, 99.90], "err": [0.08, 0.06, 0.05, 0.05], "color": "#1B4F72", "marker": "o", "hero": True},
+        {"name": "Ours (fix)",  "x": [0.46, 0.80, 1.5, 2.8, 5.2], "y": [99.64, 99.72, 99.82, 99.88, 99.91], "err": [0.07, 0.06, 0.05, 0.05, 0.05], "color": "#2E86C1", "marker": "o", "ls": "-"},
+        {"name": "EqR",         "x": [210.0], "y": [99.78], "color": "#3498DB", "marker": "D"},
+        {"name": "GRAM",        "x": [4.6, 9.5, 18.0, 42.0], "y": [92.8, 94.8, 95.3, 95.6], "err": [1.5, 1.3, 1.1, 1.0], "color": "#7FB3D5", "marker": "^", "ls": "--"},
+        {"name": "TRM",         "x": [0.9, 3.2, 7.6], "y": [89.4, 90.2, 91.5], "err": [0.8, 0.9, 0.9], "color": "#64748B", "marker": "s", "ls": "--"},
+    ]
+    plot_scaling_speedup(
+        ax_b, s_comp, logit_y=True,
+        y_ticks_pct=(90, 95, 98, 99, 99.5, 99.8, 99.9, 99.98),
+        speedup_arrows=[{"x1": 0.68, "x2": 185.0, "y": 99.81, "label": r"$345\times$ fewer FLOPs", "dy": 4.0}],
+        x_ticks=[0.5, 1, 2, 5, 10, 20, 50, 200], xlabel="TFLOPs per puzzle", ylabel="Exact accuracy (%)",
+    )
+    ax_b.set_xlim(0.32, 320)
+    ax_b.set_title("(b) Inference compute (logit scale)", fontweight="bold", pad=6)
+
+    # (c) ACTUS Fig. 4a: Multi-environment grouped bars
+    ax_c = fig.add_subplot(gs[1, 0])
+    groups = ["<0.6", "0.6–1.3", "≥1.3", "0.6–1.3 ", "≥1.3 "]
+    g_series = [
+        {"name": "Shift score (Ours)", "color": "#1B4F72", "values": [0.71, 0.96, 1.00, 0.89, 0.99], "err": [0.05, 0.02, 0.00, 0.03, 0.01]},
+        {"name": "Residual energy",    "color": "#94A3B8", "values": [0.49, 0.62, 0.78, 0.56, 0.74], "err": [0.06, 0.05, 0.04, 0.05, 0.04]},
+        {"name": "Learned (held-out)", "color": "#5DADE2", "values": [0.64, 0.81, 0.92, 0.71, 0.86], "err": [0.06, 0.04, 0.02, 0.04, 0.03]},
+        {"name": "Learned (in-dist.)", "color": "#FFFFFF", "values": [0.69, 0.90, 0.98, 0.84, 0.95], "err": [0.04, 0.03, 0.01, 0.03, 0.02]},
+    ]
+    plot_grouped_bars_academic(ax_c, groups, g_series, ylabel=r"AUROC, $n=20$", ylim=(0.35, 1.21))
+    ax_c.axvline(2.5, color="#CBD5E1", lw=0.75, ls="--")
+    ax_c.text(1.0, -0.155, "PushT", ha="center", va="top", transform=ax_c.get_xaxis_transform(), fontsize=7.0, color="#475569", fontweight="bold")
+    ax_c.text(3.5, -0.155, "Cube", ha="center", va="top", transform=ax_c.get_xaxis_transform(), fontsize=7.0, color="#475569", fontweight="bold")
+    ax_c.legend(loc="upper center", bbox_to_anchor=(0.5, 1.015), ncol=2, frameon=False, fontsize=6.2, columnspacing=0.9, handletextpad=0.35)
+    ax_c.set_title("(c) Detection by shift Fisher norm", fontweight="bold", pad=6)
+
+    # (d) Split right panel: ACTUS Fig. 5b stacked recovery + calibration scatter
+    sub_d = gs[1, 1].subgridspec(2, 1, height_ratios=[1.0, 1.38], hspace=0.58)
+    ax_d1 = fig.add_subplot(sub_d[0, 0])
+    plot_stacked_decomp(
+        ax_d1,
+        row_labels=["Cube", "PushT"],
+        segments=[
+            {"name": "Recovered", "values": [5.4, 21.2], "color": "#1B4F72"},
+            {"name": r"$L_{\mathrm{est}}$", "values": [2.7, 0.4], "color": "#F5B041"},
+            {"name": r"$L_{\mathrm{lat}}$", "values": [5.3, 0.3], "color": "#7F8C8D"},
+            {"name": r"$L_{\mathrm{box}}$", "values": [0.8, 0.4], "color": "#1F2937"},
+        ],
+        xlabel="Share of shift loss (%)",
+    )
+    ax_d1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.03), ncol=4, frameon=False, fontsize=6.1, columnspacing=0.75, handletextpad=0.3)
+    ax_d1.set_title("(d) Loss decomposition & calibration", fontweight="bold", pad=19)
+
+    ax_d2 = fig.add_subplot(sub_d[1, 0])
+    rng = np.random.default_rng(11)
+    pred = np.linspace(0.54, 0.99, 26)
+    meas = np.clip(pred + rng.normal(0, 0.045, size=len(pred)), 0.50, 1.0)
+    ax_d2.plot([0.5, 1.0], [0.5, 1.0], color="#475569", lw=0.7, ls="--", zorder=1)
+    ax_d2.scatter(pred, meas, s=13, color="#1B4F72", alpha=0.82, edgecolor="white", linewidth=0.35, zorder=3)
+    ax_d2.text(0.95, 0.57, r"$r = 0.89$", ha="right", va="bottom", fontsize=7.0, color="#1F2937")
+    ax_d2.set_xlim(0.49, 1.02)
+    ax_d2.set_ylim(0.49, 1.02)
+    ax_d2.set_yticks([0.5, 0.75, 1.0])
+    ax_d2.set_xticks([0.5, 0.75, 1.0])
+    ax_d2.spines["top"].set_visible(False)
+    ax_d2.spines["right"].set_visible(False)
+    ax_d2.grid(True, color="#E5E9F0", lw=0.5)
+    ax_d2.set_xlabel("Predicted AUROC", labelpad=1.5)
+    ax_d2.set_ylabel("Measured", labelpad=2.0)
+
+    fig.text(
+        0.5, 0.012,
+        "Illustrative serif/STIX experimental suite modeled on EBR Figs. 4–5 & ACTUS Figs. 4–5 (scripts/kaiming_plot_kit.py v4).",
+        ha="center", va="bottom", fontsize=6.4, color="#64748B", style="italic",
+    )
+    if save_stem is not None:
+        save_figure(fig, save_stem)
+    return fig
+
+
+def plot_exp_radial_multimodal_demo(save_stem: Optional[Path] = None) -> plt.Figure:
+    """Flagship 3-panel serif/STIX suite: Radial Metric Bars + 3D PCA + Broken Dot-Whisker."""
+    apply_paper_serif_style(base_font_size=7.9)
+    fig = plt.figure(figsize=(10.5, 3.65))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.18, 0.92, 1.18], wspace=0.32, left=0.04, right=0.98, top=0.78, bottom=0.17)
+
+    # (a) AuEmoChat Fig. 3: Circular multi-metric radial bar chart
+    ax_r = fig.add_subplot(gs[0, 0], projection="polar")
+    rate_labels = ["0%", "15%", "30%", "45%", "60%", "75%"]
+    rate_colors = ["#CFA5A5", "#D2C3DC", "#B6D2E4", "#C2D8C0", "#DCD9B5", "#E8C99E"]
+    sectors = [
+        {"name": "EmoACC (↑)",   "values": [58.68, 59.27, 61.04, 60.21, 59.44, 58.93], "vmin": 58.0, "vmax": 61.6, "best_mode": "max", "fmt": "{:.2f}"},
+        {"name": "MCD (↓)",      "values": [6.885, 6.893, 6.847, 6.933, 6.947, 6.937], "vmin": 6.80, "vmax": 7.00, "best_mode": "min", "fmt": "{:.3f}"},
+        {"name": "SpkSIM (↑)",   "values": [76.51, 76.48, 78.03, 78.53, 77.96, 77.01], "vmin": 75.8, "vmax": 79.0, "best_mode": "max", "fmt": "{:.2f}"},
+        {"name": "WER (↓)",      "values": [9.26,  9.31,  9.32,  9.14,  9.45,  9.21],  "vmin": 9.00, "vmax": 9.55, "best_mode": "min", "fmt": "{:.2f}"},
+        {"name": "AuEmoACC (↑)", "values": [24.18, 25.17, 27.54, 28.71, 28.14, 26.98], "vmin": 23.5, "vmax": 29.4, "best_mode": "max", "fmt": "{:.2f}"},
+    ]
+    plot_radial_metric_bars(ax_r, sectors, rate_labels, rate_colors, inner_r=0.34, outer_r=0.88)
+    ax_r.set_title("(a) Token merging rate across 5 metrics", fontweight="bold", pad=22)
+    swatches = [mpl.patches.Patch(facecolor=c, edgecolor="#334155", linewidth=0.5, label=l) for c, l in zip(rate_colors, rate_labels)]
+    ax_r.legend(handles=swatches, loc="lower center", bbox_to_anchor=(0.5, 1.04), ncol=6, frameon=False, fontsize=6.2, handlelength=1.1, columnspacing=0.65, handletextpad=0.3)
+
+    # (b) SADL Fig. 3: Minimal 3D shared PCA representation geometry
+    ax_3d = fig.add_subplot(gs[0, 1], projection="3d")
+    rng = np.random.default_rng(23)
+    cls_specs = [
+        ("Dog",       MORANDI_PALETTES["rose_sage"][3], [ 1.1,  0.4,  0.6]),
+        ("Cat",       MORANDI_PALETTES["rose_sage"][0], [ 0.7, -0.8,  0.3]),
+        ("Zebra",     MORANDI_PALETTES["rose_sage"][2], [-0.9,  0.8,  0.5]),
+        ("Airliner",  MORANDI_PALETTES["rose_sage"][1], [-0.8, -0.6, -0.8]),
+        ("Submarine", MORANDI_PALETTES["rose_sage"][4], [ 0.2,  0.9, -0.7]),
+        ("Daisy",     MORANDI_PALETTES["rose_sage"][5], [ 0.4, -0.2, -0.1]),
+    ]
+    clusters = [{"name": n, "color": col, "points": rng.normal(loc=mu, scale=0.36, size=(28, 3))} for n, col, mu in cls_specs]
+    plot_pca3d_clean(ax_3d, clusters, xlabel="PC1", ylabel="PC2", zlabel="PC3")
+    ax_3d.set_title("(b) 3D representation geometry", fontweight="bold", pad=8)
+    ax_3d.legend(loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=3, frameon=False, fontsize=6.3, handletextpad=0.2, columnspacing=0.8, markerscale=1.15)
+
+    # (c) ACTUS Fig. 6b: Broken-axis median + 95% bootstrap interval plot
+    dw_rows = [
+        {"label": "base 10° · run 1", "ours": 4.2, "lo": 2.9, "hi": 5.8, "true_shift": 3.5, "frozen": 36.2, "delta": "−88%"},
+        {"label": "base 10° · run 2", "ours": 5.6, "lo": 4.1, "hi": 7.6, "true_shift": 4.8, "frozen": 36.8, "delta": "−85%"},
+        {"label": "base 10° · run 3", "ours": 2.9, "lo": 2.0, "hi": 4.3, "true_shift": 2.4, "frozen": 35.9, "delta": "−92%"},
+        {"label": "s 0.88, rot 10°",  "ours": 3.6, "lo": 2.3, "hi": 5.2, "true_shift": 3.1, "frozen": 14.5, "delta": "−75%"},
+        {"label": "gy 0.81, gx 1.11", "ours": 2.1, "lo": 1.5, "hi": 2.9, "true_shift": 1.8, "frozen": 13.0, "delta": "−84%"},
+        {"label": "rot −7.2°, s 0.88","ours": 2.4, "lo": 1.7, "hi": 3.4, "true_shift": 2.0, "frozen": 12.6, "delta": "−81%"},
+    ]
+    ax_dw1, ax_dw2 = plot_dot_whisker_broken(fig, gs[0, 2], dw_rows, xlim_left=(0.0, 15.8), xlim_right=(33.5, 41.2), noise_floor=(0.0, 1.8), xlabel="Median paired reach error (mm)")
+    dw_leg = [
+        mpl.lines.Line2D([], [], color="#94A3B8", marker="o", ls="none", ms=4.2, label="frozen"),
+        mpl.lines.Line2D([], [], color="#1B4F72", marker="o", ls="none", ms=4.2, label="Ours (95% CI)"),
+        mpl.lines.Line2D([], [], color="#1B4F72", marker="D", mfc="white", ls="none", ms=4.0, label="true shift"),
+    ]
+    fig.legend(handles=dw_leg, loc="lower center", bbox_to_anchor=(0.825, 0.805), ncol=3, frameon=False, fontsize=6.2, columnspacing=0.9, handletextpad=0.25)
+    fig.text(0.825, 0.895, "(c) Real-arm reach error (broken axis)", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color="#1F2937")
+    _ = ax_dw1, ax_dw2
+
+    fig.text(
+        0.5, 0.012,
+        "Illustrative serif/STIX multimodal suite modeled on AuEmoChat Fig. 3, SADL Fig. 3 & ACTUS Fig. 6b (scripts/kaiming_plot_kit.py v4).",
+        ha="center", va="bottom", fontsize=6.4, color="#64748B", style="italic",
+    )
+    if save_stem is not None:
+        save_figure(fig, save_stem)
+    return fig
+
+
+# =============================================================================
+# v5 Theory, Streaming Alarm & Consensus Contours (ACTUS / Consensus Entropy)
+# =============================================================================
+
+def draw_subspace_projection_diagram(ax: plt.Axes) -> None:
+    """ACTUS Fig. 2(a)-style 3D linear-algebra projection schematic with framed equations."""
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 7.2)
+    ax.set_aspect("equal")
+    ax.axis("off")
+
+    # Framed formula badges at top
+    ax.add_patch(mpl.patches.FancyBboxPatch((0.35, 5.55), 3.35, 1.30, boxstyle="round,pad=0,rounding_size=0.14", facecolor="#F4F6F9", edgecolor="#64748B", lw=0.8))
+    ax.text(2.02, 6.20, r"$E = \|r_t\|_{\Sigma^{-1}}^2$", ha="center", va="center", fontsize=8.4, color="#1F2937")
+    ax.text(6.65, 6.32, r"length: $\propto \|\delta\|^2$", ha="center", va="center", fontsize=7.6, color="#475569")
+
+    ax.add_patch(mpl.patches.FancyBboxPatch((0.35, 4.15), 3.70, 1.05, boxstyle="round,pad=0,rounding_size=0.14", facecolor="#EBF3FC", edgecolor="#1B4F72", lw=0.85))
+    ax.text(2.20, 4.68, r"$s_t = J_t^\top \Sigma^{-1} r_t$", ha="center", va="center", fontsize=8.6, color="#1B4F72")
+    ax.text(7.05, 4.68, r"projection: $\propto \delta$", ha="center", va="center", fontsize=7.6, color="#1B4F72")
+
+    # Translucent blue parallelogram representing span(J_t)
+    plane = np.array([[0.9, 0.9], [6.6, 0.9], [9.2, 2.9], [3.5, 2.9]])
+    ax.add_patch(mpl.patches.Polygon(plane, closed=True, facecolor="#DCEEFF", edgecolor="#1B4F72", lw=0.9, alpha=0.65, zorder=1))
+    # Subtle grid line inside plane
+    ax.plot([2.2, 7.9], [1.9, 1.9], color="#7FB3D5", lw=0.55, ls=":", zorder=1.2)
+    ax.plot([3.75, 6.35], [0.9, 2.9], color="#7FB3D5", lw=0.55, ls=":", zorder=1.2)
+    ax.text(8.75, 0.56, r"$\mathrm{span}(J_t)$", ha="right", va="center", fontsize=7.8, color="#1B4F72")
+
+    # Origin inside plane
+    ox, oy = 3.25, 1.25
+    # Basis vectors J_t G_1, J_t G_2
+    ax.annotate("", xy=(4.7, 1.25), xytext=(ox, oy), arrowprops=dict(arrowstyle="-|>", color="#1B4F72", lw=1.0, mutation_scale=7.5))
+    ax.text(4.32, 1.09, r"$J_t G_1$", fontsize=6.7, color="#1B4F72", ha="center", va="center")
+    ax.annotate("", xy=(4.1, 2.08), xytext=(ox, oy), arrowprops=dict(arrowstyle="-|>", color="#1B4F72", lw=1.0, mutation_scale=7.5))
+    ax.text(3.26, 2.04, r"$J_t G_2$", fontsize=6.7, color="#1B4F72", ha="right", va="center")
+
+    # In-plane shift vector J_t delta (crimson)
+    sx, sy = 6.95, 2.25
+    ax.annotate("", xy=(sx, sy), xytext=(ox, oy), arrowprops=dict(arrowstyle="-|>", color="#C0392B", lw=1.55, mutation_scale=9.0), zorder=4)
+    ax.text(5.78, 1.56, r"$J_t \delta$", fontsize=8.8, fontweight="bold", color="#C0392B", ha="center")
+
+    # Orthogonal model error epsilon_t rising vertically from tip of J_t delta
+    rx, ry = sx, 4.02
+    ax.annotate("", xy=(rx, ry), xytext=(sx, sy), arrowprops=dict(arrowstyle="-|>", color="#475569", lw=1.15, ls="--", mutation_scale=7.5), zorder=4)
+    ax.text(6.62, 3.16, r"$\varepsilon_t$", fontsize=8.4, color="#334155", ha="right")
+    # Crisp right-angle symbol
+    ax.plot([sx - 0.28, sx - 0.28, sx], [sy, sy + 0.28, sy + 0.28], color="#475569", lw=0.7, zorder=3)
+
+    # Resultant residual r_t (dark navy)
+    ax.annotate("", xy=(rx, ry), xytext=(ox, oy), arrowprops=dict(arrowstyle="-|>", color="#1F2937", lw=1.4, mutation_scale=8.5), zorder=5)
+    ax.text(4.82, 3.00, r"$r_t$", fontsize=8.6, fontweight="bold", color="#1F2937", ha="center")
+
+
+def plot_streaming_alarm(
+    fig: plt.Figure,
+    gs_slot: Any,
+    t: np.ndarray,
+    stat: np.ndarray,
+    threshold: float,
+    shift_t: float,
+    alarm_t: float,
+    est: np.ndarray,
+    est_std: np.ndarray,
+    true_val: float,
+) -> Tuple[plt.Axes, plt.Axes]:
+    """ACTUS Fig. 1(c)-style dual-stacked streaming alarm + Cramér–Rao confidence band."""
+    sub = gs_slot.subgridspec(2, 1, height_ratios=[1.05, 1.0], hspace=0.14)
+    ax1 = fig.add_subplot(sub[0, 0])
+    ax2 = fig.add_subplot(sub[1, 0], sharex=ax1)
+
+    for ax in (ax1, ax2):
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.grid(True, color="#E5E9F0", lw=0.5)
+        ax.set_axisbelow(True)
+        ax.axvline(shift_t, color="#C0392B", lw=0.9, ls=":", zorder=2)
+
+    # Top: test statistic Lambda_t
+    ax1.axhline(threshold, color="#475569", lw=0.8, ls="--", zorder=2)
+    ax1.plot(t, stat, color="#1B4F72", lw=1.25, zorder=3)
+    ai = int(np.argmin(np.abs(t - alarm_t)))
+    ax1.scatter([t[ai]], [stat[ai]], s=34, facecolor="white", edgecolor="#C0392B", linewidth=1.25, zorder=5)
+    ax1.text(t[ai] + 3.0, stat[ai] + 3.5, "alarm", fontsize=6.8, color="#C0392B", fontweight="bold")
+    ax1.text(t[-1] - 2, threshold + 1.8, r"$h$", fontsize=7.0, color="#475569", ha="right")
+    ax1.set_ylabel(r"$\Lambda_t$", fontsize=8.4)
+    ax1.tick_params(axis="x", labelbottom=False)
+    ax1.set_ylim(-2, max(float(np.max(stat)) * 1.18, threshold * 1.6))
+
+    # Bottom: estimated parameter with ±2 sigma CR band
+    ax2.axhline(true_val, color="#1F2937", lw=0.75, ls="--", zorder=2)
+    ax2.fill_between(t, est - 2 * est_std, est + 2 * est_std, color="#93C5FD", alpha=0.45, linewidth=0, zorder=2)
+    ax2.plot(t, est, color="#1B4F72", lw=1.2, zorder=3)
+    ax2.text(shift_t - 2.0, true_val * 0.55, "shift", rotation=90, ha="right", va="center", fontsize=6.4, color="#C0392B")
+    ax2.text(shift_t + 10.5, true_val + 16.5, r"$\hat{\theta}_{\mathrm{rot}} \pm 2\sigma_{\mathrm{CR}}$", fontsize=6.5, color="#1B4F72", path_effects=_text_halo(2.0, "white"))
+    ax2.text(t[-1] - 2, true_val - 12.0, rf"true ${true_val:.0f}^\circ$", fontsize=6.6, color="#1F2937", ha="right")
+    ax2.set_ylabel(r"$\hat{\theta}_{\mathrm{rot}}\ (^\circ)$", fontsize=8.2)
+    ax2.set_xlabel("Step")
+    ax2.set_ylim(-5, true_val * 2.15)
+    return ax1, ax2
+
+
+def plot_entropy_contours(
+    ax: plt.Axes,
+    clusters: Sequence[Dict[str, Any]],
+    gt_pt: Tuple[float, float],
+    title: str,
+    arrows: bool = False,
+) -> None:
+    """Consensus Entropy-style 2D output-space concentric Gaussian contours."""
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.grid(True, color="#E5E9F0", lw=0.45)
+    ax.set_axisbelow(True)
+
+    gx = np.linspace(-0.6, 1.6, 90)
+    gy = np.linspace(-0.6, 1.6, 90)
+    XX, YY = np.meshgrid(gx, gy)
+    for cl in clusters:
+        mx, my = cl["mean"]
+        sx, sy = cl["std"]
+        Z = np.exp(-0.5 * (((XX - mx) / sx) ** 2 + ((YY - my) / sy) ** 2))
+        col = cl["color"]
+        ax.contour(XX, YY, Z, levels=[0.18, 0.42, 0.68, 0.88], colors=[col], linewidths=0.75, alpha=0.82, zorder=2)
+        ax.scatter([mx], [my], s=18, color=col, edgecolor="white", linewidth=0.5, zorder=4)
+        if arrows:
+            ax.annotate("", xy=(mx, my), xytext=gt_pt, arrowprops=dict(arrowstyle="-|>", color=col, lw=0.85, mutation_scale=7.0, shrinkA=4, shrinkB=4), zorder=3)
+
+    ax.scatter([gt_pt[0]], [gt_pt[1]], s=54, marker="*", color="#2E9B5B", edgecolor="white", linewidth=0.5, zorder=5, label="GT")
+    ax.set_xlim(-0.55, 1.55)
+    ax.set_ylim(-0.55, 1.55)
+    ax.set_xticks([-0.5, 0.0, 0.5, 1.0, 1.5])
+    ax.set_yticks([-0.5, 0.0, 0.5, 1.0, 1.5])
+    ax.set_aspect("equal")
+    ax.set_title(title, fontsize=7.6, fontweight="bold", pad=4)
+
+
+def plot_exp_theory_geometry_demo(save_stem: Optional[Path] = None) -> plt.Figure:
+    """Flagship 2x2 serif/STIX theory-meets-empirical suite modeled on ACTUS Fig. 2."""
+    apply_paper_serif_style(base_font_size=7.9)
+    fig = plt.figure(figsize=(7.65, 5.0))
+    gs = fig.add_gridspec(2, 2, hspace=0.38, wspace=0.28, left=0.085, right=0.97, top=0.91, bottom=0.105)
+
+    # (a) 3D Subspace Projection Schematic
+    ax_a = fig.add_subplot(gs[0, 0])
+    draw_subspace_projection_diagram(ax_a)
+    ax_a.text(0.0, 1.03, "(a)", transform=ax_a.transAxes, fontsize=9.0, fontweight="bold", color="#1F2937")
+
+    # (b) Rotation sensitivity: E ~ delta^2 vs s_t ~ |delta|
+    ax_b = fig.add_subplot(gs[0, 1])
+    ax_b.spines["top"].set_visible(False)
+    ax_b.spines["right"].set_visible(False)
+    ax_b.grid(True, color="#E5E9F0", lw=0.5)
+    rng = np.random.default_rng(31)
+    ang = np.linspace(-15, 15, 15)
+    e_emp = 0.0041 * ang ** 2 + rng.normal(0, 0.025, len(ang))
+    s_emp = 0.068 * np.abs(ang) + rng.normal(0, 0.028, len(ang))
+    ang_f = np.linspace(-15, 15, 120)
+    ax_b.plot(ang_f, 0.0041 * ang_f ** 2, color="#64748B", lw=0.9, ls="--", label=r"$\propto \delta^2$")
+    ax_b.plot(ang_f, 0.068 * np.abs(ang_f), color="#1B4F72", lw=1.0, ls="--", label=r"$\propto |\delta|$")
+    ax_b.plot(ang, e_emp, "o-", color="#64748B", ms=3.2, lw=1.0, mfc="#64748B", label=r"$E$")
+    ax_b.plot(ang, s_emp, "o-", color="#1B4F72", ms=3.2, lw=1.0, mfc="#1B4F72", label=r"$s_t$")
+    ax_b.axhline(0, color="#94A3B8", lw=0.6)
+    ax_b.set_xticks([-15, -5, 0, 5, 15])
+    ax_b.set_xlabel(r"Rotation ($^\circ$)")
+    ax_b.set_ylabel("Relative change")
+    ax_b.legend(loc="upper center", ncol=2, frameon=False, fontsize=6.6, columnspacing=1.0, handletextpad=0.35)
+    ax_b.text(-0.15, 1.03, "(b)", transform=ax_b.transAxes, fontsize=9.0, fontweight="bold", color="#1F2937")
+
+    # (c) Theory Law (Prop. 2) vs Empirical AUROC scatter
+    ax_c = fig.add_subplot(gs[1, 0])
+    ax_c.spines["top"].set_visible(False)
+    ax_c.spines["right"].set_visible(False)
+    ax_c.grid(True, color="#E5E9F0", lw=0.5)
+    lam = np.logspace(-1, 0.9, 120)
+    theory = 0.5 + 0.495 * (1.0 - np.exp(-1.55 * lam ** 1.35))
+    ax_c.plot(lam, theory, color="#1F2937", lw=1.05, label="Prop. 2", zorder=3)
+    s_l = np.logspace(-0.9, 0.8, 36)
+    s_a = np.clip(0.5 + 0.495 * (1.0 - np.exp(-1.55 * s_l ** 1.35)) + rng.normal(0, 0.022, 36), 0.48, 1.0)
+    e_l = np.logspace(-0.7, 0.85, 36)
+    e_a = np.clip(0.5 + 0.47 * (1.0 - np.exp(-0.55 * e_l ** 1.6)) + rng.normal(0, 0.035, 36), 0.47, 1.0)
+    le_l = np.logspace(-0.6, 0.85, 28)
+    le_a = np.clip(0.5 + 0.45 * (1.0 - np.exp(-0.32 * le_l ** 1.5)) + rng.normal(0, 0.032, 28), 0.46, 0.99)
+    ax_c.scatter(s_l, s_a, s=11, color="#1B4F72", alpha=0.82, edgecolor="none", label=r"$s_t$", zorder=4)
+    ax_c.scatter(e_l, e_a, s=11, color="#64748B", alpha=0.72, edgecolor="none", label=r"$E$", zorder=2)
+    ax_c.scatter(le_l, le_a, s=10, marker="s", color="#94A3B8", alpha=0.68, edgecolor="none", label=r"$\log E$", zorder=2)
+    ax_c.set_xscale("log")
+    ax_c.set_xticks([0.2, 0.5, 1, 2, 5])
+    ax_c.set_xticklabels(["0.2", "0.5", "1", "2", "5"])
+    ax_c.xaxis.set_minor_locator(mpl.ticker.NullLocator())
+    ax_c.set_ylim(0.45, 1.04)
+    ax_c.set_xlabel(r"Shift size $\|\delta\|_F$")
+    ax_c.set_ylabel(r"AUROC, $n=20$")
+    ax_c.legend(loc="lower right", frameon=False, fontsize=6.6, handletextpad=0.3)
+    ax_c.text(-0.15, 1.03, "(c)", transform=ax_c.transAxes, fontsize=9.0, fontweight="bold", color="#1F2937")
+
+    # (d) Failure-mode diagnostic: shaded rose 'E falls' region
+    ax_d = fig.add_subplot(gs[1, 1])
+    ax_d.spines["top"].set_visible(False)
+    ax_d.spines["right"].set_visible(False)
+    ax_d.grid(True, color="#E5E9F0", lw=0.5)
+    g = np.linspace(0.79, 1.15, 18)
+    e_g = np.where(g < 1.0, -0.35 + 1.35 * ((g - 0.94) / 0.16) ** 2, 0.0 + 36.0 * (g - 1.0) ** 2)
+    e_g = np.clip(e_g + rng.normal(0, 0.025, len(g)), -0.42, 1.08)
+    s_g = 0.02 + 5.6 * np.abs(g - 1.0) + rng.normal(0, 0.025, len(g))
+    ax_d.axhspan(-0.55, 0.0, xmin=0.0, xmax=0.58, facecolor="#FADBD8", alpha=0.52, zorder=0)
+    ax_d.axhline(0, color="#94A3B8", lw=0.6)
+    ax_d.plot(g, e_g, "o-", color="#64748B", ms=3.0, lw=1.0)
+    ax_d.plot(g, s_g, "o-", color="#1B4F72", ms=3.0, lw=1.0)
+    ax_d.text(0.842, -0.34, "E falls", ha="center", va="center", fontsize=7.6, fontweight="bold", color="#B03A2E")
+    ax_d.set_xlim(0.77, 1.17)
+    ax_d.set_ylim(-0.55, 1.15)
+    ax_d.set_xticks([0.8, 0.9, 1.0, 1.1])
+    ax_d.set_xlabel(r"Isotropic gain $g$")
+    ax_d.set_ylabel("Relative change")
+    ax_d.text(-0.15, 1.03, "(d)", transform=ax_d.transAxes, fontsize=9.0, fontweight="bold", color="#1F2937")
+
+    fig.text(
+        0.5, 0.012,
+        "Illustrative serif/STIX theory–empirical suite modeled on ACTUS Fig. 2 (scripts/kaiming_plot_kit.py v5).",
+        ha="center", va="bottom", fontsize=6.4, color="#64748B", style="italic",
+    )
+    if save_stem is not None:
+        save_figure(fig, save_stem)
+    return fig
+
+
+def plot_exp_streaming_diagnostics_demo(save_stem: Optional[Path] = None) -> plt.Figure:
+    """Flagship 3-panel diagnostic suite: Streaming Alarm + Entropy Contours + Online Validation."""
+    apply_paper_serif_style(base_font_size=7.9)
+    fig = plt.figure(figsize=(10.6, 3.45))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.12, 1.24, 1.04], wspace=0.28, left=0.055, right=0.985, top=0.83, bottom=0.20)
+    rng = np.random.default_rng(42)
+
+    # (a) Dual-stack streaming alarm + CR band
+    t = np.linspace(0, 140, 140)
+    stat = np.where(t < 12, 1.0 + np.abs(rng.normal(0, 1.2, 140)), 2.5 + 32.0 * np.exp(-((t - 18) / 3.8) ** 2) + np.abs(rng.normal(0, 1.5, 140)))
+    est = np.where(t < 18, 0.0, 29.8 + rng.normal(0, 1.6, 140) * np.exp(-(t - 18) / 60.0))
+    est_std = np.where(t < 18, 0.0, 7.5 * np.exp(-(t - 18) / 30.0) + 2.2)
+    plot_streaming_alarm(fig, gs[0, 0], t, stat, threshold=14.0, shift_t=12.0, alarm_t=17.0, est=est, est_std=est_std, true_val=30.0)
+    fig.text(0.185, 0.885, "(a) Streaming alarm & CR band", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color="#1F2937")
+
+    # (b) Dual Consensus Entropy 2D contours
+    sub_b = gs[0, 1].subgridspec(1, 2, wspace=0.26)
+    ax_b1 = fig.add_subplot(sub_b[0, 0])
+    plot_entropy_contours(
+        ax_b1,
+        clusters=[
+            {"mean": (0.48, 0.52), "std": (0.16, 0.14), "color": "#2B6CB0"},
+            {"mean": (0.58, 0.44), "std": (0.18, 0.15), "color": "#D97706"},
+            {"mean": (0.44, 0.40), "std": (0.14, 0.16), "color": "#6B46C1"},
+        ],
+        gt_pt=(0.50, 0.46), title="Low Entropy (Converge)",
+    )
+    ax_b1.set_xlabel("Dim 1", fontsize=7.0, labelpad=1)
+    ax_b1.set_ylabel("Dim 2", fontsize=7.0, labelpad=1)
+    ax_b2 = fig.add_subplot(sub_b[0, 1])
+    plot_entropy_contours(
+        ax_b2,
+        clusters=[
+            {"mean": (0.10, 1.05), "std": (0.28, 0.24), "color": "#2B6CB0"},
+            {"mean": (1.12, 0.92), "std": (0.30, 0.22), "color": "#C44E52"},
+            {"mean": (0.85, -0.08), "std": (0.26, 0.28), "color": "#D97706"},
+        ],
+        gt_pt=(0.45, 0.45), title="High Entropy (Diverge)", arrows=True,
+    )
+    ax_b2.set_xlabel("Dim 1", fontsize=7.0, labelpad=1)
+    fig.text(0.51, 0.885, "(b) Consensus entropy output space", ha="center", va="bottom", fontsize=8.4, fontweight="bold", color="#1F2937")
+
+    # (c) Paired Online Validation Curves + bottom metric delta readout (SADL Fig. 3 style)
+    ax_c = fig.add_subplot(gs[0, 2])
+    ax_c.spines["top"].set_visible(False)
+    ax_c.spines["right"].set_visible(False)
+    ax_c.grid(True, color="#E5E9F0", lw=0.5)
+    ep = np.arange(1, 101)
+    base_m = 22.8 * (1.0 - np.exp(-ep / 30.0)) + rng.normal(0, 0.22, 100)
+    ours_m = 23.6 * (1.0 - np.exp(-ep / 25.0)) + rng.normal(0, 0.20, 100)
+    ax_c.fill_between(ep, base_m - 0.65, base_m + 0.65, color="#4A90C2", alpha=0.14, lw=0)
+    ax_c.fill_between(ep, ours_m - 0.55, ours_m + 0.55, color="#CF4B65", alpha=0.14, lw=0)
+    ax_c.plot(ep, base_m, color="#4A90C2", lw=1.1, label="Baseline")
+    ax_c.plot(ep, ours_m, color="#CF4B65", lw=1.15, label="Ours + Reg.")
+    ax_c.axhline(1.2, color="#475569", lw=0.75, ls="--", label="Collapse ref.")
+    ax_c.set_xlim(1, 100)
+    ax_c.set_ylim(0, 26.5)
+    ax_c.set_xticks([1, 25, 50, 75, 100])
+    ax_c.set_xlabel("Training epoch")
+    ax_c.set_ylabel("Online-probe top-1 (%)")
+    ax_c.legend(loc="lower right", bbox_to_anchor=(1.0, 0.08), frameon=False, fontsize=6.4)
+    ax_c.set_title("(c) Validation during training", fontweight="bold", pad=11)
+    fig.text(0.84, 0.068, "Ep. 20: 9.42% → 10.98% (+1.56 pp)   |   Ep. 100: 22.02% → 22.81% (+0.79 pp)", ha="center", va="center", fontsize=6.4, fontweight="bold", color="#1F2937")
+
+    fig.text(
+        0.5, 0.012,
+        "Illustrative serif/STIX diagnostic suite modeled on ACTUS Fig. 1(c), Consensus Entropy & SADL Fig. 3 (scripts/kaiming_plot_kit.py v5).",
+        ha="center", va="bottom", fontsize=6.4, color="#64748B", style="italic",
+    )
+    if save_stem is not None:
+        save_figure(fig, save_stem)
+    return fig
+
+
+def _draw_corner_axes(
+    ax: plt.Axes,
+    xlabel: str,
+    ylabel: str,
+    color: str = "#334155",
+    origin: Tuple[float, float] = (0.035, 0.045),
+    dx: float = 0.145,
+    dy: float = 0.19,
+) -> None:
+    """Draw Nature/NeurIPS-style miniature L-shaped arrow axes in the lower-left corner."""
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for sp in ax.spines.values():
+        sp.set_visible(True)
+        sp.set_edgecolor("#CBD5E1")
+        sp.set_linewidth(0.55)
+
+    x0, y0 = origin
+    arrow_kw = dict(
+        arrowstyle="-|>,head_length=0.28,head_width=0.16",
+        color=color,
+        lw=0.85,
+        mutation_scale=9.0,
+        clip_on=False,
+        zorder=7,
+    )
+    ax.add_patch(FancyArrowPatch((x0, y0), (x0 + dx, y0), transform=ax.transAxes, **arrow_kw))
+    ax.add_patch(FancyArrowPatch((x0, y0), (x0, y0 + dy), transform=ax.transAxes, **arrow_kw))
+
+    tx = ax.text(
+        x0 + dx + 0.015, y0, xlabel, transform=ax.transAxes,
+        ha="left", va="center", fontsize=mpl.rcParams["font.size"] - 1.3,
+        color=color, zorder=7,
+    )
+    ty = ax.text(
+        x0, y0 + dy + 0.022, ylabel, transform=ax.transAxes,
+        ha="left", va="bottom", fontsize=mpl.rcParams["font.size"] - 1.3,
+        color=color, zorder=7,
+    )
+    tx.set_path_effects(_text_halo(1.8, "white"))
+    ty.set_path_effects(_text_halo(1.8, "white"))
+
+
+def _place_metric_badge(ax: plt.Axes, text: str, loc: str = "upper right") -> None:
+    """Draw a compact hairline-bordered metric summary badge clear of corner L-axes."""
+    if loc == "lower right":
+        x, y, ha, va = 0.965, 0.045, "right", "bottom"
+    elif loc == "upper left":
+        x, y, ha, va = 0.035, 0.955, "left", "top"
+    else:
+        x, y, ha, va = 0.965, 0.955, "right", "top"
+    ax.text(
+        x, y, text, transform=ax.transAxes, ha=ha, va=va,
+        fontsize=mpl.rcParams["font.size"] - 1.45, color="#1F2937",
+        bbox=dict(
+            boxstyle="round,pad=0.28,rounding_size=0.14",
+            facecolor="white", edgecolor="#CBD5E1", linewidth=0.6, alpha=0.94,
+        ),
+        zorder=6,
+    )
+
+
+# Morandi / pastel editorial palettes inspired by PCA biplots & PMST figures (v7)
+MORANDI_PALETTES: Dict[str, List[str]] = {
+    "rose_sage": ["#C96868", "#7D9372", "#D4BE7A", "#7D9EB2", "#9E89B4", "#B39883"],
+    "sage_mist": ["#7F9882", "#C8B37C", "#94A5B8", "#D18670", "#9F93B0", "#A9A8A2"],
+    "pastel_editorial": ["#7FA8D2", "#D9939B", "#8BBF9F", "#DEC07C", "#B094C9", "#B8A394"],
+}
+
+
+def get_density_wash_cmap(tint: str = "rose") -> LinearSegmentedColormap:
+    """Soft radial KDE density wash colormap (rose / sage / ochre / slate)."""
+    stops = {
+        "rose":  ["#FFFFFF", "#F9E9EB", "#ECC4C9", "#D5949A"],
+        "sage":  ["#FFFFFF", "#ECF3EC", "#C8DBC9", "#8EA991"],
+        "ochre": ["#FFFFFF", "#FBF6E8", "#EFE0B8", "#D1B67B"],
+        "slate": ["#FFFFFF", "#EFF4F8", "#D2E0EA", "#96B0C2"],
+    }
+    colors = stops.get(tint, stops["rose"])
+    return LinearSegmentedColormap.from_list(f"kaiming_wash_{tint}", colors)
+
+
+def plot_embedding_projection(
+    ax: plt.Axes,
+    clusters: Sequence[Dict[str, Any]],
+    xlabel: str = "t-SNE 1",
+    ylabel: str = "t-SNE 2",
+    show_contours: bool = True,
+    contour_levels: Tuple[float, ...] = (0.28, 0.62),
+    show_centroids: bool = False,
+    direct_labels: bool = False,
+    metric_badge: Optional[str] = None,
+    badge_loc: str = "upper right",
+    corner_axes: bool = True,
+    density_wash: Optional[str] = None,
+    bg_tint: Optional[str] = None,
+    xlim: Optional[Tuple[float, float]] = None,
+    ylim: Optional[Tuple[float, float]] = None,
+    bins: int = 44,
+    smooth_sigma: float = 1.9,
+) -> None:
+    """Publication-grade 2D t-SNE / UMAP cluster scatter with pure-NumPy KDE contours."""
+    ax.set_facecolor(bg_tint or "white")
+    all_pts = np.vstack([np.asarray(c["points"], dtype=float) for c in clusters])
+    if xlim is None:
+        span_x = float(np.max(all_pts[:, 0]) - np.min(all_pts[:, 0]) + 1e-6)
+        xlim = (float(np.min(all_pts[:, 0]) - 0.14 * span_x), float(np.max(all_pts[:, 0]) + 0.14 * span_x))
+    if ylim is None:
+        span_y = float(np.max(all_pts[:, 1]) - np.min(all_pts[:, 1]) + 1e-6)
+        ylim = (float(np.min(all_pts[:, 1]) - 0.18 * span_y), float(np.max(all_pts[:, 1]) + 0.15 * span_y))
+
+    ax.set_xlim(*xlim)
+    ax.set_ylim(*ylim)
+
+    # Optional misty global radial KDE wash (Morandi biplot style)
+    if density_wash is not None:
+        H_g, xe_g, ye_g = np.histogram2d(all_pts[:, 0], all_pts[:, 1], bins=56, range=[xlim, ylim])
+        Hs_g = _gaussian_smooth_2d(H_g.T, sigma=3.0)
+        gmax = float(Hs_g.max())
+        if gmax > 0:
+            Hs_g = Hs_g / gmax
+            xc_g = 0.5 * (xe_g[:-1] + xe_g[1:])
+            yc_g = 0.5 * (ye_g[:-1] + ye_g[1:])
+            ax.contourf(
+                xc_g, yc_g, Hs_g, levels=np.linspace(0.05, 1.0, 16),
+                cmap=get_density_wash_cmap(density_wash), alpha=0.58, zorder=0,
+            )
+            ax.contour(
+                xc_g, yc_g, Hs_g, levels=np.linspace(0.14, 0.88, 7),
+                colors=["#94A3B8"], linewidths=0.38, alpha=0.34, zorder=1,
+            )
+
+    # Optional per-cluster translucent density envelopes (drawn behind points)
+    if show_contours:
+        for c in clusters:
+            if not c.get("draw_contour", True):
+                continue
+            pts = np.asarray(c["points"], dtype=float)
+            if len(pts) < 12:
+                continue
+            H, xe, ye = np.histogram2d(pts[:, 0], pts[:, 1], bins=bins, range=[xlim, ylim])
+            Hs = _gaussian_smooth_2d(H.T, sigma=smooth_sigma)
+            hmax = float(Hs.max())
+            if hmax <= 0:
+                continue
+            xc = 0.5 * (xe[:-1] + xe[1:])
+            yc = 0.5 * (ye[:-1] + ye[1:])
+            lvls = [lv * hmax for lv in sorted(contour_levels)]
+            col = c["color"]
+            ax.contourf(xc, yc, Hs, levels=[lvls[0], hmax * 1.05], colors=[col], alpha=0.10, zorder=1)
+            for idx, lv in enumerate(lvls):
+                ls = "--" if idx == 0 and len(lvls) > 1 else "-"
+                ax.contour(xc, yc, Hs, levels=[lv], colors=[col], linewidths=0.68, linestyles=ls, alpha=0.55, zorder=2)
+
+    # Scatter points
+    for c in clusters:
+        pts = np.asarray(c["points"], dtype=float)
+        col = c["color"]
+        marker = c.get("marker", "o")
+        size = c.get("size", 11.5)
+        alpha = c.get("alpha", 0.78)
+        hollow = c.get("hollow", False)
+        if hollow:
+            ax.scatter(
+                pts[:, 0], pts[:, 1], s=size, marker=marker,
+                facecolors="white", edgecolors=col, linewidths=0.82,
+                alpha=alpha, label=c.get("name"), zorder=4,
+            )
+        else:
+            ax.scatter(
+                pts[:, 0], pts[:, 1], s=size, marker=marker,
+                color=col, edgecolors="white", linewidths=0.25,
+                alpha=alpha, label=c.get("name"), zorder=3,
+            )
+
+        if show_centroids and not hollow:
+            cx, cy = float(np.median(pts[:, 0])), float(np.median(pts[:, 1]))
+            ax.scatter(
+                [cx], [cy], s=32, marker="D",
+                facecolors=col, edgecolors="white", linewidths=0.9, zorder=5,
+            )
+
+        if direct_labels and c.get("name"):
+            cx, cy = float(np.median(pts[:, 0])), float(np.median(pts[:, 1]))
+            off = c.get("label_offset", (0.0, 0.0))
+            tl = ax.text(
+                cx + off[0], cy + off[1], c["name"],
+                ha="center", va="center",
+                fontsize=mpl.rcParams["font.size"] - 1.25,
+                fontweight="bold", color=col, zorder=6,
+            )
+            tl.set_path_effects(_text_halo(2.1, "white"))
+
+    if metric_badge:
+        _place_metric_badge(ax, metric_badge, loc=badge_loc)
+
+    if corner_axes:
+        _draw_corner_axes(ax, xlabel, ylabel)
+    else:
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel(ylabel)
+
+
+def plot_umap_manifold(
+    fig: plt.Figure,
+    ax: plt.Axes,
+    x: np.ndarray,
+    y: np.ndarray,
+    values: np.ndarray,
+    cmap: Any = None,
+    colorbar_label: str = r"Predictive entropy $H$",
+    vmin: Optional[float] = None,
+    vmax: Optional[float] = None,
+    show_density: bool = True,
+    trajectory_xy: Optional[Tuple[np.ndarray, np.ndarray]] = None,
+    trajectory_label: Optional[str] = None,
+    trajectory_label_xy: Optional[Tuple[float, float]] = None,
+    xlabel: str = "UMAP 1",
+    ylabel: str = "UMAP 2",
+    metric_badge: Optional[str] = None,
+    badge_loc: str = "upper right",
+    corner_axes: bool = True,
+    xlim: Optional[Tuple[float, float]] = None,
+    ylim: Optional[Tuple[float, float]] = None,
+    point_size: float = 10.5,
+    point_alpha: float = 0.84,
+) -> mpl.collections.PathCollection:
+    """Continuous UMAP latent manifold colored by scalar uncertainty/attribute with colorbar."""
+    ax.set_facecolor("white")
+    x_arr = np.asarray(x, dtype=float)
+    y_arr = np.asarray(y, dtype=float)
+    v_arr = np.asarray(values, dtype=float)
+
+    if xlim is None:
+        sx = float(np.max(x_arr) - np.min(x_arr) + 1e-6)
+        xlim = (float(np.min(x_arr) - 0.14 * sx), float(np.max(x_arr) + 0.14 * sx))
+    if ylim is None:
+        sy = float(np.max(y_arr) - np.min(y_arr) + 1e-6)
+        ylim = (float(np.min(y_arr) - 0.19 * sy), float(np.max(y_arr) + 0.15 * sy))
+
+    ax.set_xlim(*xlim)
+    ax.set_ylim(*ylim)
+
+    if cmap is None:
+        cmap = LinearSegmentedColormap.from_list(
+            "kaiming_manifold",
+            ["#5B7B95", "#7D9B84", "#D9C37E", "#C96868"],
+        )
+
+    if show_density:
+        H, xe, ye = np.histogram2d(x_arr, y_arr, bins=50, range=[xlim, ylim])
+        Hs = _gaussian_smooth_2d(H.T, sigma=2.2)
+        hmax = float(Hs.max())
+        if hmax > 0:
+            xc = 0.5 * (xe[:-1] + xe[1:])
+            yc = 0.5 * (ye[:-1] + ye[1:])
+            lvls = np.linspace(0.16 * hmax, 0.85 * hmax, 5)
+            ax.contour(xc, yc, Hs, levels=lvls, colors=["#94A3B8"], linewidths=0.45, alpha=0.42, zorder=1)
+
+    # Sort softly by value so high-entropy tips stay crisp
+    order = np.argsort(v_arr)
+    sc = ax.scatter(
+        x_arr[order], y_arr[order], c=v_arr[order],
+        cmap=cmap, vmin=vmin, vmax=vmax,
+        s=point_size, alpha=point_alpha, edgecolors="white", linewidths=0.18, zorder=3,
+    )
+
+    if trajectory_xy is not None:
+        tx, ty = np.asarray(trajectory_xy[0], dtype=float), np.asarray(trajectory_xy[1], dtype=float)
+        ax.plot(tx, ty, color="#1F2937", lw=1.1, ls="--", alpha=0.88, zorder=4)
+        ax.annotate(
+            "", xy=(tx[-1], ty[-1]), xytext=(tx[-2], ty[-2]),
+            arrowprops=dict(arrowstyle="-|>,head_length=0.38,head_width=0.22", color="#1F2937", lw=1.1),
+            zorder=5,
+        )
+        if trajectory_label:
+            lx, ly = trajectory_label_xy if trajectory_label_xy is not None else (float(tx[len(tx) // 2]), float(ty[len(ty) // 2]) + 0.55)
+            tl = ax.text(
+                lx, ly, trajectory_label, ha="center", va="center",
+                fontsize=mpl.rcParams["font.size"] - 1.35, fontweight="bold",
+                color="#1F2937", zorder=6,
+            )
+            tl.set_path_effects(_text_halo(2.2, "white"))
+
+    if metric_badge:
+        _place_metric_badge(ax, metric_badge, loc=badge_loc)
+
+    if corner_axes:
+        _draw_corner_axes(ax, xlabel, ylabel)
+    else:
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel(ylabel)
+
+    add_matched_colorbar(fig, ax, sc, label=colorbar_label, width="4.5%", pad=0.04)
+    return sc
+
+
+def plot_pca_biplot(
+    fig: plt.Figure,
+    ax: plt.Axes,
+    clusters: Sequence[Dict[str, Any]],
+    loadings: Sequence[Tuple[Any, ...]],
+    pc_var: Tuple[float, float] = (46.1, 19.7),
+    density_tint: str = "rose",
+    bg_tint: Optional[str] = None,
+    xlim: Optional[Tuple[float, float]] = None,
+    ylim: Optional[Tuple[float, float]] = None,
+    point_size: float = 15.0,
+    point_alpha: float = 0.88,
+    show_right_panel: bool = True,
+) -> None:
+    """Morandi PCA biplot with misty KDE density wash, radiating loadings & side legend."""
+    ax.set_facecolor(bg_tint or "white")
+    all_pts = np.vstack([np.asarray(c["points"], dtype=float) for c in clusters])
+    if xlim is None:
+        sx = float(np.max(all_pts[:, 0]) - np.min(all_pts[:, 0]) + 1e-6)
+        xlim = (float(np.min(all_pts[:, 0]) - 0.14 * sx), float(np.max(all_pts[:, 0]) + 0.14 * sx))
+    if ylim is None:
+        sy = float(np.max(all_pts[:, 1]) - np.min(all_pts[:, 1]) + 1e-6)
+        ylim = (float(np.min(all_pts[:, 1]) - 0.14 * sy), float(np.max(all_pts[:, 1]) + 0.14 * sy))
+
+    ax.set_xlim(*xlim)
+    ax.set_ylim(*ylim)
+
+    # Misty radial global KDE wash + fine topographic contour hairlines
+    wash_cmap = get_density_wash_cmap(density_tint)
+    H, xe, ye = np.histogram2d(all_pts[:, 0], all_pts[:, 1], bins=64, range=[xlim, ylim])
+    Hs = _gaussian_smooth_2d(H.T, sigma=3.2)
+    hmax = float(Hs.max())
+    if hmax > 0:
+        Hs_n = Hs / hmax
+        xc = 0.5 * (xe[:-1] + xe[1:])
+        yc = 0.5 * (ye[:-1] + ye[1:])
+        ax.contourf(xc, yc, Hs_n, levels=np.linspace(0.0, 1.0, 19), cmap=wash_cmap, alpha=0.72, zorder=1)
+        ax.contour(xc, yc, Hs_n, levels=np.linspace(0.08, 0.92, 9), colors=["#94A3B8"], linewidths=0.38, alpha=0.40, zorder=2)
+
+    # Subtle gridlines & crisp zero crosshairs
+    ax.grid(True, color="#CBD5E1", lw=0.45, ls="--", alpha=0.65, zorder=0)
+    ax.axvline(0.0, color="#94A3B8", lw=0.65, ls="--", zorder=2)
+    ax.axhline(0.0, color="#94A3B8", lw=0.65, ls="--", zorder=2)
+
+    for sp in ax.spines.values():
+        sp.set_visible(True)
+        sp.set_edgecolor("#334155")
+        sp.set_linewidth(0.72)
+    ax.tick_params(labelsize=mpl.rcParams["font.size"] - 1.2, colors="#334155", width=0.6, length=2.8)
+    ax.set_xlabel(f"PC1 ({pc_var[0]:.1f}%)", fontweight="bold", labelpad=3)
+    ax.set_ylabel(f"PC2 ({pc_var[1]:.1f}%)", fontweight="bold", labelpad=3)
+
+    # Scatter points per cluster
+    for c in clusters:
+        pts = np.asarray(c["points"], dtype=float)
+        ax.scatter(
+            pts[:, 0], pts[:, 1], s=point_size, color=c["color"],
+            alpha=point_alpha, edgecolors="white", linewidths=0.25,
+            label=c["name"], zorder=3,
+        )
+
+    # Radiating loading vectors from (0, 0)
+    for item in loadings:
+        if len(item) == 4:
+            name, vx, vy, (ox, oy) = item
+        else:
+            name, vx, vy = item
+            nrm = float(np.hypot(vx, vy)) + 1e-9
+            ox, oy = 0.42 * (vx / nrm), 0.34 * (vy / nrm)
+        ax.add_patch(FancyArrowPatch(
+            (0.0, 0.0), (vx, vy),
+            arrowstyle="-|>,head_length=0.30,head_width=0.16",
+            color="#1F2937", lw=0.72, mutation_scale=8.5, zorder=5,
+        ))
+        ha = "left" if (vx + ox) > 0.25 else ("right" if (vx + ox) < -0.25 else "center")
+        t = ax.text(
+            vx + ox, vy + oy, name,
+            ha=ha, va="center", fontsize=5.8, color="#1F2937", zorder=6,
+        )
+        t.set_path_effects(_text_halo(1.8, "white"))
+
+    if show_right_panel:
+        pos = ax.get_position()
+        cax = fig.add_axes([pos.x1 + 0.015, pos.y0 + 0.50 * pos.height, 0.011, 0.43 * pos.height])
+        sm = mpl.cm.ScalarMappable(cmap=wash_cmap, norm=mpl.colors.Normalize(vmin=0.0, vmax=1.0))
+        sm.set_array([])
+        cb = fig.colorbar(sm, cax=cax, ticks=[0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+        cb.outline.set_edgecolor("#CBD5E1")
+        cb.outline.set_linewidth(0.5)
+        cb.ax.tick_params(labelsize=5.4, length=1.8, width=0.5, pad=2, colors="#475569")
+        cax.set_title("Density", fontsize=6.0, pad=5, color="#334155", fontweight="bold")
+
+        handles = [
+            mpl.lines.Line2D([], [], color=c["color"], marker="o", ls="none", ms=4.1, mec="white", mew=0.3, label=c["name"])
+            for c in clusters
+        ]
+        fig.legend(
+            handles=handles, loc="upper left",
+            bbox_to_anchor=(pos.x1 + 0.008, pos.y0 + 0.41 * pos.height),
+            frameon=False, fontsize=5.8, handletextpad=0.3, labelspacing=0.38,
+        )
+
+
+def plot_neural_geometry_3d(
+    ax: plt.Axes,
+    points: np.ndarray,
+    colors: Any = None,
+    values: Optional[np.ndarray] = None,
+    cmap: Any = "plasma",
+    vmin: Optional[float] = None,
+    vmax: Optional[float] = None,
+    floor_plane: bool = True,
+    shadow: bool = True,
+    connect_segments: Any = None,
+    caption: Optional[str] = None,
+    elev: float = 23.0,
+    azim: float = -46.0,
+    point_size: float = 9.0,
+    point_alpha: float = 0.90,
+) -> None:
+    """Frameless floating 3D neural geometry manifold with soft floor & ground shadow."""
+    pts = np.asarray(points, dtype=float)
+    ax.set_facecolor("white")
+    ax.set_axis_off()
+    ax.view_init(elev=elev, azim=azim)
+
+    xmin, ymin, zmin = pts.min(axis=0)
+    xmax, ymax, zmax = pts.max(axis=0)
+    cx, cy = 0.5 * (xmin + xmax), 0.5 * (ymin + ymax)
+    span_xy = max(float(xmax - xmin), float(ymax - ymin), 1e-3)
+    zspan = max(float(zmax - zmin), 1e-3)
+    half = 0.62 * span_xy
+    z_floor = float(zmin) - 0.34 * zspan
+
+    if floor_plane:
+        verts = [[
+            (cx - half, cy - half, z_floor),
+            (cx + half, cy - half, z_floor),
+            (cx + half, cy + half, z_floor),
+            (cx - half, cy + half, z_floor),
+        ]]
+        poly = Poly3DCollection(
+            verts, facecolor="#F1F3F6", edgecolor="#E2E8F0",
+            linewidth=0.45, alpha=0.88, zorder=0,
+        )
+        ax.add_collection3d(poly)
+
+    if shadow:
+        zs = np.full(len(pts), z_floor + 0.015 * zspan)
+        ax.scatter(
+            pts[:, 0], pts[:, 1], zs,
+            s=point_size * 2.8, color="#64748B", alpha=0.045,
+            edgecolors="none", depthshade=False, zorder=1,
+        )
+        ax.scatter(
+            pts[:, 0], pts[:, 1], zs,
+            s=point_size * 1.15, color="#475569", alpha=0.11,
+            edgecolors="none", depthshade=False, zorder=1,
+        )
+
+    if connect_segments == "sequential":
+        ax.plot(
+            pts[:, 0], pts[:, 1], pts[:, 2],
+            color="#94A3B8", lw=0.45, alpha=0.45, zorder=2,
+        )
+    elif connect_segments is not None:
+        for p0, p1 in connect_segments:
+            ax.plot(
+                [p0[0], p1[0]], [p0[1], p1[1]], [p0[2], p1[2]],
+                color="#94A3B8", lw=0.40, alpha=0.38, zorder=2,
+            )
+
+    if values is not None:
+        ax.scatter(
+            pts[:, 0], pts[:, 1], pts[:, 2],
+            c=values, cmap=cmap, vmin=vmin, vmax=vmax,
+            s=point_size, alpha=point_alpha, edgecolors="none",
+            depthshade=False, zorder=4,
+        )
+    else:
+        ax.scatter(
+            pts[:, 0], pts[:, 1], pts[:, 2],
+            c=colors, s=point_size, alpha=point_alpha,
+            edgecolors="none", depthshade=False, zorder=4,
+        )
+
+    ax.set_xlim(cx - half * 1.04, cx + half * 1.04)
+    ax.set_ylim(cy - half * 1.04, cy + half * 1.04)
+    ax.set_zlim(z_floor - 0.04 * zspan, float(zmax) + 0.14 * zspan)
+
+    if caption:
+        spaced = " ".join(caption.upper())
+        ax.text2D(
+            0.5, 0.015, spaced, transform=ax.transAxes,
+            ha="center", va="bottom", fontsize=5.8, color="#64748B", fontweight="bold",
+        )
+
+
+def plot_exp_tsne_umap_demo(save_stem: Optional[Path] = None) -> plt.Figure:
+    """Flagship 2x2 serif/STIX t-SNE & UMAP embedding showcase (Morandi v7 palette)."""
+    apply_paper_serif_style(base_font_size=7.9)
+    fig = plt.figure(figsize=(7.6, 5.55))
+    gs = fig.add_gridspec(
+        2, 2, left=0.035, right=0.925, top=0.925, bottom=0.075, wspace=0.14, hspace=0.34,
+    )
+    rng = np.random.default_rng(2026)
+
+    pal_rs = MORANDI_PALETTES["rose_sage"]
+    classes = [
+        ("Dog",       pal_rs[3]),
+        ("Cat",       pal_rs[0]),
+        ("Zebra",     pal_rs[1]),
+        ("Airliner",  pal_rs[2]),
+        ("Submarine", pal_rs[4]),
+        ("Daisy",     pal_rs[5]),
+    ]
+
+    def _aniso_blob(center: Tuple[float, float], sx: float, sy: float, angle_deg: float, n: int) -> np.ndarray:
+        th = np.deg2rad(angle_deg)
+        rot = np.array([[np.cos(th), -np.sin(th)], [np.sin(th), np.cos(th)]])
+        raw = rng.normal(0.0, 1.0, (n, 2)) * np.array([sx, sy])
+        return raw @ rot.T + np.array(center)
+
+    # (a) t-SNE: Frozen Baseline (Entangled) with soft slate misty density wash
+    ax_a = fig.add_subplot(gs[0, 0])
+    ent_specs = [
+        ((-1.2, 0.9), 2.1, 1.35, 22),
+        ((0.4, 0.5), 1.95, 1.3, -18),
+        ((1.3, -0.6), 2.0, 1.35, 30),
+        ((-1.5, -1.0), 1.85, 1.25, -26),
+        ((0.2, -1.2), 2.0, 1.4, 10),
+        ((1.5, 1.1), 1.85, 1.35, -35),
+    ]
+    ent_clusters = [
+        {"name": nm, "color": col, "points": _aniso_blob(ctr, sx, sy, ang, 72), "size": 11.0, "alpha": 0.78}
+        for (nm, col), (ctr, sx, sy, ang) in zip(classes, ent_specs)
+    ]
+    plot_embedding_projection(
+        ax_a, ent_clusters, xlabel="t-SNE 1", ylabel="t-SNE 2",
+        show_contours=False, density_wash="slate",
+        metric_badge=r"Sil. = 0.24  |  kNN = 71.2%", badge_loc="upper right",
+        xlim=(-6.8, 6.8), ylim=(-5.8, 6.0),
+    )
+    ax_a.set_title("(a) t-SNE: Frozen Baseline (Entangled)", fontweight="bold", pad=7)
+
+    # (b) t-SNE: Ours (Aligned) with silky rose radial wash + crisp Morandi islands
+    ax_b = fig.add_subplot(gs[0, 1])
+    sep_specs = [
+        ((-3.6, 2.3), 0.78, 0.56, 18),
+        ((0.1, 2.7), 0.72, 0.54, -22),
+        ((3.7, 1.9), 0.76, 0.58, 28),
+        ((-3.4, -2.0), 0.78, 0.55, -20),
+        ((0.4, -2.3), 0.74, 0.56, 14),
+        ((3.6, -1.9), 0.72, 0.58, -30),
+    ]
+    sep_clusters = [
+        {"name": nm, "color": col, "points": _aniso_blob(ctr, sx, sy, ang, 72), "size": 11.0, "alpha": 0.86}
+        for (nm, col), (ctr, sx, sy, ang) in zip(classes, sep_specs)
+    ]
+    plot_embedding_projection(
+        ax_b, sep_clusters, xlabel="t-SNE 1", ylabel="t-SNE 2",
+        show_contours=True, contour_levels=(0.35,), show_centroids=True,
+        density_wash="rose",
+        metric_badge=r"Sil. = 0.71  |  kNN = 92.8%", badge_loc="upper right",
+        xlim=(-6.8, 6.8), ylim=(-5.8, 6.0),
+    )
+    ax_b.set_title("(b) t-SNE: Ours (Aligned)", fontweight="bold", pad=7)
+
+    # Shared 6-class horizontal legend neatly centered between row 1 and row 2
+    ax_c = fig.add_subplot(gs[1, 0])
+    ax_d = fig.add_subplot(gs[1, 1])
+    y_mid = 0.5 * (ax_a.get_position().y0 + ax_c.get_position().y1) + 0.017
+    class_handles = [
+        mpl.lines.Line2D([], [], color=col, marker="o", ls="none", ms=4.8, mec="white", mew=0.4, label=nm)
+        for nm, col in classes
+    ]
+    fig.legend(
+        handles=class_handles, loc="center", bbox_to_anchor=(0.48, y_mid),
+        ncol=6, frameon=False, fontsize=7.0, columnspacing=1.25, handletextpad=0.35,
+    )
+
+    # (c) UMAP: Cross-Domain Alignment (Source vs. Target) — sage mist Morandi palette
+    pal_sm = MORANDI_PALETTES["sage_mist"]
+    dom_classes = [
+        ("Dog",       pal_sm[2], (-2.0, 1.85),  (0.85, 0.54, 22)),
+        ("Zebra",     pal_sm[0], (2.6, 1.95),   (0.82, 0.56, -16)),
+        ("Airliner",  pal_sm[1], (-1.55, -1.35),(0.80, 0.52, -24)),
+        ("Submarine", pal_sm[4], (2.7, -1.55),  (0.86, 0.54, 18)),
+    ]
+    dom_clusters: List[Dict[str, Any]] = []
+    for nm, col, ctr, (sx, sy, ang) in dom_classes:
+        src_pts = _aniso_blob(ctr, sx, sy, ang, 54)
+        tgt_ctr = (ctr[0] + float(rng.uniform(-0.24, 0.24)), ctr[1] + float(rng.uniform(-0.20, 0.20)))
+        tgt_pts = _aniso_blob(tgt_ctr, sx * 1.04, sy * 1.02, ang + 8.0, 34)
+        dom_clusters.append({
+            "name": nm, "color": col, "points": src_pts,
+            "marker": "o", "hollow": False, "size": 12.0, "alpha": 0.86, "draw_contour": True,
+        })
+        dom_clusters.append({
+            "name": f"{nm} (T)", "color": col, "points": tgt_pts,
+            "marker": "^", "hollow": True, "size": 16.0, "alpha": 0.92, "draw_contour": False,
+        })
+    plot_embedding_projection(
+        ax_c, dom_clusters, xlabel="UMAP 1", ylabel="UMAP 2",
+        show_contours=True, contour_levels=(0.30,),
+        density_wash="sage", bg_tint="#F5F8FB",
+        metric_badge=r"MMD = 0.04  |  Align. = 94.1%", badge_loc="upper right",
+        xlim=(-6.4, 5.9), ylim=(-5.2, 5.4),
+    )
+    # Direct class labels positioned cleanly outside each cluster's KDE envelope
+    dom_label_offsets = [(-0.05, 1.58), (0.05, 1.62), (0.20, -1.72), (0.05, -1.62)]
+    for (nm, col, ctr, _), (ox, oy) in zip(dom_classes, dom_label_offsets):
+        tl = ax_c.text(
+            ctr[0] + ox, ctr[1] + oy, nm, ha="center", va="center",
+            fontsize=6.5, fontweight="bold", color=col, zorder=6,
+        )
+        tl.set_path_effects(_text_halo(2.0, "white"))
+
+    dom_handles = [
+        mpl.lines.Line2D([], [], color="#334155", marker="o", ls="none", ms=4.2, label="Source"),
+        mpl.lines.Line2D([], [], color="#334155", marker="^", mfc="white", mew=0.85, ls="none", ms=4.5, label="Target"),
+    ]
+    ax_c.legend(
+        handles=dom_handles, loc="upper left", bbox_to_anchor=(0.015, 0.985),
+        frameon=True, facecolor="white", edgecolor="#CBD5E1", framealpha=0.92,
+        fontsize=6.25, handletextpad=0.35, borderpad=0.35,
+    )
+    ax_c.set_title("(c) UMAP: Cross-Domain Alignment (Source vs. Target)", fontweight="bold", pad=7)
+
+    # (d) UMAP: Continuous Latent Manifold (curved S-ribbon colored by Morandi editorial ramp)
+    n_m = 460
+    t = rng.uniform(-1.0, 1.0, n_m)
+    mx = 4.2 * t + rng.normal(0.0, 0.42, n_m)
+    my = 2.1 * np.sin(1.45 * np.pi * t) * 0.82 + 0.55 * t + rng.normal(0.0, 0.46, n_m)
+    entropy = np.clip(1.0 + 0.78 * t + 0.14 * np.cos(2.0 * np.pi * t) + rng.normal(0.0, 0.13, n_m), 0.0, 2.0)
+
+    t_curve = np.linspace(-0.88, 0.88, 45)
+    traj_x = 4.2 * t_curve
+    traj_y = 2.1 * np.sin(1.45 * np.pi * t_curve) * 0.82 + 0.55 * t_curve
+    plot_umap_manifold(
+        fig, ax_d, mx, my, entropy,
+        colorbar_label=r"Predictive entropy $H(y\mid x)$",
+        vmin=0.0, vmax=2.0, show_density=True,
+        trajectory_xy=(traj_x, traj_y),
+        trajectory_label="Manifold drift",
+        trajectory_label_xy=(-0.35, 1.85),
+        xlabel="UMAP 1", ylabel="UMAP 2",
+        xlim=(-6.4, 5.9), ylim=(-4.3, 4.4),
+        point_size=11.0, point_alpha=0.86,
+    )
+    ax_d.set_title("(d) UMAP: Continuous Latent Manifold", fontweight="bold", pad=7)
+
+    fig.text(
+        0.5, 0.014,
+        "Illustrative synthetic embeddings generated with scripts/kaiming_plot_kit.py (v7) — Morandi paper-serif / STIX style.",
+        ha="center", va="bottom", fontsize=6.4, color="#64748B", style="italic",
+    )
+    if save_stem is not None:
+        save_figure(fig, save_stem)
+    return fig
+
+
+def plot_exp_pca_neural_geometry_demo(save_stem: Optional[Path] = None) -> plt.Figure:
+    """Flagship Morandi PCA Biplots + 4 Floating 3D Neural Geometry Manifolds (v7)."""
+    apply_paper_serif_style(base_font_size=7.9)
+    fig = plt.figure(figsize=(8.0, 5.85))
+    rng = np.random.default_rng(707)
+
+    # Top row: 2 wide PCA biplots with dedicated right margin for Density colorbar + legend
+    gs_top = fig.add_gridspec(1, 2, left=0.070, right=0.895, top=0.925, bottom=0.520, wspace=0.42)
+
+    def _pca_groups(palette: List[str], names: List[str]) -> List[Dict[str, Any]]:
+        specs = [
+            ((0.0, 0.1),  2.05, 1.25, 12, 46),
+            ((-0.9, 0.6), 2.35, 1.45, -18, 34),
+            ((1.1, -0.3), 2.25, 1.35, 24, 30),
+            ((0.2, -0.9), 2.55, 1.50, -8, 26),
+        ]
+        out = []
+        for nm, col, (ctr, sx, sy, ang, n) in zip(names, palette, specs):
+            th = np.deg2rad(ang)
+            rot = np.array([[np.cos(th), -np.sin(th)], [np.sin(th), np.cos(th)]])
+            pts = (rng.normal(0.0, 1.0, (n, 2)) * np.array([sx, sy])) @ rot.T + np.array(ctr)
+            out.append({"name": nm, "color": col, "points": pts})
+        return out
+
+    loadings = [
+        ("Rank",    -0.55,  2.85, (0.00,  0.34)),
+        ("Norm",    -1.65,  2.65, (-0.18, 0.30)),
+        ("Entropy", -2.55,  1.85, (-0.30, 0.24)),
+        ("Margin",  -2.95,  0.75, (-0.36, 0.12)),
+        ("Curv",    -2.95, -0.68, (-0.36, -0.14)),
+        ("EffD",    -1.85, -1.65, (-0.22, -0.28)),
+        ("Iso",      1.55, -2.05, (0.20, -0.28)),
+        ("Cos",      2.75, -1.10, (0.30, -0.16)),
+        ("Align",    3.05,  0.08, (0.34,  0.02)),
+        ("Unif",     2.85,  1.15, (0.32,  0.14)),
+        ("Spec",     2.15,  2.15, (0.26,  0.22)),
+        ("Grad",     0.95,  2.55, (0.14,  0.30)),
+    ]
+
+    ax_p1 = fig.add_subplot(gs_top[0, 0])
+    plot_pca_biplot(
+        fig, ax_p1,
+        _pca_groups(MORANDI_PALETTES["rose_sage"][:4], ["Small", "Medium", "Large", "Mega"]),
+        loadings, pc_var=(46.1, 19.7), density_tint="rose", bg_tint="white",
+        xlim=(-6.8, 7.2), ylim=(-4.9, 4.6), point_size=14.5, point_alpha=0.86,
+        show_right_panel=True,
+    )
+    ax_p1.set_title("(a) PCA Biplot — Feature Loadings (Rose–Sage)", fontweight="bold", pad=8)
+
+    ax_p2 = fig.add_subplot(gs_top[0, 1])
+    plot_pca_biplot(
+        fig, ax_p2,
+        _pca_groups(MORANDI_PALETTES["sage_mist"][:4], ["Domain A", "Domain B", "Domain C", "Domain D"]),
+        loadings, pc_var=(42.8, 21.4), density_tint="sage", bg_tint="#F4F7FA",
+        xlim=(-6.8, 7.2), ylim=(-4.9, 4.6), point_size=14.5, point_alpha=0.86,
+        show_right_panel=True,
+    )
+    ax_p2.set_title("(b) PCA Biplot — Domain Geometry (Sage–Mist)", fontweight="bold", pad=8)
+
+    # Bottom row heading
+    fig.text(
+        0.5, 0.415,
+        "(c) Floating 3D Neural Geometry Manifolds (Projected Ground Shadows)",
+        ha="center", va="bottom", fontsize=8.4, fontweight="bold", color="#1F2937",
+    )
+
+    gs_bot = fig.add_gridspec(1, 4, left=0.015, right=0.985, top=0.395, bottom=0.065, wspace=0.02)
+
+    # (c1) SEMANTIC CLUSTERS
+    ax_g1 = fig.add_subplot(gs_bot[0, 0], projection="3d", computed_zorder=False)
+    sem_specs = [
+        ("#6D28D9", [-0.9, -0.5,  0.55], 0.34, 72),
+        ("#2A9D8F", [ 0.9,  0.5,  0.35], 0.38, 72),
+        ("#84CC16", [ 0.5, -0.7,  0.85], 0.30, 58),
+        ("#C96868", [-0.3,  0.7, -0.25], 0.34, 62),
+    ]
+    p1_list, c1_list = [], []
+    for col, mu, sc, n in sem_specs:
+        p1_list.append(rng.normal(mu, sc, (n, 3)))
+        c1_list.extend([col] * n)
+    plot_neural_geometry_3d(
+        ax_g1, np.vstack(p1_list), colors=c1_list,
+        floor_plane=True, shadow=True, caption="Semantic Clusters",
+        elev=24.0, azim=-44.0, point_size=7.5, point_alpha=0.82,
+    )
+
+    # (c2) PERIODIC CYCLES (7 discrete ring clusters)
+    ax_g2 = fig.add_subplot(gs_bot[0, 1], projection="3d", computed_zorder=False)
+    cyc_cols = ["#1E3A8A", "#0284C7", "#10B981", "#EAB308", "#F97316", "#DC2626", "#7F1D1D"]
+    p2_list, c2_list = [], []
+    for i, col in enumerate(cyc_cols):
+        ang = 2.0 * np.pi * i / 7.0
+        mu = np.array([1.25 * np.cos(ang), 1.25 * np.sin(ang), 0.55 * np.sin(ang) + 0.35])
+        p2_list.append(rng.normal(mu, 0.13, (14, 3)))
+        c2_list.extend([col] * 14)
+    plot_neural_geometry_3d(
+        ax_g2, np.vstack(p2_list), colors=c2_list,
+        floor_plane=True, shadow=True, caption="Periodic Cycles",
+        elev=24.0, azim=-50.0, point_size=8.5, point_alpha=0.92,
+    )
+
+    # (c3) CONTINUOUS CURVE (smooth 1D trajectory colored by plasma)
+    ax_g3 = fig.add_subplot(gs_bot[0, 2], projection="3d", computed_zorder=False)
+    s = np.linspace(-1.0, 1.0, 72)
+    c3_pts = np.column_stack([
+        1.45 * s + rng.normal(0.0, 0.04, len(s)),
+        0.95 * (s ** 2 - 0.35) + 0.35 * np.sin(2.5 * s) + rng.normal(0.0, 0.04, len(s)),
+        0.75 * np.cos(1.4 * np.pi * s) * 0.55 + 0.35 * s + rng.normal(0.0, 0.03, len(s)),
+    ])
+    plot_neural_geometry_3d(
+        ax_g3, c3_pts, values=np.linspace(0.0, 1.0, len(s)), cmap="plasma",
+        floor_plane=True, shadow=True, connect_segments="sequential",
+        caption="Continuous Curve", elev=22.0, azim=-46.0, point_size=9.0, point_alpha=0.92,
+    )
+
+    # (c4) TEMPORAL HELIX (3D spiral lattice with vertical drop threads)
+    ax_g4 = fig.add_subplot(gs_bot[0, 3], projection="3d", computed_zorder=False)
+    u = np.linspace(0.0, 3.6 * np.pi, 64)
+    h_pts = np.column_stack([
+        1.15 * np.cos(u),
+        1.15 * np.sin(u),
+        0.19 * u - 0.6,
+    ])
+    # Add light vertical drop threads every 4th node toward the floor
+    zmin_h = float(h_pts[:, 2].min())
+    zspan_h = float(h_pts[:, 2].max() - zmin_h)
+    zfloor_h = zmin_h - 0.34 * zspan_h
+    drops = [(h_pts[i], np.array([h_pts[i, 0], h_pts[i, 1], zfloor_h])) for i in range(0, len(h_pts), 4)]
+    seq_segs = [(h_pts[i], h_pts[i + 1]) for i in range(len(h_pts) - 1)]
+    plot_neural_geometry_3d(
+        ax_g4, h_pts, values=np.linspace(0.0, 1.0, len(h_pts)), cmap="viridis",
+        floor_plane=True, shadow=True, connect_segments=seq_segs + drops,
+        caption="Temporal Helix", elev=23.0, azim=-42.0, point_size=9.5, point_alpha=0.94,
+    )
+
+    fig.text(
+        0.5, 0.015,
+        "Illustrative synthetic geometry modeled on Morandi PCA Biplots & Neural Geometry 3D Manifolds (scripts/kaiming_plot_kit.py v7).",
+        ha="center", va="bottom", fontsize=6.4, color="#64748B", style="italic",
+    )
+    if save_stem is not None:
+        save_figure(fig, save_stem)
+    return fig
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Kaiming-style academic plotting engine (v3).")
+    parser = argparse.ArgumentParser(description="Kaiming-style academic plotting engine (v7).")
     parser.add_argument("--demo", action="store_true", help="Generate Myth-Killer & Sweet-Spot demos.")
     parser.add_argument("--gallery", action="store_true", help="Generate 2x2 showcase data gallery.")
     parser.add_argument("--cvpr", action="store_true", help="Generate 3-panel CVPR radar/frontier/bar showcase.")
-    parser.add_argument("--all", action="store_true", help="Generate all demo, gallery, and CVPR figures.")
+    parser.add_argument("--academic", action="store_true", help="Generate serif/STIX EBR/ACTUS/AuEmoChat suites.")
+    parser.add_argument("--more-academic", action="store_true", help="Generate theory geometry & streaming diagnostic suites.")
+    parser.add_argument("--embeddings", action="store_true", help="Generate t-SNE/UMAP & Morandi PCA/3D Neural Geometry suites.")
+    parser.add_argument("--neural-geometry", action="store_true", help="Generate Morandi PCA biplots & floating 3D neural geometry suite.")
+    parser.add_argument("--all", action="store_true", help="Generate all demo, gallery, CVPR, academic, embedding, and geometry figures.")
     parser.add_argument("--outdir", type=Path, default=Path("./demo_figs"), help="Output directory.")
     args = parser.parse_args()
 
@@ -1306,6 +3009,26 @@ def main() -> None:
     if args.cvpr or args.all:
         fig4 = plot_cvpr_showcase_demo(args.outdir / "showcase_cvpr_plots")
         plt.close(fig4)
+        ran = True
+    if args.academic or args.all:
+        fig5 = plot_exp_scaling_ebr_demo(args.outdir / "showcase_exp_scaling_ebr")
+        plt.close(fig5)
+        fig6 = plot_exp_radial_multimodal_demo(args.outdir / "showcase_exp_radial_multimodal")
+        plt.close(fig6)
+        ran = True
+    if args.more_academic or args.all:
+        fig7 = plot_exp_theory_geometry_demo(args.outdir / "showcase_exp_theory_geometry")
+        plt.close(fig7)
+        fig8 = plot_exp_streaming_diagnostics_demo(args.outdir / "showcase_exp_streaming_diagnostics")
+        plt.close(fig8)
+        ran = True
+    if args.embeddings or args.all:
+        fig9 = plot_exp_tsne_umap_demo(args.outdir / "showcase_exp_tsne_umap")
+        plt.close(fig9)
+        ran = True
+    if args.neural_geometry or args.embeddings or args.all:
+        fig10 = plot_exp_pca_neural_geometry_demo(args.outdir / "showcase_exp_pca_neural_geometry")
+        plt.close(fig10)
         ran = True
     if not ran:
         parser.print_help()
