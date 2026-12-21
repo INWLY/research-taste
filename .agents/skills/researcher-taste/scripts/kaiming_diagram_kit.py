@@ -21,6 +21,7 @@ CLI Usage:
 from __future__ import annotations
 
 import argparse
+import base64
 import html
 import re
 from dataclasses import dataclass
@@ -30,11 +31,13 @@ from typing import Callable, List, Optional, Sequence, Set, Tuple
 __all__ = [
     "PALETTE",
     "STYLES",
+    "MACARON_STYLES",
     "Node",
     "DiagramCanvas",
     "format_math_svg",
     "build_groupnorm_cubes_demo",
     "build_mae_architecture_demo",
+    "build_cvpr_architecture_demo",
 ]
 
 PALETTE = {
@@ -48,6 +51,25 @@ PALETTE = {
     "grid": "#CBD5E0",
     "gray_fill": "#EBEBEB",
     "border": "#E2E8F0",
+    # Modern CVPR Macaron / Morandi editorial palette
+    "navy": "#1B3B6F",
+    "sage": "#5A8F49",
+    "lavender": "#7C5EA8",
+    "peach": "#C97A2B",
+    "sky": "#4A7BB7",
+    "rose": "#C25959",
+    "green_ok": "#2E9B5B",
+    "red_err": "#D64545",
+}
+
+MACARON_STYLES = {
+    "sage":     {"fill": "#EDF6E8", "grad": ("#F5FAF2", "#DCECD4"), "stroke": "#6EA05C", "text": "#2F5B24", "sub": "#547B46", "sw": 1.35},
+    "lavender": {"fill": "#F1EDF8", "grad": ("#F7F4FC", "#DFD5F0"), "stroke": "#8A6FB4", "text": "#49326E", "sub": "#6D5494", "sw": 1.35},
+    "peach":    {"fill": "#FEF6E4", "grad": ("#FFFBF0", "#F8E5BE"), "stroke": "#D89A3C", "text": "#7C4D0E", "sub": "#A86C1F", "sw": 1.35},
+    "cream":    {"fill": "#FFFBEB", "grad": ("#FFFDF5", "#F9F0C8"), "stroke": "#D1B159", "text": "#6B5516", "sub": "#927728", "sw": 1.25},
+    "sky":      {"fill": "#EBF3FC", "grad": ("#F5F9FE", "#D3E4F8"), "stroke": "#5686BF", "text": "#1E4676", "sub": "#3E6CA3", "sw": 1.35},
+    "rose":     {"fill": "#FBEAEA", "grad": ("#FDF4F4", "#F2D2D2"), "stroke": "#C66363", "text": "#7F2626", "sub": "#AE4848", "sw": 1.35},
+    "navy":     {"fill": "#E8EEF7", "grad": ("#2B508A", "#1B3B6F"), "stroke": "#1B3B6F", "text": "#FFFFFF", "sub": "#DBEAFE", "sw": 1.35},
 }
 
 STYLES = {
@@ -60,6 +82,7 @@ STYLES = {
     "muted":    {"fill": "#F1F5F9", "stroke": "#94A3B8", "text": "#334155", "sub": "#64748B", "sw": 1.2},
     "frozen":   {"fill": "#F8FAFC", "stroke": "#718096", "text": "#475569", "sub": "#718096", "sw": 1.35},
     "dark":     {"fill": "#2D3748", "stroke": "#2D3748", "text": "#FFFFFF", "sub": "#CBD5E0", "sw": 1.3},
+    **MACARON_STYLES,
 }
 
 
@@ -221,13 +244,26 @@ class DiagramCanvas:
                 f'markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse">'
                 f'<path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="{hx}"/></marker>'
             )
+        grads = []
+        for name, st in MACARON_STYLES.items():
+            c0, c1 = st["grad"]
+            grads.append(
+                f'<linearGradient id="grad-{name}" x1="0" y1="0" x2="0" y2="1">'
+                f'<stop offset="0%" stop-color="{c0}"/>'
+                f'<stop offset="100%" stop-color="{c1}"/>'
+                f'</linearGradient>'
+            )
         hatch = (
             '<pattern id="hatch-mask" width="6" height="6" patternTransform="rotate(45 0 0)" '
             'patternUnits="userSpaceOnUse">'
             '<line x1="0" y1="0" x2="0" y2="6" stroke="#CBD5E0" stroke-width="1.3"/>'
+            '</pattern>\n  '
+            '<pattern id="hatch-amber" width="6" height="6" patternTransform="rotate(45 0 0)" '
+            'patternUnits="userSpaceOnUse">'
+            '<line x1="0" y1="0" x2="0" y2="6" stroke="#D99262" stroke-width="1.4" opacity="0.65"/>'
             '</pattern>'
         )
-        return "<defs>\n  " + "\n  ".join(markers) + "\n  " + hatch + "\n</defs>"
+        return "<defs>\n  " + "\n  ".join(markers) + "\n  " + "\n  ".join(grads) + "\n  " + hatch + "\n</defs>"
 
     def add_raw(self, svg_fragment: str) -> None:
         self.elements.append(svg_fragment)
@@ -601,6 +637,328 @@ class DiagramCanvas:
 
         return Node(x, y + depth_y, w + depth_x, h - depth_y)
 
+    # ------------------------------------------------------------------
+    # Modern CVPR Editorial / Macaron Architecture Primitives
+    # ------------------------------------------------------------------
+
+    def _add_soft_shadow(self, x: float, y: float, w: float, h: float, rx: float = 8.0, dx: float = 1.5, dy: float = 2.6, opacity: float = 0.065) -> None:
+        """Deterministic soft drop shadow (works identically in resvg, browsers, and GitHub)."""
+        self.elements.append(
+            f'<rect x="{x + dx:.1f}" y="{y + dy:.1f}" width="{w:.1f}" height="{h:.1f}" '
+            f'rx="{rx:.1f}" fill="#0F172A" opacity="{opacity:.3f}"/>'
+        )
+
+    def add_icon(self, cx: float, cy: float, kind: str, size: float = 14.0) -> None:
+        """Pure-vector academic micro-icons (zero broken OS emoji dependencies)."""
+        s = size / 14.0
+        if kind == "flame":
+            self.elements.append(
+                f'<g transform="translate({cx:.1f},{cy:.1f}) scale({s:.2f})">'
+                '<path d="M 0 -7.2 C 3.2 -4.2, 5.4 -1.4, 5.0 2.2 C 4.6 5.2, 2.5 7.0, 0 7.0 '
+                'C -2.5 7.0, -4.8 5.1, -4.9 2.0 C -5.0 -0.8, -3.3 -2.6, -2.0 -4.1 '
+                'C -1.8 -2.3, -0.7 -1.6, -0.4 -2.2 C -0.6 -4.0, -0.3 -5.6, 0 -7.2 Z" '
+                'fill="#EF6C33" stroke="#B93815" stroke-width="0.65" stroke-linejoin="round"/>'
+                '<path d="M 0 -1.5 C 1.5 0.2, 2.3 1.7, 2.1 3.4 C 1.9 4.9, 1.0 5.6, 0 5.6 '
+                'C -1.1 5.6, -2.1 4.7, -2.1 3.2 C -2.1 1.7, -1.1 0.1, 0 -1.5 Z" fill="#FDE047"/>'
+                '</g>'
+            )
+        elif kind == "snowflake":
+            arms = []
+            for deg in (0, 60, 120):
+                arms.append(
+                    f'<g transform="rotate({deg})">'
+                    '<line x1="0" y1="-6.4" x2="0" y2="6.4" stroke="#3B82F6" stroke-width="1.3" stroke-linecap="round"/>'
+                    '<path d="M -1.8 -4.4 L 0 -2.8 L 1.8 -4.4" fill="none" stroke="#3B82F6" stroke-width="1.05" stroke-linecap="round"/>'
+                    '<path d="M -1.8 4.4 L 0 2.8 L 1.8 4.4" fill="none" stroke="#3B82F6" stroke-width="1.05" stroke-linecap="round"/>'
+                    '</g>'
+                )
+            self.elements.append(
+                f'<g transform="translate({cx:.1f},{cy:.1f}) scale({s:.2f})">'
+                + "".join(arms)
+                + '<circle cx="0" cy="0" r="1.4" fill="#DBEAFE" stroke="#3B82F6" stroke-width="0.7"/></g>'
+            )
+        elif kind == "check":
+            self.elements.append(
+                f'<g transform="translate({cx:.1f},{cy:.1f}) scale({s:.2f})">'
+                '<circle cx="0" cy="0" r="6.2" fill="#2E9B5B"/>'
+                '<path d="M -3.0 0.2 L -0.9 2.3 L 3.2 -2.2" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+                '</g>'
+            )
+        elif kind == "cross":
+            self.elements.append(
+                f'<g transform="translate({cx:.1f},{cy:.1f}) scale({s:.2f})">'
+                '<circle cx="0" cy="0" r="6.2" fill="#D64545"/>'
+                '<path d="M -2.5 -2.5 L 2.5 2.5 M 2.5 -2.5 L -2.5 2.5" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>'
+                '</g>'
+            )
+        elif kind == "bulb":
+            self.elements.append(
+                f'<g transform="translate({cx:.1f},{cy:.1f}) scale({s:.2f})">'
+                '<circle cx="0" cy="-1.2" r="4.6" fill="#FDE68A" stroke="#D97706" stroke-width="1.0"/>'
+                '<rect x="-2.1" y="3.2" width="4.2" height="2.6" rx="1" fill="#CBD5E0" stroke="#64748B" stroke-width="0.6"/>'
+                '<line x1="0" y1="-7.6" x2="0" y2="-6.6" stroke="#D97706" stroke-width="1.0" stroke-linecap="round"/>'
+                '<line x1="6.4" y1="-3.0" x2="5.4" y2="-2.5" stroke="#D97706" stroke-width="1.0" stroke-linecap="round"/>'
+                '<line x1="-6.4" y1="-3.0" x2="-5.4" y2="-2.5" stroke="#D97706" stroke-width="1.0" stroke-linecap="round"/>'
+                '</g>'
+            )
+        elif kind == "robot":
+            self.elements.append(
+                f'<g transform="translate({cx:.1f},{cy:.1f}) scale({s:.2f})">'
+                '<line x1="0" y1="-7.0" x2="0" y2="-4.6" stroke="#2B6CB0" stroke-width="1.1"/>'
+                '<circle cx="0" cy="-7.6" r="1.3" fill="#C44E52"/>'
+                '<rect x="-6.0" y="-4.6" width="12.0" height="9.2" rx="2.6" fill="#DBEAFE" stroke="#2B6CB0" stroke-width="1.2"/>'
+                '<circle cx="-2.4" cy="-0.3" r="1.25" fill="#1E4676"/>'
+                '<circle cx="2.4" cy="-0.3" r="1.25" fill="#1E4676"/>'
+                '<line x1="-2.2" y1="2.4" x2="2.2" y2="2.4" stroke="#2B6CB0" stroke-width="1.0" stroke-linecap="round"/>'
+                '</g>'
+            )
+        elif kind == "image":
+            self.elements.append(
+                f'<g transform="translate({cx:.1f},{cy:.1f}) scale({s:.2f})">'
+                '<rect x="-6.0" y="-5.0" width="12.0" height="10.0" rx="1.8" fill="#EBF3FC" stroke="#4A7BB7" stroke-width="1.1"/>'
+                '<circle cx="-2.6" cy="-2.0" r="1.3" fill="#F59E0B"/>'
+                '<path d="M -5.0 3.6 L -1.2 -0.6 L 1.6 2.0 L 3.4 0.3 L 5.0 3.6 Z" fill="#5A9E6F"/>'
+                '</g>'
+            )
+        else:
+            raise ValueError(f"Unknown icon kind: {kind}")
+
+    def add_stage_box(
+        self,
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        title: str = "",
+        icon: Optional[str] = None,
+        style: str = "lavender",
+        dashed: bool = True,
+        shadow: bool = True,
+        rx: float = 12.0,
+        title_size: float = 11.2,
+        title_align: str = "left",
+        title_italic: bool = True,
+    ) -> Node:
+        """Soft Macaron pastel container zone (GUIDE / FMLR / Customized Fusion style)."""
+        st = STYLES.get(style, STYLES["lavender"])
+        if shadow:
+            self._add_soft_shadow(x, y, w, h, rx=rx, dx=1.6, dy=2.8, opacity=0.06)
+        da = ' stroke-dasharray="4.5,3"' if dashed else ""
+        self.elements.append(
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}" '
+            f'fill="{st["fill"]}" stroke="{st["stroke"]}" stroke-width="{st["sw"]}"{da}/>'
+        )
+        if title:
+            fstyle = "italic" if title_italic else "normal"
+            if title_align == "center":
+                tx = x + 0.5 * w + (9.0 if icon else 0.0)
+                if icon:
+                    self.add_icon(x + 0.5 * w - max(36.0, len(title) * 3.1), y + 17.5, icon, size=14.5)
+                self.add_text(tx, y + 21.5, title, size=title_size, color=st["text"], weight="bold", anchor="middle", style=fstyle)
+            else:
+                tx = x + (31.0 if icon else 14.0)
+                if icon:
+                    self.add_icon(x + 17.5, y + 17.5, icon, size=14.5)
+                self.add_text(tx, y + 21.5, title, size=title_size, color=st["text"], weight="bold", anchor="start", style=fstyle)
+        return Node(x, y, w, h)
+
+    def add_layer_bar(
+        self,
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        title: str,
+        style: str = "lavender",
+        gradient: bool = True,
+        shadow: bool = True,
+        rx: float = 8.0,
+        font_size: float = 9.8,
+        italic: bool = True,
+        math: bool = False,
+    ) -> Node:
+        """Wide rounded pastel gradient bar for Transformer / Encoder / Fusion layers."""
+        st = STYLES.get(style, STYLES["lavender"])
+        if shadow:
+            self._add_soft_shadow(x, y, w, h, rx=rx, dx=0.8, dy=1.6, opacity=0.055)
+        fill_attr = f"url(#grad-{style})" if (gradient and style in MACARON_STYLES) else st["fill"]
+        self.elements.append(
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}" '
+            f'fill="{fill_attr}" stroke="{st["stroke"]}" stroke-width="1.05"/>'
+        )
+        self.add_text(
+            x + 0.5 * w, y + 0.5 * h + font_size * 0.35, title,
+            size=font_size, color=st["text"], weight="bold",
+            style="italic" if italic else "normal", math=math,
+        )
+        return Node(x, y, w, h)
+
+    def add_token_row(
+        self,
+        x: float,
+        y: float,
+        count: int,
+        size: float = 15.0,
+        gap: float = 4.0,
+        fill: str = "#DCEAD4",
+        stroke: str = "#6EA05C",
+        labels: Optional[Sequence[str]] = None,
+        label_color: str = "#2D3748",
+        vertical: bool = False,
+        group_box: bool = False,
+        group_dashed: bool = True,
+        rx: float = 3.5,
+    ) -> Node:
+        """Row/column of crisp rounded token squares with optional dashed grouping frame."""
+        tw = size if vertical else count * size + max(0, count - 1) * gap
+        th = count * size + max(0, count - 1) * gap if vertical else size
+        if group_box:
+            pad = 4.0
+            da = ' stroke-dasharray="3,2.2"' if group_dashed else ""
+            self.elements.append(
+                f'<rect x="{x - pad:.1f}" y="{y - pad:.1f}" width="{tw + 2 * pad:.1f}" height="{th + 2 * pad:.1f}" '
+                f'rx="{rx + 2:.1f}" fill="#FFFFFF" fill-opacity="0.6" stroke="{stroke}" stroke-width="0.95"{da}/>'
+            )
+        for i in range(count):
+            tx = x if vertical else x + i * (size + gap)
+            ty = y + i * (size + gap) if vertical else y
+            self.elements.append(
+                f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{size:.1f}" height="{size:.1f}" '
+                f'rx="{rx:.1f}" fill="{fill}" stroke="{stroke}" stroke-width="0.95"/>'
+            )
+            if labels and i < len(labels) and labels[i]:
+                self.add_text(tx + 0.5 * size, ty + 0.5 * size + 2.8, labels[i], size=7.2, color=label_color, weight="bold")
+        pad_out = 4.0 if group_box else 0.0
+        return Node(x - pad_out, y - pad_out, tw + 2 * pad_out, th + 2 * pad_out)
+
+    def add_feature_slabs(
+        self,
+        x: float,
+        y: float,
+        w: float = 18.0,
+        h: float = 28.0,
+        count: int = 4,
+        dx: float = 4.5,
+        dy: float = -2.8,
+        colors: Optional[Sequence[str]] = None,
+        label_below: str = "",
+    ) -> Node:
+        """Stacked translucent multi-channel feature slabs (Customized Fusion style)."""
+        cols = list(colors) if colors else ["#93C5FD", "#A7F3D0", "#FDE68A", "#C4B5FD"]
+        for i in range(count - 1, -1, -1):
+            c = cols[i % len(cols)]
+            self.elements.append(
+                f'<rect x="{x + i * dx:.1f}" y="{y + i * dy:.1f}" width="{w:.1f}" height="{h:.1f}" '
+                f'rx="2.5" fill="{c}" fill-opacity="0.82" stroke="{_shade_hex(c, 0.65)}" stroke-width="0.9"/>'
+            )
+        min_y = y + (count - 1) * dy
+        max_x = x + w + (count - 1) * dx
+        if label_below:
+            self.add_text(0.5 * (x + max_x), y + h + 13, label_below, size=8.4, color="slate", math=True)
+        return Node(x, min_y, max_x - x, y + h - min_y)
+
+    def add_ribbon_arrow(
+        self,
+        x: float,
+        y: float,
+        length: float = 34.0,
+        shaft_w: float = 11.0,
+        head_w: float = 21.0,
+        head_l: float = 12.0,
+        direction: str = "right",
+        fill: str = "#DFD5F0",
+        stroke: str = "#8A6FB4",
+        label: str = "",
+        label_color: str = "lavender",
+    ) -> Node:
+        """Soft pastel block/ribbon arrow for major stage transitions or feedback paths."""
+        hw_s, hw_h = 0.5 * shaft_w, 0.5 * head_w
+        sl = length - head_l
+        if direction == "right":
+            pts = [
+                (x, y - hw_s), (x + sl, y - hw_s), (x + sl, y - hw_h),
+                (x + length, y),
+                (x + sl, y + hw_h), (x + sl, y + hw_s), (x, y + hw_s),
+            ]
+            node = Node(x, y - hw_h, length, head_w)
+        elif direction == "left":
+            pts = [
+                (x + length, y - hw_s), (x + head_l, y - hw_s), (x + head_l, y - hw_h),
+                (x, y),
+                (x + head_l, y + hw_h), (x + head_l, y + hw_s), (x + length, y + hw_s),
+            ]
+            node = Node(x, y - hw_h, length, head_w)
+        elif direction == "down":
+            pts = [
+                (x - hw_s, y), (x + hw_s, y), (x + hw_s, y + sl),
+                (x + hw_h, y + sl), (x, y + length), (x - hw_h, y + sl), (x - hw_s, y + sl),
+            ]
+            node = Node(x - hw_h, y, head_w, length)
+        else:
+            raise ValueError(f"Unsupported ribbon direction: {direction}")
+        ps = " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
+        self.elements.append(
+            f'<polygon points="{ps}" fill="{fill}" stroke="{stroke}" stroke-width="1.05" stroke-linejoin="round"/>'
+        )
+        if label:
+            self.add_text(node.cx, node.cy - (hw_h + 5 if direction in ("left", "right") else 0), label, size=8.0, color=label_color, weight="bold")
+        return node
+
+    def add_callout_pill(
+        self,
+        cx: float,
+        cy: float,
+        text: str,
+        style: str = "sky",
+        font_size: float = 8.4,
+        pad_x: float = 10.0,
+        pad_y: float = 4.5,
+        italic: bool = False,
+        math: bool = False,
+    ) -> Node:
+        """Crisp rounded pill badge (e.g., 'Context-aware Gate', '27% lower latency')."""
+        st = STYLES.get(style, STYLES["sky"])
+        est_w = max(46.0, len(text) * font_size * 0.54 + 2 * pad_x)
+        h = font_size + 2 * pad_y
+        x, y = cx - 0.5 * est_w, cy - 0.5 * h
+        self.elements.append(
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{est_w:.1f}" height="{h:.1f}" rx="{0.5 * h:.1f}" '
+            f'fill="{st["fill"]}" stroke="{st["stroke"]}" stroke-width="1.05"/>'
+        )
+        self.add_text(
+            cx, cy + font_size * 0.34, text,
+            size=font_size, color=st["text"], weight="bold",
+            style="italic" if italic else "normal", math=math,
+        )
+        return Node(x, y, est_w, h)
+
+    def add_embedded_image(
+        self,
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        img_path: Path | str,
+        rx: float = 6.0,
+        border: str = "#CBD5E0",
+        label_below: str = "",
+    ) -> Node:
+        """Embed a local PNG/JPG image via base64 with rounded clipPath (for hybrid teasers)."""
+        p = Path(img_path)
+        mime = "image/jpeg" if p.suffix.lower() in (".jpg", ".jpeg") else "image/png"
+        b64 = base64.b64encode(p.read_bytes()).decode("ascii")
+        cid = f"clip-img-{len(self.elements)}"
+        self.elements.append(
+            f'<defs><clipPath id="{cid}"><rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}"/></clipPath></defs>'
+            f'<image x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" preserveAspectRatio="xMidYMid slice" '
+            f'clip-path="url(#{cid})" href="data:{mime};base64,{b64}"/>'
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}" '
+            f'fill="none" stroke="{border}" stroke-width="1.0"/>'
+        )
+        if label_below:
+            self.add_text(x + 0.5 * w, y + h + 13, label_below, size=8.4, color="slate")
+        return Node(x, y, w, h)
+
     def connect(
         self,
         p1: Tuple[float, float],
@@ -615,36 +973,63 @@ class DiagramCanvas:
         label_dx: float = 0.0,
         label_dy: float = -7.0,
         curve_offset: float = 28.0,
+        corner_radius: float = 6.0,
     ) -> None:
-        """Connect two points with straight, orthogonal, or curved vector arrows + optional stop-grad '//'."""
+        """Connect two points with straight, rounded orthogonal, quadratic, or cubic S-curve arrows."""
         x1, y1 = p1
         x2, y2 = p2
         col = self._color(color)
         mid_id = self._marker_id(color)
         da = ' stroke-dasharray="4,3"' if (dashed or stop_grad) else ""
 
+        def _rounded_poly(pts: Sequence[Tuple[float, float]], r: float) -> str:
+            if r <= 0 or len(pts) < 3:
+                return f"M {pts[0][0]:.1f} {pts[0][1]:.1f} " + " ".join(f"L {px:.1f} {py:.1f}" for px, py in pts[1:])
+            segs = [f"M {pts[0][0]:.1f} {pts[0][1]:.1f}"]
+            for i in range(1, len(pts) - 1):
+                ax, ay = pts[i - 1]
+                bx, by = pts[i]
+                cx, cy = pts[i + 1]
+                v1x, v1y = ax - bx, ay - by
+                v2x, v2y = cx - bx, cy - by
+                l1 = (v1x ** 2 + v1y ** 2) ** 0.5
+                l2 = (v2x ** 2 + v2y ** 2) ** 0.5
+                rr = min(r, 0.45 * l1, 0.45 * l2)
+                if rr < 0.5 or l1 == 0 or l2 == 0:
+                    segs.append(f"L {bx:.1f} {by:.1f}")
+                    continue
+                p_in = (bx + v1x / l1 * rr, by + v1y / l1 * rr)
+                p_out = (bx + v2x / l2 * rr, by + v2y / l2 * rr)
+                segs.append(f"L {p_in[0]:.1f} {p_in[1]:.1f} Q {bx:.1f} {by:.1f} {p_out[0]:.1f} {p_out[1]:.1f}")
+            segs.append(f"L {pts[-1][0]:.1f} {pts[-1][1]:.1f}")
+            return " ".join(segs)
+
         if route == "straight":
             d = f"M {x1:.1f} {y1:.1f} L {x2:.1f} {y2:.1f}"
             mx, my = 0.5 * (x1 + x2), 0.5 * (y1 + y2)
         elif route == "hv":
-            d = f"M {x1:.1f} {y1:.1f} L {x2:.1f} {y1:.1f} L {x2:.1f} {y2:.1f}"
+            d = _rounded_poly([(x1, y1), (x2, y1), (x2, y2)], corner_radius)
             mx, my = 0.5 * (x1 + x2), y1
         elif route == "vh":
-            d = f"M {x1:.1f} {y1:.1f} L {x1:.1f} {y2:.1f} L {x2:.1f} {y2:.1f}"
+            d = _rounded_poly([(x1, y1), (x1, y2), (x2, y2)], corner_radius)
             mx, my = x1, 0.5 * (y1 + y2)
         elif route == "hvh":
             xm = x1 + mid_ratio * (x2 - x1)
-            d = f"M {x1:.1f} {y1:.1f} L {xm:.1f} {y1:.1f} L {xm:.1f} {y2:.1f} L {x2:.1f} {y2:.1f}"
+            d = _rounded_poly([(x1, y1), (xm, y1), (xm, y2), (x2, y2)], corner_radius)
             mx, my = xm, 0.5 * (y1 + y2)
         elif route == "vhv":
             ym = y1 + mid_ratio * (y2 - y1)
-            d = f"M {x1:.1f} {y1:.1f} L {x1:.1f} {ym:.1f} L {x2:.1f} {ym:.1f} L {x2:.1f} {y2:.1f}"
+            d = _rounded_poly([(x1, y1), (x1, ym), (x2, ym), (x2, y2)], corner_radius)
             mx, my = 0.5 * (x1 + x2), ym
         elif route == "curve":
             cx_q = 0.5 * (x1 + x2)
             cy_q = 0.5 * (y1 + y2) + curve_offset
             d = f"M {x1:.1f} {y1:.1f} Q {cx_q:.1f} {cy_q:.1f} {x2:.1f} {y2:.1f}"
             mx, my = 0.25 * x1 + 0.5 * cx_q + 0.25 * x2, 0.25 * y1 + 0.5 * cy_q + 0.25 * y2
+        elif route == "s_curve":
+            xm = x1 + mid_ratio * (x2 - x1)
+            d = f"M {x1:.1f} {y1:.1f} C {xm:.1f} {y1:.1f}, {xm:.1f} {y2:.1f}, {x2:.1f} {y2:.1f}"
+            mx, my = xm, 0.5 * (y1 + y2)
         else:
             raise ValueError(f"Unknown route: {route}")
 
@@ -930,17 +1315,164 @@ def build_mae_architecture_demo() -> DiagramCanvas:
     return cv
 
 
+def build_cvpr_architecture_demo() -> DiagramCanvas:
+    """Modern CVPR 2025–2026 editorial pastel architecture diagram (GUIDE / Customized Fusion / FMLR style)."""
+    cv = DiagramCanvas(width=980, height=428, rx=14)
+    cv.add_text(
+        490, 27,
+        "Layer-Wise Geometric Injection Architecture  (CVPR Pastel Preset)",
+        size=13.5, color="charcoal", weight="bold",
+    )
+    cv.add_text(
+        490, 44,
+        "Soft pastel containers · gradient layer bars · vector trainable/frozen icons · S-curve injection · zoomed gate inset.",
+        size=8.6, color="slate",
+    )
+
+    # ==================================================================
+    # 1. Left Stage: Frozen Geometric Encoder (Sage pastel container)
+    # ==================================================================
+    enc_stage = cv.add_stage_box(
+        30, 62, 224, 248, title="Geometric Encoder", icon="snowflake",
+        style="sage", dashed=True, shadow=True, rx=12,
+    )
+    cv.add_layer_bar(48, 94, 188, 25, "Encoder Layer L", style="sage")
+    cv.add_layer_bar(48, 126, 188, 25, "Encoder Layer l", style="sage")
+    cv.add_text(142, 166, "⋮", size=14, color="sage", weight="bold")
+
+    # Inner Frame Attention & Global Attention sub-boxes (Cream + Sky)
+    f_box = cv.add_stage_box(48, 174, 188, 56, title="Frame Attention", style="peach", dashed=True, shadow=False, rx=8, title_size=8.8, title_align="center", title_italic=True)
+    cv.add_token_row(84, 204, count=6, size=14.5, gap=5.5, fill="#FDE6B6", stroke="#C98A2B", rx=3.5)
+
+    g_box = cv.add_stage_box(48, 240, 188, 56, title="Global Attention", style="sky", dashed=True, shadow=False, rx=8, title_size=8.8, title_align="center", title_italic=True)
+    cv.add_token_row(84, 270, count=6, size=14.5, gap=5.5, fill="#CEE2F7", stroke="#4A7BB7", rx=3.5)
+    _ = f_box, g_box
+
+    # Input bottom-left tokens + feature slabs
+    g_in = cv.add_box(48, 338, 108, 42, title="Geom. Enc.", subtitle="depth & rays", style="sage", title_size=9.5, sub_size=7.6)
+    cv.add_icon(144, 348, "snowflake", size=11)
+    slabs = cv.add_feature_slabs(178, 344, w=18, h=28, count=4, dx=4.5, dy=-2.8, label_below="g_l")
+    cv.connect(g_in.e, (slabs.x - 3, g_in.cy), color="sage", lw=1.4)
+    cv.connect((slabs.cx, slabs.y - 2), (142, enc_stage.y + enc_stage.h + 2), route="vhv", mid_ratio=0.5, color="sage", lw=1.45, dashed=True)
+
+    # ==================================================================
+    # 2. Center Stage: Trainable Multimodal LLM (Lavender pastel container)
+    # ==================================================================
+    llm_stage = cv.add_stage_box(
+        304, 62, 366, 248, title="Multimodal LLM", icon="flame",
+        style="lavender", dashed=True, shadow=True, rx=12,
+    )
+    top_llm = cv.add_layer_bar(326, 94, 322, 26, "LLM Layer N", style="lavender")
+    cv.add_layer_bar(326, 128, 322, 26, "LLM Layer n", style="lavender")
+    cv.add_text(487, 168, "⋮", size=14, color="lavender", weight="bold")
+
+    # Fusion Layer sub-zone (subtle white translucent band)
+    cv.elements.append(
+        '<rect x="326" y="176" width="322" height="72" rx="9" fill="#FFFFFF" fill-opacity="0.72" '
+        'stroke="#B4A0D6" stroke-width="1.05" stroke-dasharray="3.5,2.5"/>'
+    )
+    cv.add_text(637, 192, "Fusion Layer", size=8.6, color="lavender", weight="bold", anchor="end", style="italic")
+
+    gate_pill = cv.add_callout_pill(402, 197, "Context-aware Gate", style="sky", font_size=8.2, pad_x=9, pad_y=3.8, italic=True)
+    op_plus = cv.add_op_circle(515, 197, r=10.5, symbol="+", style="ours")
+
+    # Token groups inside Fusion Layer: Geometric (sage) + Visual (rose) + Text (peach)
+    tok_geo = cv.add_token_row(342, 224, count=4, size=14.5, gap=4.0, fill="#DCEAD4", stroke="#6EA05C", group_box=True)
+    tok_vis = cv.add_token_row(440, 224, count=4, size=14.5, gap=4.0, fill="#F3D0D0", stroke="#C25959", group_box=True)
+    tok_txt = cv.add_token_row(548, 224, count=3, size=14.5, gap=4.0, fill="#FCE4B8", stroke="#C98A2B", group_box=False)
+    cv.connect(tok_geo.n, (gate_pill.cx - 22, gate_pill.y + gate_pill.h + 1), color="sage", lw=1.25)
+    cv.connect(tok_vis.n, (op_plus.cx - 8, op_plus.y + op_plus.h + 1), color="rose", lw=1.25, route="vhv", mid_ratio=0.55)
+    cv.connect(gate_pill.e, op_plus.w_pt, color="sky", lw=1.35)
+
+    # Bottom LLM Layer bar
+    cv.add_layer_bar(326, 260, 322, 28, "LLM Layer 1", style="lavender")
+
+    # Visual + Question inputs under LLM stage
+    v_in = cv.add_box(336, 338, 120, 42, title="Visual Enc.", subtitle="patch tokens", style="rose", title_size=9.5, sub_size=7.6)
+    cv.add_icon(444, 348, "snowflake", size=11)
+    q_in = cv.add_box(492, 338, 156, 42, title="Prompt Tokenize", subtitle="“Which object is closest?”", style="peach", title_size=9.5, sub_size=7.4)
+    cv.add_icon(635, 348, "image", size=11)
+
+    cv.connect(v_in.n, (478, llm_stage.y + llm_stage.h + 2), route="vhv", mid_ratio=0.5, color="rose", lw=1.5)
+    cv.connect(q_in.n, (tok_txt.cx, llm_stage.y + llm_stage.h + 2), color="peach", lw=1.5)
+
+    # Smooth S-curve cross-layer injection arrows (Encoder -> LLM Fusion!)
+    cv.connect((238, 138), (324, 107), route="s_curve", mid_ratio=0.5, color="charcoal", lw=1.35)
+    cv.connect((238, 204), (324, 141), route="s_curve", mid_ratio=0.5, color="charcoal", lw=1.35)
+    cv.connect((238, 268), (336, 231), route="s_curve", mid_ratio=0.45, color="sage", lw=1.55)
+
+    # ==================================================================
+    # 3. Right Column: Output Decoder + Zoomed Gate Micro-Circuit Inset
+    # ==================================================================
+    dec_box = cv.add_box(734, 82, 114, 48, title="Decoder", subtitle="autoregressive", style="sky", title_size=10.5, sub_size=7.8)
+    cv.add_icon(835, 93, "snowflake", size=10.5)
+    cv.add_icon(892, 106, "robot", size=34)
+
+    # Soft ribbon arrow from LLM top -> Decoder
+    cv.add_ribbon_arrow(672, 106, length=58, shaft_w=10, head_w=19, head_l=11, direction="right", fill="#DFD5F0", stroke="#8A6FB4")
+    _ = top_llm
+
+    # Answer speech bubble with bulb icon
+    cv.elements.append(
+        '<rect x="752" y="150" width="186" height="36" rx="18" fill="#FFFBEB" stroke="#D1B159" stroke-width="1.2" stroke-dasharray="3.5,2.5"/>'
+    )
+    cv.add_icon(774, 168, "bulb", size=18)
+    cv.add_text(856, 172, "Answer:  B. bed", size=10.2, color="#6B5516", weight="bold")
+    cv.connect((892, 128), (892, 148), color="amber", lw=1.3, dashed=True)
+
+    # Zoom-in Context-aware Gate Micro-Circuit Inset
+    gate_in = cv.add_stage_box(
+        716, 210, 234, 170, title="Context-aware Gate", icon=None,
+        style="muted", dashed=True, shadow=True, rx=10, title_size=9.5, title_align="center", title_italic=True,
+    )
+    # Pointer line from main pill -> zoom inset routed cleanly through the open corridor above tokens
+    cv.connect((gate_pill.cx + 12, gate_pill.y + gate_pill.h), (gate_in.x - 2, 214), route="vh", color="sky", lw=1.1, dashed=True, corner_radius=5)
+
+    mlp = cv.add_box(738, 294, 58, 28, title="MLP", style="neutral", title_size=8.8, rx=5)
+    sig = cv.add_box(738, 248, 58, 28, title="Sigmoid", style="sky", title_size=8.4, rx=5)
+    op_mul = cv.add_op_circle(828, 308, r=9.5, symbol="×", style="baseline")
+    tanh_b = cv.add_box(846, 250, 48, 26, title="tanh", style="peach", title_size=8.4, rx=5)
+    h_box = cv.add_box(738, 340, 58, 24, title="h_l", style="rose", title_size=8.6, rx=5, math=True)
+    g_box2 = cv.add_box(799, 340, 58, 24, title="g_l", style="sage", title_size=8.6, rx=5, math=True)
+    a_out = cv.add_callout_pill(922, 263, "a_l", style="ours", font_size=8.2, pad_x=7, pad_y=3.5, math=True)
+
+    cv.connect(h_box.n, mlp.s, color="rose", lw=1.2)
+    cv.connect(mlp.n, sig.s, color="charcoal", lw=1.2)
+    cv.connect(sig.e, (828, 297), route="hv", color="sky", lw=1.2)
+    cv.connect(g_box2.n, (828, op_mul.y + op_mul.h + 1), color="sage", lw=1.2)
+    cv.connect(op_mul.e, (870, tanh_b.y + tanh_b.h + 2), route="hv", color="charcoal", lw=1.2)
+    cv.connect(tanh_b.e, (a_out.x - 2, tanh_b.cy), route="straight", color="crimson", lw=1.2)
+
+    # Bottom clean legend strip with crisp vector icons
+    cv.add_divider(30, 396, 950, 396, color="border", lw=1.0, dashed=False)
+    cv.add_icon(158, 412, "flame", size=12.5)
+    cv.add_text(170, 415.5, "Trainable", size=8.9, color="slate", anchor="start")
+    cv.add_icon(278, 412, "snowflake", size=12.5)
+    cv.add_text(290, 415.5, "Frozen", size=8.9, color="slate", anchor="start")
+    cv.connect((390, 412), (424, 412), color="charcoal", lw=1.5)
+    cv.add_text(432, 415.5, "Forward + backprop", size=8.9, color="slate", anchor="start")
+    cv.connect((588, 412), (622, 412), color="sage", lw=1.5, dashed=True)
+    cv.add_text(630, 415.5, "Cross-layer injection", size=8.9, color="slate", anchor="start")
+    cv.connect((782, 412), (816, 412), color="sky", lw=1.2, dashed=True)
+    cv.add_text(824, 415.5, "Zoomed inset", size=8.9, color="slate", anchor="start")
+    return cv
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Programmatic ML/AI SVG diagram engine.")
-    parser.add_argument("--demo", action="store_true", help="Generate GroupNorm 3D cubes & MAE architecture showcases.")
+    parser = argparse.ArgumentParser(description="Programmatic ML/AI SVG diagram engine (v2).")
+    parser.add_argument("--demo", action="store_true", help="Generate GroupNorm, MAE & CVPR pastel showcases.")
+    parser.add_argument("--cvpr", action="store_true", help="Generate CVPR pastel architecture showcase only.")
     parser.add_argument("--outdir", type=Path, default=Path("./demo_figs"), help="Output directory.")
     parser.add_argument("--no-png", action="store_true", help="Skip resvg_py PNG rasterization.")
     args = parser.parse_args()
 
+    render_png = not args.no_png
     if args.demo:
-        render_png = not args.no_png
         build_groupnorm_cubes_demo().save(args.outdir / "showcase_groupnorm_cubes", render_png=render_png, zoom=2.0)
         build_mae_architecture_demo().save(args.outdir / "showcase_mae_architecture", render_png=render_png, zoom=2.0)
+        build_cvpr_architecture_demo().save(args.outdir / "showcase_cvpr_architecture", render_png=render_png, zoom=2.0)
+    elif args.cvpr:
+        build_cvpr_architecture_demo().save(args.outdir / "showcase_cvpr_architecture", render_png=render_png, zoom=2.0)
     else:
         parser.print_help()
 

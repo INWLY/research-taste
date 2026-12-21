@@ -57,9 +57,9 @@ When guiding a project from raw idea to submission, execute in order:
    - Lock a single **Default Anchor** configuration.
    - Plan mechanism/curve ablations (one variable changed per subtable), scaling checks, and cross-task transfer tests.
 3. **Engineer Visual Proof (Mode 3)**:
-   - Choose the right engine from the Multi-Engine Selection Matrix in [references/visuals-and-tables.md](./references/visuals-and-tables.md):
-     - **Data plots**: resolve [scripts/kaiming_plot_kit.py](./scripts/kaiming_plot_kit.py) (v2: error bands, Pareto frontiers, ablation deltas, distance matrices, zoom insets, auto tail labels), run via `uv run --with matplotlib --with numpy`, and export `.pdf`/`.svg`/`.png`.
-     - **Architecture, mechanism & 3D tensor diagrams**: build programmatically with [scripts/kaiming_diagram_kit.py](./scripts/kaiming_diagram_kit.py) (isometric 3D tensor cubes, MAE patch grids, trapezoids, token strips, stop-grad routing), run via `uv run --with resvg-py` so a `2×` `.png` is rasterized automatically alongside the `.svg`.
+   - Pick the right style preset (`cvpr-pastel` for modern editorial pipelines/radars/frontiers/hero bars, or `kaiming-minimal` for flat Page-1 diagnostics & 3D tensors) and engine from [references/visuals-and-tables.md](./references/visuals-and-tables.md):
+     - **Data plots**: resolve [scripts/kaiming_plot_kit.py](./scripts/kaiming_plot_kit.py) (v3: error bands, Pareto & bubble frontiers, radar charts, hero+hatched bars, ablation deltas, distance matrices, zoom insets, auto tail labels), run via `uv run --with matplotlib --with numpy`, and export `.pdf`/`.svg`/`.png`.
+     - **Architecture, mechanism & 3D tensor diagrams**: build programmatically with [scripts/kaiming_diagram_kit.py](./scripts/kaiming_diagram_kit.py) (v2: Macaron pastel stage containers, gradient layer bars, token rows, feature slabs, ribbon arrows, pure-vector icons, zoomed insets, embedded teaser thumbnails, plus 3D isometric tensor cubes & MAE patch grids), run via `uv run --with resvg-py` so a `2×` `.png` is rasterized automatically alongside the `.svg`.
      - **LaTeX-native math diagrams, tables & pseudocode**: adapt [templates/tikz_diagram.tex](./templates/tikz_diagram.tex), [templates/ablation_subtable.tex](./templates/ablation_subtable.tex), and [templates/algorithm_pytorch.tex](./templates/algorithm_pytorch.tex).
    - Run the **Mandatory 5-Point Visual Self-Critique Loop** (inspect the rendered `.png` via `read_file`, fix collisions/alignment/hierarchy, and re-render until crisp).
 4. **Write & Audit (Mode 4)**:

@@ -52,16 +52,22 @@ Mode 1 的每一条算子都脱胎于何恺明**放到同期竞争工作中**如
 
 ---
 
-## 图表与模板画廊（多引擎绘图栈 v2）
+## 图表与模板画廊（双风格预设：`cvpr-pastel` + `kaiming-minimal`）
 
-Mode 3 升级为**多引擎科研绘图体系**，所有引擎共享同一套 Design Token 色板（主突出 `#C44E52` 朱砂红、对照 `#2B6CB0` 学术蓝、辅助 `#2A9D8F` 青绿、`#D97706` 琥珀橙、中性 `#718096` 石板灰、默认行灰底 `#EBEBEB` / `gray!10`），并强制执行 **5 项视觉自检闭环（生成 → `resvg_py` 栅格化 SVG → 看图检视 → 修碰撞/对齐 → 重渲染）**：
-
-- **科研数据图** → `scripts/kaiming_plot_kit.py`（v2 Matplotlib 引擎：误差带、Pareto/Scaling 前沿、消融差值棒棒糖图、分块距离矩阵、纯 NumPy 密度等高线、放大镜 Inset、自动尾标避让）
-- **方法架构图与 3D 张量图** → `scripts/kaiming_diagram_kit.py`（纯 Python 编程式 SVG 引擎：3D 等轴测张量立方体、掩码 Patch 网格、非对称梯形编解码、Token 序列、`// stop-grad` 路由 + 自动 `resvg_py` 出图自检）
-- **LaTeX 原生图/表/伪代码** → `templates/tikz_diagram.tex`、`templates/ablation_subtable.tex`、`templates/algorithm_pytorch.tex`
+Mode 3 现已内置**双风格多引擎绘图体系**——既支持**现代 CVPR 2025–2026 马卡龙/莫兰迪柔色架构图与编辑级结果图**，也完整保留**经典何恺明极简黑白/红蓝诊断风格**，并强制执行 **5 项视觉自检闭环（生成 → `resvg_py` 栅格化 SVG → 看图检视 → 修碰撞/对齐 → 重渲染）**：
 
 <p align="center">
-  <img src="./assets/showcase_data_gallery.png" alt="kaiming_plot_kit.py v2 生成的 2×2 顶会数据可视化画廊" width="100%" /><br/>
+  <img src="./assets/showcase_cvpr_architecture.png" alt="CVPR Pastel 风格预设 — 层级几何注入架构图（由 kaiming_diagram_kit.py v2 生成）" width="100%" /><br/>
+  <sub><b><code>cvpr-pastel</code> 架构图引擎（<code>kaiming_diagram_kit.py --cvpr</code>）</b> — 柔色马卡龙虚线容器与跨平台软阴影、纵向渐变层条、纯矢量可训练/冻结/灯泡/机器人图标、平滑 S 曲线跨层注入、淡彩丝带箭头与虚线放大微电路插图。</sub>
+</p>
+
+<p align="center">
+  <img src="./assets/showcase_cvpr_plots.png" alt="CVPR 编辑级三联图 — 雷达图、气泡前沿与主次对比柱状图（由 kaiming_plot_kit.py v3 生成）" width="100%" /><br/>
+  <sub><b><code>cvpr-pastel</code> 结果图套件（<code>kaiming_plot_kit.py --cvpr</code>）</b> — (a) 多基准雷达图与顶点最高值标红，(b) 精度-延迟气泡前沿（浅蓝最优角 + 弧线趋势箭头 + 圆角胶囊标注），(c) 深海军蓝主柱 + 柔蓝基线 + 斜纹陶土消融柱。<i>（示意数据）</i></sub>
+</p>
+
+<p align="center">
+  <img src="./assets/showcase_data_gallery.png" alt="kaiming_plot_kit.py 生成的 2×2 顶会数据可视化画廊" width="100%" /><br/>
   <sub><b>2×2 顶会数据可视化画廊（<code>kaiming_plot_kit.py --gallery</code>）</b> — (a) 多随机种子误差带 + 放大镜 Inset + 自动避让尾标，(b) 对数 FLOPs 扩展与 Pareto 前沿，(c) 单因素消融差值棒棒糖图，(d) 分块余弦距离矩阵与等高色条。<i>（示意性合成数据）</i></sub>
 </p>
 
@@ -176,10 +182,10 @@ cp -r .agents/skills/researcher-taste ~/.agents/skills/researcher-taste
 
 ### 3. 运行数据绘图与架构图引擎
 ```bash
-# 科研数据图（v2：诊断图 + 甜点图 + 2×2 数据画廊 -> 自动导出 .pdf / .svg / .png）：
+# 科研数据图（v3：诊断图 + 甜点图 + 2×2 数据画廊 + 三联 CVPR 雷达/前沿/主柱图）：
 uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/kaiming_plot_kit.py --all --outdir ./demo_figs
 
-# 编程式 3D 张量与架构 SVG 引擎（自动调用 resvg_py 栅格化 2× .png 方便视觉自检）：
+# 编程式 SVG 架构图引擎（v2：GroupNorm 3D 立方体 + MAE + CVPR 柔色架构图 -> SVG + 2× PNG）：
 uv run --with resvg-py .agents/skills/researcher-taste/scripts/kaiming_diagram_kit.py --demo --outdir ./demo_figs
 ```
 
@@ -204,6 +210,8 @@ researcher-taste-skill/
 ├── assets/                                    # Banner、架构图与示例图表画廊
 │   ├── hero-banner.svg
 │   ├── workflow-architecture.svg
+│   ├── showcase_cvpr_architecture.png / .svg  # CVPR 柔色架构图（软阴影、矢量图标、S 曲线、放大插图）
+│   ├── showcase_cvpr_plots.png                # CVPR 三联结果图（雷达图、气泡前沿、深蓝主柱+斜纹消融柱）
 │   ├── showcase_data_gallery.png              # 2×2 顶会数据画廊（误差带、Pareto、消融差值、矩阵）
 │   ├── showcase_groupnorm_cubes.png / .svg    # 3D 等轴测 (N, C, H, W) 张量切片图
 │   ├── showcase_mae_architecture.png / .svg   # 非对称编解码架构图

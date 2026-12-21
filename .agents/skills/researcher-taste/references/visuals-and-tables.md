@@ -4,19 +4,25 @@
 
 ---
 
-## 1. Multi-Engine Selection Matrix (Pick the Right Tool!)
+## 1. Visual Style Presets & Multi-Engine Selection
 
-Never force every figure into a crude Matplotlib box plot or hand-typed raw XML. Choose the best engine for the job:
+`researcher-taste` now supports **two first-class publication aesthetics**:
+
+| Preset | Aesthetic Signature | Best For |
+| :--- | :--- | :--- |
+| **`cvpr-pastel`** *(Modern CVPR/ICLR/NeurIPS Oral)* | Soft Macaron/Morandi pastel containers (sage `#EDF6E8`, lavender `#F1EDF8`, peach `#FEF6E4`, sky `#EBF3FC`, rose `#FBEAEA`), deterministic subtle drop shadows, vertical gradient layer bars, pure-vector 🔥/❄️/✓/✗/💡/🤖 icons, rounded orthogonal & S-curve arrows, soft ribbon arrows, zoomed micro-circuit insets, radar charts, shaded-corner bubble frontiers, and deep-navy hero + hatched ablation bars. | Main architecture pipelines (Fig. 2), multi-stage training diagrams, multi-benchmark comparisons, posters & teasers. |
+| **`kaiming-minimal`** *(Classic ResNet/GroupNorm/MAE)* | Flat white canvas, zero shadows, crimson `#C44E52` vs. academic blue `#2B6CB0` high-contrast curves, direct inline labels, and clean 3D isometric tensor cubes. | Page-1 myth-killer diagnostics, controlled scaling curves, ablation matrices, ultra-clean conceptual comparisons. |
+
+### Multi-Engine Selection Matrix
 
 | Visual Need | Best Engine in This Skill | Output Formats |
 | :--- | :--- | :--- |
-| **Quantitative data plots** (curves, error bands, scaling/Pareto frontiers, ablation deltas, distance matrices, density scatter, zoom insets) | [scripts/kaiming_plot_kit.py](../scripts/kaiming_plot_kit.py) (v2 Matplotlib engine) | `.pdf` + `.svg` + 300-DPI `.png` |
-| **ML/AI architecture, mechanism & 3D tensor diagrams** (GroupNorm 3D cubes, MAE patch grids & trapezoids, ViT stacks, token sequences, stop-grad pipelines) | [scripts/kaiming_diagram_kit.py](../scripts/kaiming_diagram_kit.py) + `resvg_py` | Editable `.svg` + crisp 2× `.png` |
-| **Static side-by-side paradigm template** (fast manual tweak) | [templates/conceptual_side_by_side.svg](../templates/conceptual_side_by_side.svg) | Editable `.svg` |
-| **LaTeX-native math/geometry diagrams** (exact paper font & equations) | [templates/tikz_diagram.tex](../templates/tikz_diagram.tex) | Vector PDF via `pdflatex` |
-| **Multi-subtable ablation grids** | [templates/ablation_subtable.tex](../templates/ablation_subtable.tex) | `booktabs` + `colortbl` LaTeX |
-| **Minimalist PyTorch-style pseudocode (`Algorithm 1`)** | [templates/algorithm_pytorch.tex](../templates/algorithm_pytorch.tex) | Highlighted `lstlisting` LaTeX |
-| **Photorealistic / 3D qualitative teaser illustrations** | AI image generation tool (for real-world/conceptual imagery only), then overlay vector labels with SVG/Matplotlib — **never** ask an image model to render numbers, axes, or exact equations | High-res `.png` + vector overlay |
+| **Quantitative data plots** (curves, error bands, Pareto/bubble frontiers, radar charts, hero+hatched bars, ablation deltas, distance matrices, density scatter, zoom insets) | [scripts/kaiming_plot_kit.py](../scripts/kaiming_plot_kit.py) (v3 Matplotlib engine) | `.pdf` + `.svg` + 300-DPI `.png` |
+| **ML/AI architecture, multi-stage & 3D tensor diagrams** (Macaron containers, gradient layer bars, token rows, feature slabs, ribbon arrows, vector icons, zoomed gate insets, GroupNorm 3D cubes, MAE patch grids & trapezoids) | [scripts/kaiming_diagram_kit.py](../scripts/kaiming_diagram_kit.py) (v2 SVG engine) + `resvg_py` | Editable `.svg` + crisp 2× `.png` |
+| **Hybrid Teasers / Posters with real photos or mascots** | Generate isolated clean illustration (or crop real dataset thumbnails) → embed directly inside vector SVG via `DiagramCanvas.add_embedded_image()` (base64 rounded `<clipPath>`) — **never** ask an image model to draw text, formulas, or axes | Editable `.svg` + high-res `.png` |
+| **Static side-by-side paradigm template** | [templates/conceptual_side_by_side.svg](../templates/conceptual_side_by_side.svg) | Editable `.svg` |
+| **LaTeX-native math/geometry diagrams** | [templates/tikz_diagram.tex](../templates/tikz_diagram.tex) | Vector PDF via `pdflatex` |
+| **Multi-subtable ablation grids & PyTorch pseudocode** | [templates/ablation_subtable.tex](../templates/ablation_subtable.tex), [templates/algorithm_pytorch.tex](../templates/algorithm_pytorch.tex) | `booktabs` + `colortbl` / highlighted `lstlisting` LaTeX |
 
 ---
 
@@ -38,14 +44,20 @@ Never force every figure into a crude Matplotlib box plot or hand-typed raw XML.
 - **Examples**: MAE Table 1 (2×3 six subtables); Mask R-CNN Table 2 (five subtables).
 - **Rules**: Use `booktabs` — **strictly zero vertical lines**; scope `\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}\setlength{\extrarowheight}{1.5pt}` inside `table*` so `\rowcolor{baselinecolor}` meets rules cleanly without clipping descenders; use `\usepackage{colortbl}` when `xcolor` is preloaded; state *"Default settings are marked in \colorbox{baselinecolor}{gray}."* in the main caption; bold tied optima consistently.
 
-### Archetype 5: Multi-Panel Data Showcase (Scaling / Error Bands / Delta / Matrix)
-- **Built-in v2 primitives in `kaiming_plot_kit.py`**:
+### Archetype 5: Multi-Panel Data Showcase (v3 Primitives)
+- **Classic v2 primitives in `kaiming_plot_kit.py`**:
   - `plot_error_band(ax, x, mean, std, color)` — multi-seed mean ± 1σ shaded bands.
-  - `plot_pareto_frontier(ax, families, ...)` — log-FLOPs/latency vs. accuracy trajectories with scale markers (`S/B/L/H`) and subtle Pareto guide.
-  - `plot_ablation_delta(ax, labels, deltas, ...)` — horizontal lollipop/bar delta chart anchored at `x=0` (teal/blue positive, crimson negative).
+  - `plot_pareto_frontier(ax, families, ...)` — log-FLOPs/latency vs. accuracy trajectories with scale markers (`S/B/L/H`).
+  - `plot_ablation_delta(ax, labels, deltas, ...)` — horizontal lollipop/bar delta chart anchored at `x=0`.
   - `plot_distance_matrix(fig, ax, mat, block_splits=...)` — block-structured heatmap with `add_matched_colorbar()`.
-  - `plot_density_scatter(ax, x, y, ...)` — pure-NumPy Gaussian-smoothed contour scatter (no SciPy needed).
-  - Layout helpers: `place_tail_labels()`, `add_panel_label()`, `add_shared_legend()`, `add_zoom_inset()`, `get_sequential_cmap()`, `get_diverging_cmap()`.
+  - `plot_density_scatter(ax, x, y, ...)` — pure-NumPy Gaussian-smoothed contour scatter.
+- **Modern CVPR editorial v3 primitives in `kaiming_plot_kit.py`**:
+  - `plot_radar_chart(ax, categories, series, ...)` — polar multi-benchmark comparison with crimson `Ours` polygon and best vertex callouts.
+  - `plot_bubble_frontier(ax, points, optimal_box=..., curve_xy=..., callout_text=...)` — shaded optimal corner box, deep-navy star `★`, curved improvement arrow, rounded callout pill, and thin leader lines.
+  - `plot_hero_bars(ax, labels, values, hero_idx=0, hatched_indices=..., divider_before=..., callout_text=...)` — deep-navy hero bar, soft sky-blue baselines, dashed group separator, diagonally hatched terracotta ablation bar with delta label, and floating latency-reduction pill.
+- **CVPR pastel architecture v2 primitives in `kaiming_diagram_kit.py`**:
+  - `add_stage_box()`, `add_layer_bar()` (soft vertical gradients), `add_token_row()`, `add_feature_slabs()`, `add_ribbon_arrow()`, `add_callout_pill()`, `add_icon()` (`flame`, `snowflake`, `check`, `cross`, `bulb`, `robot`, `image`), `add_embedded_image()` (base64 rounded clips), and `connect(..., route="s_curve", corner_radius=6.0)`.
+- **Layout helpers**: `place_tail_labels()`, `add_panel_label()`, `add_shared_legend()`, `add_zoom_inset()`, `get_sequential_cmap()`, `get_diverging_cmap()`.
 
 ---
 

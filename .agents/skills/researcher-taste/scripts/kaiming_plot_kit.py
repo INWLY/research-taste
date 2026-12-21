@@ -57,15 +57,19 @@ __all__ = [
     "plot_ablation_delta",
     "plot_distance_matrix",
     "plot_density_scatter",
+    "plot_radar_chart",
+    "plot_bubble_frontier",
+    "plot_hero_bars",
     "save_figure",
     "plot_myth_killer_demo",
     "plot_sweet_spot_demo",
     "plot_data_gallery_demo",
+    "plot_cvpr_showcase_demo",
 ]
 
-# Muted academic color palette (Single Source of Truth)
+# Muted academic color palette + modern CVPR editorial accents (Single Source of Truth)
 PALETTE: Dict[str, str] = {
-    "crimson": "#C44E52",      # Primary highlight / Ours
+    "crimson": "#C44E52",      # Primary highlight / Ours (classic preset)
     "blue": "#2B6CB0",         # Primary baseline / Strong comparator
     "teal": "#2A9D8F",         # Secondary highlight / Transfer metric
     "amber": "#D97706",        # Secondary baseline
@@ -74,6 +78,13 @@ PALETTE: Dict[str, str] = {
     "charcoal": "#2D3748",     # Axis text & spines
     "grid": "#CBD5E0",         # Subtle dashed grid
     "gray_fill": "#EBEBEB",    # Default setting / shaded band
+    # Modern CVPR pastel / editorial additions
+    "navy": "#1B3B6F",         # Hero bar / optimal star marker
+    "sky_bar": "#9BBCE0",      # Soft baseline bar
+    "sky_tint": "#EBF3FC",     # Optimal quadrant / callout pill fill
+    "terracotta": "#D99262",   # Hatched ablation / negative contrast bar
+    "lavender": "#8B6BB1",     # Radar / multi-model series
+    "sage": "#5A9E6F",         # Radar / encoder series
 }
 
 SERIES_COLORS: List[str] = [
@@ -948,11 +959,336 @@ def plot_data_gallery_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     return fig
 
 
+def plot_radar_chart(
+    ax: plt.Axes,
+    categories: Sequence[str],
+    series: Sequence[Dict[str, Any]],
+    r_min: float = 0.0,
+    r_max: float = 100.0,
+    r_ticks: Sequence[float] = (25, 50, 75, 100),
+    highlight_best: bool = True,
+    polygon_grid: bool = True,
+    label_pad: float = 1.14,
+) -> None:
+    """Modern CVPR-style multi-benchmark radar chart (inspired by GUIDE Fig. 1).
+
+    ``ax`` must be created with ``subplot_kw={'projection': 'polar'}``.
+    Each series dict:
+        {"name": str, "values": Sequence[float], "color": str, "highlight": bool (opt)}
+    """
+    n = len(categories)
+    angles = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    angles_closed = np.concatenate([angles, [angles[0]]])
+
+    ax.set_theta_offset(np.pi / 2)
+    ax.set_theta_direction(-1)
+    ax.set_ylim(r_min, r_max)
+    ax.set_yticks([])
+    ax.set_xticks(angles)
+    ax.set_xticklabels([])
+    ax.spines["polar"].set_visible(False)
+    ax.grid(False)
+
+    # Radial spokes
+    for ang in angles:
+        ax.plot([ang, ang], [r_min, r_max], color=PALETTE["grid"], lw=0.7, ls="-", zorder=0)
+
+    # Concentric polygon (or circle) grid rings
+    ring_ang = angles_closed if polygon_grid else np.linspace(0, 2 * np.pi, 180)
+    for rt in r_ticks:
+        is_outer = rt == r_ticks[-1]
+        ax.plot(
+            ring_ang, np.full_like(ring_ang, rt),
+            color="#94A3B8" if is_outer else PALETTE["grid"],
+            lw=0.95 if is_outer else 0.6,
+            ls="-" if is_outer else "--",
+            zorder=0,
+        )
+
+    # Plot series (non-highlighted first, Ours on top)
+    ordered = sorted(series, key=lambda s: bool(s.get("highlight", False)))
+    for s in ordered:
+        vals = np.asarray(s["values"], dtype=float)
+        vals_closed = np.concatenate([vals, [vals[0]]])
+        col = s["color"]
+        hi = bool(s.get("highlight", False))
+        ax.fill(angles_closed, vals_closed, color=col, alpha=0.18 if hi else 0.09, zorder=3 if hi else 1)
+        ax.plot(
+            angles_closed, vals_closed, color=col,
+            lw=2.0 if hi else 1.2, ls="-", label=s["name"], zorder=4 if hi else 2,
+        )
+        if hi:
+            ax.scatter(
+                angles, vals, s=30, color=col, edgecolor="white", linewidth=0.75, zorder=5,
+            )
+
+    # Category labels (+ optional best numeric value underneath in crimson)
+    all_vals = np.vstack([np.asarray(s["values"], dtype=float) for s in series])
+    best_vals = np.max(all_vals, axis=0)
+    span = r_max - r_min
+    for i, (ang, cat, bv) in enumerate(zip(angles, categories, best_vals)):
+        deg = np.degrees(ang) % 360
+        if 15 < deg < 165:
+            ha = "left"
+        elif 195 < deg < 345:
+            ha = "right"
+        else:
+            ha = "center"
+        va = "bottom" if (deg < 55 or deg > 305) else ("top" if 125 < deg < 235 else "center")
+        r_lbl = r_min + span * label_pad
+        ax.text(
+            ang, r_lbl, cat, ha=ha, va=va,
+            fontsize=mpl.rcParams["font.size"] - 0.9,
+            fontweight="bold", color=PALETTE["charcoal"],
+        )
+        if highlight_best:
+            ax.text(
+                ang, r_lbl - span * 0.085 if va == "bottom" else r_lbl + span * 0.095 if va == "top" else r_lbl,
+                f"{bv:.1f}" if va != "center" else "",
+                ha=ha, va=va, fontsize=mpl.rcParams["font.size"] - 1.5,
+                color=PALETTE["crimson"], fontweight="bold",
+            )
+
+
+def plot_bubble_frontier(
+    ax: plt.Axes,
+    points: Sequence[Dict[str, Any]],
+    xlabel: str = "Mean Latency per Query (s)",
+    ylabel: str = "Accuracy (%)",
+    optimal_box: Optional[Tuple[float, float, float, float]] = None,
+    curve_xy: Optional[Tuple[Sequence[float], Sequence[float]]] = None,
+    callout_text: Optional[str] = None,
+    callout_xy: Optional[Tuple[float, float]] = None,
+) -> None:
+    """Modern CVPR accuracy–latency bubble frontier (inspired by FMLR Fig. 4a).
+
+    Each point dict:
+        {
+            "name": str, "x": float, "y": float, "color": str,
+            "size": float (opt, default 95), "marker": str (opt),
+            "hero": bool (opt), "label_offset": Tuple[float, float] (offset pts),
+            "ha": str (opt), "leader": bool (opt),
+        }
+    """
+    style_axes(ax, grid_axis="both")
+    ax.grid(True, linestyle=":", alpha=0.55, color=PALETTE["grid"])
+
+    if optimal_box is not None:
+        ox, oy, ow, oh = optimal_box
+        rect = mpl.patches.Rectangle(
+            (ox, oy), ow, oh,
+            facecolor=PALETTE["sky_tint"], edgecolor="#BFDBFE",
+            lw=0.8, ls="-", alpha=0.75, zorder=0,
+        )
+        ax.add_patch(rect)
+
+    if curve_xy is not None:
+        cx, cy = np.asarray(curve_xy[0], dtype=float), np.asarray(curve_xy[1], dtype=float)
+        # Smooth quadratic Bezier trajectory arrow pointing toward the hero optimum
+        t = np.linspace(0, 1, 80)
+        bx = (1 - t) ** 2 * cx[0] + 2 * (1 - t) * t * cx[1] + t ** 2 * cx[2]
+        by = (1 - t) ** 2 * cy[0] + 2 * (1 - t) * t * cy[1] + t ** 2 * cy[2]
+        ax.plot(bx[:-3], by[:-3], color=PALETTE["navy"], lw=1.4, alpha=0.88, zorder=2)
+        ax.annotate(
+            "", xy=(bx[-1], by[-1]), xytext=(bx[-6], by[-6]),
+            arrowprops=dict(arrowstyle="-|>", color=PALETTE["navy"], lw=1.2, mutation_scale=11),
+            zorder=2,
+        )
+
+    for pt in points:
+        hero = bool(pt.get("hero", False))
+        col = pt.get("color", PALETTE["navy"] if hero else PALETTE["slate"])
+        marker = pt.get("marker", "*" if hero else "o")
+        size = pt.get("size", 170 if hero else 85)
+        ax.scatter(
+            [pt["x"]], [pt["y"]], s=size, color=col, marker=marker,
+            edgecolor="white", linewidth=0.9, zorder=5 if hero else 4,
+        )
+        dx, dy = pt.get("label_offset", (8, 0))
+        ha = pt.get("ha", "left" if dx >= 0 else "right")
+        draw_leader = bool(pt.get("leader", False))
+        lbl = ax.annotate(
+            pt["name"],
+            xy=(pt["x"], pt["y"]),
+            xytext=(dx, dy),
+            textcoords="offset points",
+            fontsize=mpl.rcParams["font.size"] - (0.3 if hero else 0.7),
+            fontweight="bold" if hero else "normal",
+            color=PALETTE["navy"] if hero else PALETTE["charcoal"],
+            ha=ha, va="center",
+            arrowprops=dict(arrowstyle="-", color=PALETTE["slate"], lw=0.75, shrinkA=1, shrinkB=5) if draw_leader else None,
+            path_effects=_text_halo(2.2, "white"),
+            zorder=6,
+        )
+        _ = lbl
+
+    if callout_text and callout_xy is not None:
+        ax.text(
+            callout_xy[0], callout_xy[1], callout_text,
+            ha="center", va="center",
+            fontsize=mpl.rcParams["font.size"] - 0.8,
+            fontweight="bold", color=PALETTE["navy"],
+            bbox=dict(boxstyle="round,pad=0.35", facecolor="#DBEAFE", edgecolor="#93C5FD", lw=0.8),
+            zorder=6,
+        )
+
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+
+
+def plot_hero_bars(
+    ax: plt.Axes,
+    labels: Sequence[str],
+    values: Sequence[float],
+    hero_idx: int = 0,
+    hatched_indices: Sequence[int] = (),
+    divider_before: Optional[int] = None,
+    callout_text: Optional[str] = None,
+    callout_span: Optional[Tuple[int, int]] = None,
+    delta_annotations: Optional[Dict[int, str]] = None,
+    ylim: Optional[Tuple[float, float]] = None,
+    ylabel: str = "Accuracy (%)",
+    fmt: str = "{:.2f}",
+) -> None:
+    """Modern CVPR hero + uniform baseline + hatched ablation bar chart (inspired by FMLR Fig. 4b)."""
+    style_axes(ax, grid_axis="y")
+    ax.grid(True, axis="y", linestyle=":", alpha=0.55, color=PALETTE["grid"])
+    xs = np.arange(len(labels))
+    vals = np.asarray(values, dtype=float)
+    hatch_set = set(hatched_indices)
+
+    for i, (xi, v) in enumerate(zip(xs, vals)):
+        if i == hero_idx:
+            ax.bar(xi, v, width=0.56, color=PALETTE["navy"], edgecolor="none", zorder=3)
+        elif i in hatch_set:
+            ax.bar(
+                xi, v, width=0.56, color="#E9B996", edgecolor="#A45E32",
+                hatch="///", linewidth=0.9, zorder=3,
+            )
+        else:
+            ax.bar(xi, v, width=0.56, color=PALETTE["sky_bar"], edgecolor="none", zorder=3)
+
+        ax.text(
+            xi, v + 0.08 * ((ylim[1] - ylim[0]) if ylim else max(vals) * 0.15),
+            fmt.format(v),
+            ha="center", va="bottom",
+            fontsize=mpl.rcParams["font.size"] - 0.8,
+            fontweight="bold" if (i == hero_idx or i in hatch_set) else "normal",
+            color=PALETTE["navy"] if i == hero_idx else ("#8C4B24" if i in hatch_set else PALETTE["charcoal"]),
+        )
+
+    if delta_annotations:
+        y_span = (ylim[1] - ylim[0]) if ylim else max(vals) * 0.2
+        for idx, dtxt in delta_annotations.items():
+            ax.text(
+                xs[idx], vals[idx] + 0.22 * y_span, dtxt,
+                ha="center", va="bottom",
+                fontsize=mpl.rcParams["font.size"] - 0.9,
+                fontweight="bold", color=PALETTE["crimson"],
+            )
+
+    if divider_before is not None and 0 < divider_before < len(labels):
+        ax.axvline(divider_before - 0.5, color=PALETTE["slate"], ls="--", lw=0.85, alpha=0.75, zorder=2)
+
+    if callout_text and callout_span is not None:
+        i0, i1 = callout_span
+        y_top = (ylim[1] - 0.095 * (ylim[1] - ylim[0])) if ylim else float(np.max(vals)) * 1.03
+        cx = 0.5 * (xs[i0] + xs[i1])
+        ax.text(
+            cx, y_top, callout_text,
+            ha="center", va="center",
+            fontsize=mpl.rcParams["font.size"] - 0.8,
+            fontweight="bold", color=PALETTE["navy"],
+            bbox=dict(boxstyle="round,pad=0.35", facecolor="#DBEAFE", edgecolor="#93C5FD", lw=0.8),
+            zorder=5,
+        )
+
+    ax.set_xticks(xs)
+    ax.set_xticklabels(labels, fontsize=mpl.rcParams["font.size"] - 0.9)
+    if ylim is not None:
+        ax.set_ylim(*ylim)
+    ax.set_ylabel(ylabel)
+
+
+def plot_cvpr_showcase_demo(save_stem: Optional[Path] = None) -> plt.Figure:
+    """3-panel modern CVPR editorial plot showcase (Radar + Bubble Frontier + Hero/Hatched Bars)."""
+    apply_kaiming_style(base_font_size=7.9)
+    fig = plt.figure(figsize=(10.2, 3.65))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.12, 1.08, 1.05], wspace=0.30, left=0.04, right=0.985, top=0.81, bottom=0.25)
+
+    # (a) Multi-Benchmark Radar Chart (GUIDE Fig. 1 style)
+    ax_rad = fig.add_subplot(gs[0, 0], projection="polar")
+    cats = ["VSI-Bench", "MMSI", "ViewSpatial", "CV-Bench", "ScanRefer", "Scan2Cap"]
+    radar_series = [
+        {"name": "Ours (9B)", "values": [64.2, 52.6, 56.6, 84.9, 63.1, 61.2], "color": PALETTE["crimson"], "highlight": True},
+        {"name": "Qwen-VL",   "values": [51.0, 41.2, 42.5, 71.3, 47.0, 46.5], "color": PALETTE["blue"]},
+        {"name": "VLM-3R",    "values": [44.8, 36.4, 48.2, 64.5, 51.4, 39.2], "color": PALETTE["lavender"]},
+        {"name": "Baseline",  "values": [38.2, 31.0, 34.0, 56.2, 35.8, 49.0], "color": PALETTE["amber"]},
+    ]
+    plot_radar_chart(ax_rad, cats, radar_series, r_min=20, r_max=92, r_ticks=(35, 55, 75, 92), label_pad=1.09)
+    ax_rad.set_title("Multi-Benchmark Profile", pad=22, fontweight="bold", color=PALETTE["charcoal"])
+    ax_rad.text(-0.14, 1.19, "(a)", transform=ax_rad.transAxes, fontsize=9.2, fontweight="bold", color=PALETTE["charcoal"])
+    ax_rad.legend(
+        loc="upper center", bbox_to_anchor=(0.5, -0.17),
+        ncol=2, frameon=True, facecolor="#F8FAFC", edgecolor=PALETTE["grid"],
+        fontsize=6.6, handlelength=1.4, columnspacing=1.0,
+    )
+
+    # (b) Accuracy-Latency Bubble Frontier (FMLR Fig. 4a style)
+    ax_bub = fig.add_subplot(gs[0, 1])
+    bub_pts = [
+        {"name": "Ours-8B",    "x": 2.1,  "y": 79.1, "color": PALETTE["navy"], "marker": "*", "size": 195, "hero": True, "label_offset": (9, 1)},
+        {"name": "Visual CoT", "x": 5.2,  "y": 76.4, "color": PALETTE["blue"], "size": 80, "label_offset": (-14, -22), "ha": "center", "leader": True},
+        {"name": "Refine CoT", "x": 7.5,  "y": 76.4, "color": "#5B9BD5", "size": 75, "label_offset": (12, 16), "ha": "left", "leader": True},
+        {"name": "Instruct",   "x": 8.2,  "y": 75.8, "color": PALETTE["amber"], "size": 72, "label_offset": (12, -3), "ha": "left", "leader": True},
+        {"name": "Thinking",   "x": 21.8, "y": 74.0, "color": "#94A3B8", "size": 210, "label_offset": (-2, 19), "ha": "center"},
+        {"name": "LVR-7B",     "x": 3.0,  "y": 72.1, "color": "#64748B", "marker": "s", "size": 44, "label_offset": (8, 0)},
+    ]
+    plot_bubble_frontier(
+        ax_bub, bub_pts,
+        xlabel="Mean Latency per Query (s)",
+        ylabel="Macro4 Accuracy (%)",
+        optimal_box=(0.4, 77.5, 4.6, 3.2),
+        curve_xy=([20.2, 8.8, 2.55], [73.9, 73.2, 78.35]),
+        callout_text="12.9× faster, +5.1%",
+        callout_xy=(12.2, 72.5),
+    )
+    ax_bub.set_xlim(0.4, 24.5)
+    ax_bub.set_ylim(70.5, 80.7)
+    ax_bub.set_xticks([2, 6, 10, 14, 18, 22])
+    ax_bub.set_title("Accuracy–Latency Frontier", pad=9)
+    add_panel_label(ax_bub, "b", x=-0.16, y=1.06)
+
+    # (c) Hero + Hatched Ablation Bars (FMLR Fig. 4b style)
+    ax_bar = fig.add_subplot(gs[0, 2])
+    bar_labels = ["Learned\n(0.77s)", "Fix-2\n(1.05s)", "Fix-4\n(1.04s)", "Fix-8\n(1.04s)", "K≥0 RL\n(K=0)"]
+    bar_vals = [72.34, 72.28, 72.30, 72.33, 69.77]
+    plot_hero_bars(
+        ax_bar, bar_labels, bar_vals,
+        hero_idx=0, hatched_indices=(4,), divider_before=4,
+        callout_text="27% lower latency", callout_span=(0, 3),
+        delta_annotations={4: "−2.57%"},
+        ylim=(68.8, 73.55), ylabel="Macro8 Accuracy (%)", fmt="{:.2f}",
+    )
+    ax_bar.set_title("Stopping & Zero-Latent RL", pad=9)
+    add_panel_label(ax_bar, "c", x=-0.16, y=1.06)
+
+    fig.text(
+        0.5, 0.015,
+        "Illustrative CVPR-editorial showcase generated with scripts/kaiming_plot_kit.py (v3) — radar, bubble frontier & hero/hatched bar primitives.",
+        ha="center", va="bottom", fontsize=6.5, color=PALETTE["slate"], style="italic",
+    )
+    if save_stem is not None:
+        save_figure(fig, save_stem)
+    return fig
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Kaiming-style academic plotting engine (v2).")
+    parser = argparse.ArgumentParser(description="Kaiming-style academic plotting engine (v3).")
     parser.add_argument("--demo", action="store_true", help="Generate Myth-Killer & Sweet-Spot demos.")
     parser.add_argument("--gallery", action="store_true", help="Generate 2x2 showcase data gallery.")
-    parser.add_argument("--all", action="store_true", help="Generate all demo and gallery figures.")
+    parser.add_argument("--cvpr", action="store_true", help="Generate 3-panel CVPR radar/frontier/bar showcase.")
+    parser.add_argument("--all", action="store_true", help="Generate all demo, gallery, and CVPR figures.")
     parser.add_argument("--outdir", type=Path, default=Path("./demo_figs"), help="Output directory.")
     args = parser.parse_args()
 
@@ -966,6 +1302,10 @@ def main() -> None:
     if args.gallery or args.all:
         fig3 = plot_data_gallery_demo(args.outdir / "showcase_data_gallery")
         plt.close(fig3)
+        ran = True
+    if args.cvpr or args.all:
+        fig4 = plot_cvpr_showcase_demo(args.outdir / "showcase_cvpr_plots")
+        plt.close(fig4)
         ran = True
     if not ran:
         parser.print_help()
