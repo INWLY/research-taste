@@ -70,23 +70,12 @@ Mode 1 的每一条算子都脱胎于何恺明**放到同期竞争工作中**如
 
 ![频域残差、并行膨胀滤波和尺度门控](./assets/temporal_pyramid.png)
 
-**迭代反馈。** 第一轮的引导图返回第二轮，双竖线标记梯度截断。重建损失只作用于第二轮。下方拆开共享融合模块。特征平面表示结构，不包含预测数据。
-
-![双路图像融合、反馈路径和互补门控](./assets/feedback_fusion.png)
-
 从仓库根目录运行以下命令，生成 PDF、可编辑 SVG、300 dpi PNG 和记录节点及连线的 JSON。请使用新目录。工具会检查已注册的连线、汇合输入和排版后的字号，仍需对照实际模型核验图义。
 
 ```sh
 uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/layered_grounding.py --demo --outdir demo_figs/complex
 uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/temporal_pyramid.py --outdir demo_figs/complex
-uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/feedback_fusion.py --outdir demo_figs/complex
 ```
-
-### 一个多模态网络的框架图
-
-![文本引导的定位网络，双编码器、残差路径、掩码头、训练分支及交叉注意力放大图](./assets/paper_fusion.png)
-
-上方是双编码器和残差路径。下方拆开一个注意力头，标出查询、键和值的来源。雪花表示冻结，橙色虚线只在训练时使用。示意权重由合成向量计算。输出格子表示形状，未展示模型预测。
 
 ### 从动机到反例
 
@@ -98,16 +87,15 @@ uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/fe
 
 ![实验图，偏移与覆盖率扫描和同一样本上的预测](./assets/paper_experiments.png)
 
-在仓库根目录运行以下命令，使用新的输出目录。第二条命令生成三张图、配对模拟记录及可直接查看的 `paper.md` 和可编译的 `paper.tex`。所有示例均为合成数据，不能作为实际论文结果。更多布局见[论文配图指南](./.agents/skills/researcher-taste/references/paper-figures.md)。
+在仓库根目录运行下方命令，使用新的输出目录。脚本生成三张图、配对模拟记录以及已插图的 `paper.md` 和 `paper.tex`。所有示例均为合成数据，不能作为实际论文结果。更多布局见[论文配图指南](./.agents/skills/researcher-taste/references/paper-figures.md)。
 
 ```sh
-uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/fusion_example.py --outdir demo_figs/fusion
 uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/paper_example.py --outdir demo_figs/study
 ```
 
-## 图表与模板画廊（三风格预设：`paper-serif` + `cvpr-pastel` + `kaiming-minimal`）
+## 图表与模板画廊
 
-Mode 3 可选 `paper-serif`（STIX Mathtext）、`cvpr-pastel` 和 `kaiming-minimal`。以下画廊使用示意数据，复杂多面板图按宽版展示。论文排版时请拆分面板、检查实际字号并查看渲染结果。
+以下示例使用合成数据。论文排版时，建议把密集的多面板图拆开，并按实际印刷宽度检查图中文字和标注。
 
 ### 旗舰 `paper-serif` 模型架构与机制图（`paper_arch_kit.py --all`）
 
@@ -179,12 +167,7 @@ Mode 3 可选 `paper-serif`（STIX Mathtext）、`cvpr-pastel` 和 `kaiming-mini
   </tr>
 </table>
 
-### `cvpr-pastel` 与 `kaiming-minimal` 画廊
-
-<p align="center">
-  <img src="./assets/showcase_cvpr_architecture.png" alt="CVPR Pastel 风格预设 — 层级几何注入架构图（由 kaiming_diagram_kit.py v2 生成）" width="100%" /><br/>
-  <sub><b><code>cvpr-pastel</code> 架构图引擎（<code>kaiming_diagram_kit.py --cvpr</code>）</b> — 柔色马卡龙虚线容器与跨平台软阴影、纵向渐变层条、纯矢量可训练/冻结/灯泡/机器人图标、平滑 S 曲线跨层注入、淡彩丝带箭头与虚线放大微电路插图。</sub>
-</p>
+### 实验结果与张量示意图
 
 <p align="center">
   <img src="./assets/showcase_cvpr_plots.png" alt="CVPR 编辑级三联图 — 雷达图、气泡前沿与主次对比柱状图（由 kaiming_plot_kit.py 生成）" width="100%" /><br/>
@@ -321,7 +304,7 @@ uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/pa
 # 科研数据图与莫兰迪几何套件（v7：支持 --demo、--gallery、--cvpr、--academic、--more-academic、--embeddings、--neural-geometry）：
 uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/kaiming_plot_kit.py --all --outdir ./demo_figs
 
-# 编程式 SVG 架构图引擎（v2：GroupNorm 3D 立方体 + MAE + CVPR 柔色架构图 -> SVG + 2× PNG）：
+# 生成 GroupNorm 张量切片图和 MAE 编解码器图（SVG 和 2× PNG）
 uv run --with resvg-py .agents/skills/researcher-taste/scripts/kaiming_diagram_kit.py --demo --outdir ./demo_figs
 ```
 
@@ -361,7 +344,6 @@ researcher-taste-skill/
 │   ├── hero-banner.svg
 │   ├── layered_grounding.png                  # 多层注入
 │   ├── temporal_pyramid.png                   # 多尺度滤波
-│   ├── feedback_fusion.png                    # 截断反馈
 │   ├── paper_*.png                            # 模型图和整篇配图示例
 │   ├── workflow-architecture.svg
 │   ├── showcase_arch_sadl_mechanism.png       # paper-serif SADL 机制图 + 实时内嵌相图
@@ -374,7 +356,6 @@ researcher-taste-skill/
 │   ├── showcase_exp_radial_multimodal.png     # 环形极坐标多指标柱、莫兰迪 3D PCA 与断轴点须图
 │   ├── showcase_exp_theory_geometry.png       # 理论子空间投影几何诊断图
 │   ├── showcase_exp_streaming_diagnostics.png # 流式漂移告警与共识熵等高线诊断图
-│   ├── showcase_cvpr_architecture.png / .svg  # CVPR 柔色架构图（软阴影、矢量图标、S 曲线、放大插图）
 │   ├── showcase_cvpr_plots.png                # CVPR 三联结果图（雷达图、气泡前沿、深蓝主柱+斜纹消融柱）
 │   ├── showcase_data_gallery.png              # 2×2 顶会数据画廊（误差带、Pareto、双向差值柱、矩阵）
 │   ├── showcase_groupnorm_cubes.png / .svg    # 3D 等轴测 (N, C, H, W) 张量切片图
@@ -401,9 +382,7 @@ researcher-taste-skill/
     │   ├── architecture.py                   # 组件、连线和打印字号检查
     │   ├── layered_grounding.py              # 可配置的双塔模型
     │   ├── temporal_pyramid.py               # 多尺度计算与示例图
-    │   ├── feedback_fusion.py                # 迭代与互补门控
     │   ├── paper_canvas.py                   # 物理尺寸画布与出图检查
-    │   ├── fusion_example.py                 # 多模态模型与机制放大图
     │   ├── paper_example.py                  # 模拟研究和图文稿件
     │   ├── check_svg.py                      # 印刷字号估算
     │   ├── paper_arch_kit.py                  # v2 STIX 衬线 Matplotlib 机制与流水线绘图引擎

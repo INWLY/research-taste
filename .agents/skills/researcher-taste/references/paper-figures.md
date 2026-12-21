@@ -31,14 +31,12 @@ Use the actual model's geometry. An image has spatial extent, a token sequence h
 
 ## Drawing toolkit
 
-Compose a fresh script using the skill's scripts directory on the Python import path. Pick the closest worked layout and inspect its render before adapting. For complex architectures, start with [layer-wise injection](../scripts/layered_grounding.py), [multi-scale gating](../scripts/temporal_pyramid.py) or [detached feedback](../scripts/feedback_fusion.py). Use the [complex model guide](complex-architecture.md) for build commands. To preview a simpler model or a whole paper, run from the skill folder into fresh scratch directories.
+Create a project-specific script using the skill's scripts directory on the Python import path. Inspect a render of the closest layout before adapting it. For a complex model, see [layer-wise injection](../scripts/layered_grounding.py), [multi-scale gating](../scripts/temporal_pyramid.py) and the [complex model guide](complex-architecture.md). To preview the illustrated manuscript, run this command from the skill folder with a fresh output directory.
 
 ```sh
-uv run --with matplotlib --with numpy scripts/fusion_example.py --outdir previews/fusion
 uv run --with matplotlib --with numpy scripts/paper_example.py --outdir previews/study
 ```
 
-- [Fusion example](../scripts/fusion_example.py) shows two aligned encoders, image and word tokens, a residual route, a distinct training path and a magnified attention calculation. The snowflake encodes frozen weights. The logits grid only describes shape. Its toy weight matrix is computed and labeled separately.
 - [Paper example](../scripts/paper_example.py) renders a paired image diagnostic, a model with a shared offset, and an experiment with a counterexample. It also creates Markdown and LaTeX drafts with relative paths and a CSV. Adapt the layout and writing pattern. Keep its simulations out of user work.
 - [PaperCanvas](../scripts/paper_canvas.py) uses a top-left origin in physical points. At 72 pt per inch, 495 pt spans 6.875 inches. Use 234 pt for 3.25 inches. Draw at final size. Place inputs with image(), tokens(), stack() or matrix(). Connect block() or junction() objects via .e, .west, .n, .s or .port("w", fraction). Pass explicit waypoints to arrow() for residuals and branches. Add real Matplotlib axes via plot(). Label with limit= to constrain line widths. save() preflights canvas labels and plot bounds, then writes PDF, SVG and PNG. Check edges and all plot annotations visually.
 

@@ -4,30 +4,9 @@
   <marker id="arr-crimson" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#C44E52"/></marker>
   <marker id="arr-blue" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#2B6CB0"/></marker>
   <marker id="arr-teal" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#2A9D8F"/></marker>
-  <marker id="arr-amber" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#D97706"/></marker>
-  <marker id="arr-purple" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#6B46C1"/></marker>
   <marker id="arr-slate" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#718096"/></marker>
   <marker id="arr-charcoal" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#2D3748"/></marker>
-  <marker id="arr-grid" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#CBD5E0"/></marker>
-  <marker id="arr-gray_fill" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#EBEBEB"/></marker>
-  <marker id="arr-border" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#E2E8F0"/></marker>
-  <marker id="arr-navy" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#1B3B6F"/></marker>
-  <marker id="arr-sage" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#5A8F49"/></marker>
-  <marker id="arr-lavender" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#7C5EA8"/></marker>
-  <marker id="arr-peach" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#C97A2B"/></marker>
-  <marker id="arr-sky" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#4A7BB7"/></marker>
-  <marker id="arr-rose" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#C25959"/></marker>
-  <marker id="arr-green_ok" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#2E9B5B"/></marker>
-  <marker id="arr-red_err" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#D64545"/></marker>
-  <linearGradient id="grad-sage" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F5FAF2"/><stop offset="100%" stop-color="#DCECD4"/></linearGradient>
-  <linearGradient id="grad-lavender" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F7F4FC"/><stop offset="100%" stop-color="#DFD5F0"/></linearGradient>
-  <linearGradient id="grad-peach" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFBF0"/><stop offset="100%" stop-color="#F8E5BE"/></linearGradient>
-  <linearGradient id="grad-cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFDF5"/><stop offset="100%" stop-color="#F9F0C8"/></linearGradient>
-  <linearGradient id="grad-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F5F9FE"/><stop offset="100%" stop-color="#D3E4F8"/></linearGradient>
-  <linearGradient id="grad-rose" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FDF4F4"/><stop offset="100%" stop-color="#F2D2D2"/></linearGradient>
-  <linearGradient id="grad-navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2B508A"/><stop offset="100%" stop-color="#1B3B6F"/></linearGradient>
   <pattern id="hatch-mask" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="6" stroke="#CBD5E0" stroke-width="1.3"/></pattern>
-  <pattern id="hatch-amber" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="6" stroke="#D99262" stroke-width="1.4" opacity="0.65"/></pattern>
 </defs>
 <rect x="0.7" y="0.7" width="938.6" height="276.6" rx="12.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
 <text x="470.0" y="27.0" text-anchor="middle" font-size="13.0" font-weight="bold" fill="#2D3748">Asymmetric Masked Autoencoder (MAE) — Architecture &amp; Information Flow</text>

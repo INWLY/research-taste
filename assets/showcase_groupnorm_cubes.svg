@@ -1,18 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 256" width="820" height="256" font-family="Arial, Helvetica, DejaVu Sans, sans-serif">
-<defs>
-  <marker id="arr-crimson" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#C44E52"/></marker>
-  <marker id="arr-blue" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#2B6CB0"/></marker>
-  <marker id="arr-teal" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#2A9D8F"/></marker>
-  <marker id="arr-amber" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#D97706"/></marker>
-  <marker id="arr-purple" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#6B46C1"/></marker>
-  <marker id="arr-slate" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#718096"/></marker>
-  <marker id="arr-charcoal" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#2D3748"/></marker>
-  <marker id="arr-grid" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#CBD5E0"/></marker>
-  <marker id="arr-gray_fill" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#EBEBEB"/></marker>
-  <marker id="arr-border" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="5.8" markerHeight="5.8" orient="auto-start-reverse"><path d="M 0 1.5 L 8.6 5 L 0 8.5 z" fill="#E2E8F0"/></marker>
-  <pattern id="hatch-mask" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="6" stroke="#CBD5E0" stroke-width="1.3"/></pattern>
-</defs>
+
 <rect x="0.7" y="0.7" width="818.6" height="254.6" rx="12.0" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.4"/>
 <text x="410.0" y="28.0" text-anchor="middle" font-size="13.0" font-weight="bold" fill="#2D3748">Normalization Methods Across 4D Feature Tensors  (N, C, H, W)</text>
 <text x="410.0" y="45.0" text-anchor="middle" font-size="8.9" font-weight="normal" fill="#718096">Colored voxels share the same mean μ and variance σ² — GroupNorm bridges LayerNorm and InstanceNorm independent of batch N.</text>

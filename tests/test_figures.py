@@ -54,6 +54,19 @@ class FigureChecks(unittest.TestCase):
         svg = "".join(diagrams.build_mae_architecture_demo().elements)
         self.assertEqual(re.findall(r">(z|M)</text>", svg), list("zMMMMMzMMzMMMMMz"))
 
+    def test_diagram_resources_match_rendered_content(self):
+        import kaiming_diagram_kit as diagrams
+        for draw in (diagrams.build_groupnorm_cubes_demo, diagrams.build_mae_architecture_demo):
+            with self.subTest(example=draw.__name__):
+                svg = draw().to_svg()
+                references = set(re.findall(r"url\(#([^)]+)\)", svg))
+                definitions = set(re.findall(r'<(?:marker|pattern|linearGradient) id="([^"]+)"', svg))
+                if draw is diagrams.build_groupnorm_cubes_demo:
+                    self.assertFalse(references)
+                else:
+                    self.assertTrue({"hatch-mask", "arr-slate"} <= references)
+                self.assertEqual(references, definitions)
+
     def test_negative_std_and_nonfinite_rejected(self):
         _, ax = plt.subplots()
         for std in ([-1, 2], [1, np.nan], [1]):

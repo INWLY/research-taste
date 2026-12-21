@@ -16,7 +16,6 @@ import numpy as np
 
 from architecture import Architecture, Box, SKY
 from check_svg import measure
-import feedback_fusion
 import layered_grounding as tower
 import temporal_pyramid as pyramid
 
@@ -141,9 +140,8 @@ class ArchitectureTests(unittest.TestCase):
         np.testing.assert_allclose(d["alpha"], e/e.sum())
         np.testing.assert_allclose(d["y"], np.einsum("r,rtc->tc", d["alpha"], d["branches"]))
 
-    def test_complete_print_exports_and_return_path(self):
-        figures = [tower.build(tower.DEMO, tower.galaxy(), synthetic=True),
-                   pyramid.build(), feedback_fusion.build()]
+    def test_complete_print_exports(self):
+        figures = [tower.build(tower.DEMO, tower.galaxy(), synthetic=True), pyramid.build()]
         with tempfile.TemporaryDirectory() as tmp:
             for index, c in enumerate(figures):
                 paths = c.save(Path(tmp) / f"model{index}")
@@ -155,10 +153,19 @@ class ArchitectureTests(unittest.TestCase):
                 graph = json.loads(svg.with_suffix(".json").read_text(encoding="utf-8"))
                 self.assertEqual(set(graph["nodes"]), set(c.parts))
                 self.assertEqual(len(graph["edges"]), len(c.links))
-            feedback = [e for e in graph["edges"] if e["kind"] == "feedback"]
-            self.assertEqual([(e["source"], e["target"], e["stop_gradient"]) for e in feedback],
-                             [("g_t", "guide", True)])
-            self.assertEqual([e["target"] for e in graph["edges"] if e["kind"] == "training"],
-                             ["Loss"])
-            self.assertEqual(graph["model"]["reconstruction_loss_on_pass"], 2)
-            self.assertEqual(len(graph["edges"]), 38)
+                self.assertTrue(graph["model"]["synthetic"])
+
+    def test_training_and_feedback_are_independent_in_export(self):
+        c = self.lane()
+        c.layer("loss", 97, 7, 40, 17, "Loss", SKY)
+        c.link("a", "b")
+        c.link("b", "loss", "ne", via=((205.5, 15.5),), kind="training")
+        c.link("b", "a", "ss", via=((205.5, 74), (28.5, 74)), kind="feedback", stop_gradient=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            stem = Path(tmp) / "paths"
+            c.save(stem)
+            graph = json.loads(stem.with_suffix(".json").read_text(encoding="utf-8"))
+        self.assertEqual([(e["source"], e["target"], e["kind"], e["stop_gradient"])
+                          for e in graph["edges"]],
+                         [("a", "b", "forward", False), ("b", "loss", "training", False),
+                          ("b", "a", "feedback", True)])

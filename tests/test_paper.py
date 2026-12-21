@@ -20,7 +20,6 @@ import numpy as np
 
 from check_svg import measure
 from paper_canvas import PaperCanvas
-import fusion_example
 import paper_example as example
 
 
@@ -68,12 +67,6 @@ class PaperTests(unittest.TestCase):
         image = c.image(100, 8, 75, 75, np.zeros((10, 20, 3)))
         self.assertEqual(image.w / image.h, 2)
 
-    def test_toy_attention(self):
-        attention = fusion_example.attention()
-        self.assertEqual(attention.shape, (6, 4))
-        np.testing.assert_allclose(attention.sum(axis=1), 1)
-        self.assertTrue((attention >= 0).all())
-
     def test_reported_effect_can_reverse(self):
         rows = example.sweep()
         self.assertEqual(len(rows), 640)
@@ -102,7 +95,6 @@ class PaperTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
             out = Path(tmp)
             example.main(["--outdir", tmp])
-            fusion_example.build_fusion().save(out / "fusion")
             md = (out / "paper.md").read_text(encoding="utf-8")
             tex = (out / "paper.tex").read_text(encoding="utf-8")
             figures = ["motivation", "model", "experiments"]
@@ -117,14 +109,13 @@ class PaperTests(unittest.TestCase):
                     mean = np.mean([float(r[key]) for r in subset])
                     self.assertIn(f"{mean:.3f}", md)
                     self.assertIn(f"{mean:.3f}", tex)
-            for name in figures + ["fusion"]:
+            for name in figures:
                 svg = out / (name + ".svg")
                 size, _ = measure(svg, 6.875)
                 self.assertGreaterEqual(min(size)[0], 6.5)
                 self.assertAlmostEqual(float(ET.parse(svg).getroot().get("viewBox").split()[2]), 495)
                 self.assertTrue(svg.with_suffix(".pdf").read_bytes().startswith(b"%PDF-"))
                 self.assertTrue(svg.with_suffix(".png").read_bytes().startswith(b"\x89PNG"))
-                if name in figures:
-                    self.assertIn("{" + name + ".pdf}", tex)
+                self.assertIn("{" + name + ".pdf}", tex)
             with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 example.main(["--outdir", tmp])
