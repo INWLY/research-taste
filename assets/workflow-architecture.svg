@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 310" width="1040" height="310"
+     font-family="DejaVu Sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="wf-arrow" viewBox="0 0 10 10" refX="8" refY="5"
+            markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#718096"/>
+    </marker>
+  </defs>
+
+  <!-- Solid white rounded card -->
+  <rect x="0.75" y="0.75" width="1038.5" height="308.5" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Header strip -->
+  <text x="34" y="30" font-size="13" font-weight="bold" fill="#2D3748">
+    Progressive Disclosure Architecture — Load Only What the Current Task Needs
+  </text>
+  <line x1="34" y1="42" x2="1006" y2="42" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Left column: SKILL.md entry card -->
+  <g id="entry-card">
+    <rect x="34" y="76" width="218" height="196" rx="10" fill="#F8FAFC" stroke="#2D3748" stroke-width="1.5"/>
+    <rect x="34" y="76" width="218" height="34" rx="10" fill="#2D3748"/>
+    <rect x="34" y="96" width="218" height="14" fill="#2D3748"/>
+    <text x="143" y="98" text-anchor="middle" font-family="DejaVu Sans Mono, Consolas, monospace"
+          font-size="12.5" font-weight="bold" fill="#FFFFFF">SKILL.md</text>
+
+    <rect x="52" y="128" width="182" height="34" rx="6" fill="#FFFFFF" stroke="#CBD5E0" stroke-width="1"/>
+    <text x="143" y="149" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#2D3748">
+      Mode Router (4 Modes)
+    </text>
+
+    <rect x="52" y="174" width="182" height="34" rx="6" fill="#FFFFFF" stroke="#CBD5E0" stroke-width="1"/>
+    <text x="143" y="195" text-anchor="middle" font-size="11.5" fill="#4A5568">
+      Scope &amp; Anti-Dogmatism
+    </text>
+
+    <rect x="52" y="220" width="182" height="34" rx="6" fill="#FFFFFF" stroke="#CBD5E0" stroke-width="1"/>
+    <text x="143" y="241" text-anchor="middle" font-size="11.5" fill="#4A5568">
+      Hard Quality Guardrails
+    </text>
+  </g>
+
+  <!-- Connecting spine and branches -->
+  <line x1="252" y1="174" x2="282" y2="174" stroke="#718096" stroke-width="1.5"/>
+  <line x1="282" y1="86" x2="282" y2="260" stroke="#718096" stroke-width="1.5"/>
+
+  <line x1="282" y1="86" x2="314" y2="86" stroke="#718096" stroke-width="1.5" marker-end="url(#wf-arrow)"/>
+  <line x1="282" y1="144" x2="314" y2="144" stroke="#718096" stroke-width="1.5" marker-end="url(#wf-arrow)"/>
+  <line x1="282" y1="202" x2="314" y2="202" stroke="#718096" stroke-width="1.5" marker-end="url(#wf-arrow)"/>
+  <line x1="282" y1="260" x2="314" y2="260" stroke="#718096" stroke-width="1.5" marker-end="url(#wf-arrow)"/>
+
+  <!-- Column headers -->
+  <text x="390" y="57" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#718096">MODE</text>
+  <text x="615" y="57" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#718096">ON-DEMAND ASSETS LOADED</text>
+  <text x="890" y="57" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#718096">VERIFIED DELIVERABLE</text>
+
+  <!-- MODE 1: Problem Framing -->
+  <g id="mode-1">
+    <rect x="316" y="64" width="690" height="44" rx="8" fill="#FDF2F2" stroke="#F1C9CB" stroke-width="1.2"/>
+    <rect x="326" y="73" width="128" height="26" rx="5" fill="#C44E52"/>
+    <text x="390" y="90" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFFFFF">Mode 1 · Ideation</text>
+    <text x="470" y="90" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#2D3748">
+      references/problem-formulation.md
+    </text>
+    <line x1="760" y1="73" x2="760" y2="99" stroke="#E8B8BB" stroke-width="1"/>
+    <text x="776" y="90" font-size="11" fill="#4A5568">
+      6-Line Worksheet · 2-Axis Map · Fig 1 Spec
+    </text>
+  </g>
+
+  <!-- MODE 2: Experiments & Ablations -->
+  <g id="mode-2">
+    <rect x="316" y="122" width="690" height="44" rx="8" fill="#EBF4FF" stroke="#BFDBFE" stroke-width="1.2"/>
+    <rect x="326" y="131" width="128" height="26" rx="5" fill="#2B6CB0"/>
+    <text x="390" y="148" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFFFFF">Mode 2 · Ablations</text>
+    <text x="470" y="148" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#2D3748">
+      references/ablation-and-experiments.md
+    </text>
+    <line x1="760" y1="131" x2="760" y2="157" stroke="#A3C6F5" stroke-width="1"/>
+    <text x="776" y="148" font-size="11" fill="#4A5568">
+      Single-Default Control Grid · 3-Beat Analysis
+    </text>
+  </g>
+
+  <!-- MODE 3: Visuals & Tables -->
+  <g id="mode-3">
+    <rect x="316" y="180" width="690" height="44" rx="8" fill="#E6F5F3" stroke="#B2DDD7" stroke-width="1.2"/>
+    <rect x="326" y="189" width="128" height="26" rx="5" fill="#2A9D8F"/>
+    <text x="390" y="206" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFFFFF">Mode 3 · Visuals</text>
+    <text x="470" y="206" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="10.5" fill="#2D3748">
+      visuals-and-tables.md + scripts/ + templates/
+    </text>
+    <line x1="760" y1="189" x2="760" y2="215" stroke="#93CFC6" stroke-width="1"/>
+    <text x="776" y="206" font-size="11" fill="#4A5568">
+      PDF/SVG/PNG · booktabs · Alg 1 (15 lines)
+    </text>
+  </g>
+
+  <!-- MODE 4: Writing & Review -->
+  <g id="mode-4">
+    <rect x="316" y="238" width="690" height="44" rx="8" fill="#FEF6E7" stroke="#F6D8A4" stroke-width="1.2"/>
+    <rect x="326" y="247" width="128" height="26" rx="5" fill="#B45309"/>
+    <text x="390" y="264" text-anchor="middle" font-size="11" font-weight="bold" fill="#FFFFFF">Mode 4 · Writing</text>
+    <text x="470" y="264" font-family="DejaVu Sans Mono, Consolas, monospace" font-size="11" fill="#2D3748">
+      references/paper-writing.md
+    </text>
+    <line x1="760" y1="247" x2="760" y2="273" stroke="#EBC47D" stroke-width="1"/>
+    <text x="776" y="264" font-size="11" fill="#4A5568">
+      De-Hyped Prose · Claim Map · 8-Point Audit
+    </text>
+  </g>
+</svg>
