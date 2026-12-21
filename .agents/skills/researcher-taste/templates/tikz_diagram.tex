@@ -1,0 +1,94 @@
+% =============================================================================
+% Kaiming-Style Standalone TikZ Diagram Template (Residual + Stop-Grad Block)
+% Exact Design Token Match with scripts/kaiming_plot_kit.py & kaiming_diagram_kit.py
+%
+% Compile standalone with:
+%   pdflatex tikz_diagram.tex
+% Or include via \input{...} after moving the \definecolor and \tikzset blocks
+% into your paper preamble.
+% =============================================================================
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+
+% --- Single Source of Truth Color Tokens ---
+\definecolor{kaimingcrimson}{HTML}{C44E52}
+\definecolor{kaimingcrimsonbg}{HTML}{FDF2F2}
+\definecolor{kaimingblue}{HTML}{2B6CB0}
+\definecolor{kaimingbluebg}{HTML}{EBF4FF}
+\definecolor{kaimingteal}{HTML}{2A9D8F}
+\definecolor{kaimingtealbg}{HTML}{E6F5F3}
+\definecolor{kaimingslate}{HTML}{718096}
+\definecolor{kaimingcharcoal}{HTML}{2D3748}
+\definecolor{kaiminggraybg}{HTML}{F8FAFC}
+\definecolor{kaiminggrid}{HTML}{CBD5E0}
+
+\tikzset{
+  >=Latex,
+  font=\sffamily\footnotesize,
+  basebox/.style={
+    rounded corners=3pt,
+    line width=0.9pt,
+    minimum width=2.4cm,
+    minimum height=0.82cm,
+    align=center,
+    inner sep=4pt,
+  },
+  oursbox/.style={basebox, draw=kaimingcrimson, fill=kaimingcrimsonbg, text=kaimingcrimson},
+  blbox/.style={basebox, draw=kaimingblue, fill=kaimingbluebg, text=kaimingblue},
+  neutralbox/.style={basebox, draw=kaimingcharcoal, fill=kaiminggraybg, text=kaimingcharcoal},
+  frozenbox/.style={basebox, draw=kaimingslate, fill=kaiminggraybg, text=kaimingslate, dashed},
+  opcircle/.style={
+    circle, draw=kaimingcrimson, fill=kaimingcrimsonbg, text=kaimingcrimson,
+    line width=1.0pt, minimum size=0.58cm, inner sep=0pt, font=\bfseries\small
+  },
+  flow/.style={->, line width=1.0pt, draw=kaimingcharcoal},
+  oursflow/.style={->, line width=1.1pt, draw=kaimingcrimson},
+  stopgrad/.style={->, line width=0.95pt, draw=kaimingslate, dashed},
+  sglabel/.style={fill=white, inner sep=1.5pt, text=kaimingslate, font=\scriptsize\bfseries},
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=0.72cm and 1.4cm]
+
+  % --- Panel (a): Residual Identity Shortcut ---
+  \node[neutralbox] (x_in)  at (0, 0)     {Input $\mathbf{x}$};
+  \node[blbox, above=0.65cm of x_in] (fx) {Weight layers\\$\mathcal{F}(\mathbf{x}; \{W_i\})$};
+  \node[opcircle, above=0.55cm of fx] (add) {$+$};
+  \node[neutralbox, above=0.52cm of add] (y_out) {Output $\mathcal{F}(\mathbf{x})+\mathbf{x}$};
+
+  \draw[flow] (x_in) -- (fx);
+  \draw[flow] (fx) -- (add);
+  \draw[oursflow] (add) -- (y_out);
+
+  % Parameter-free identity shortcut arc
+  \coordinate (tap) at ($(x_in.north)!0.42!(fx.south)$);
+  \draw[oursflow] (tap) -- ++(1.75, 0) |- (add.east)
+    node[pos=0.25, right, text=kaimingcrimson, font=\scriptsize\bfseries] {identity};
+
+  \node[above=0.22cm of y_out, font=\sffamily\bfseries\footnotesize, text=kaimingcharcoal]
+    {(a) Residual Block};
+
+  % --- Divider ---
+  \draw[kaiminggrid, dashed, line width=0.7pt] (2.95, -0.5) -- (2.95, 3.65);
+
+  % --- Panel (b): Asymmetric / Stop-Grad Branch ---
+  \node[oursbox]   (fq) at (4.65, 1.35) {Online $f_q$\\$\theta_q$};
+  \node[frozenbox] (fk) at (7.55, 1.35) {Target $f_k$\\$\theta_k$ (EMA)};
+  \node[neutralbox, below=0.65cm of fq] (xq) {View $\mathbf{x}_q$};
+  \node[neutralbox, below=0.65cm of fk] (xk) {View $\mathbf{x}_k$};
+  \node[neutralbox, minimum width=2.8cm] (loss) at (6.10, 2.85) {Loss $\mathcal{L}(q, k)$};
+
+  \draw[flow] (xq) -- (fq);
+  \draw[stopgrad] (xk) -- (fk);
+  \draw[oursflow] (fq.north) |- (loss.west);
+  \draw[stopgrad] (fk.north) |- (loss.east)
+    node[pos=0.25, sglabel] {/\!/};
+  \draw[stopgrad] (fq.east) -- (fk.west)
+    node[midway, above=1.5pt, text=kaimingslate, font=\scriptsize] {momentum};
+
+  \node[above=0.22cm of loss, font=\sffamily\bfseries\footnotesize, text=kaimingcrimson]
+    {(b) Stop-Grad Target};
+
+\end{tikzpicture}
+\end{document}

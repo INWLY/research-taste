@@ -1,101 +1,106 @@
-# Visuals, Figures, Tables & Pseudocode (Kaiming Aesthetic)
+# Visuals, Figures, Tables & Pseudocode (Kaiming Aesthetic — Multi-Engine v2)
 
-> **Core Thesis**: Figures and tables are not decorations added the night before a deadline. They are **primary cognitive instruments** engineered for maximum signal-to-ink ratio, architectural symmetry, and instant comprehension.
+> **Core Thesis**: Figures and tables are not last-minute decorations. They are **primary cognitive instruments** engineered with publication typography, geometric symmetry, high signal-to-ink ratio, and **mandatory visual self-critique**.
 
 ---
 
-## 1. The Five Visual Archetypes
+## 1. Multi-Engine Selection Matrix (Pick the Right Tool!)
 
-Every figure or table you design should deliberately map to one of these five proven archetypes:
+Never force every figure into a crude Matplotlib box plot or hand-typed raw XML. Choose the best engine for the job:
+
+| Visual Need | Best Engine in This Skill | Output Formats |
+| :--- | :--- | :--- |
+| **Quantitative data plots** (curves, error bands, scaling/Pareto frontiers, ablation deltas, distance matrices, density scatter, zoom insets) | [scripts/kaiming_plot_kit.py](../scripts/kaiming_plot_kit.py) (v2 Matplotlib engine) | `.pdf` + `.svg` + 300-DPI `.png` |
+| **ML/AI architecture, mechanism & 3D tensor diagrams** (GroupNorm 3D cubes, MAE patch grids & trapezoids, ViT stacks, token sequences, stop-grad pipelines) | [scripts/kaiming_diagram_kit.py](../scripts/kaiming_diagram_kit.py) + `resvg_py` | Editable `.svg` + crisp 2× `.png` |
+| **Static side-by-side paradigm template** (fast manual tweak) | [templates/conceptual_side_by_side.svg](../templates/conceptual_side_by_side.svg) | Editable `.svg` |
+| **LaTeX-native math/geometry diagrams** (exact paper font & equations) | [templates/tikz_diagram.tex](../templates/tikz_diagram.tex) | Vector PDF via `pdflatex` |
+| **Multi-subtable ablation grids** | [templates/ablation_subtable.tex](../templates/ablation_subtable.tex) | `booktabs` + `colortbl` LaTeX |
+| **Minimalist PyTorch-style pseudocode (`Algorithm 1`)** | [templates/algorithm_pytorch.tex](../templates/algorithm_pytorch.tex) | Highlighted `lstlisting` LaTeX |
+| **Photorealistic / 3D qualitative teaser illustrations** | AI image generation tool (for real-world/conceptual imagery only), then overlay vector labels with SVG/Matplotlib — **never** ask an image model to render numbers, axes, or exact equations | High-res `.png` + vector overlay |
+
+---
+
+## 2. The Five Visual Archetypes
 
 ### Archetype 1: The Myth-Killer Diagnostic Plot (Page 1–2)
-- **Examples**: ResNet Fig 1 (20 vs. 56 layers train/test error); GroupNorm Fig 1 (error vs. batch size); Focal Loss Fig 1 (loss vs. $p_t$).
-- **Purpose**: Convince the reader of the core problem in 3 seconds, before they read Section 2.
-- **Design Rules**:
-  - 2 to 4 curves maximum.
-  - Pair semantic styles cleanly: e.g., **thin/dashed** for training error, **thick/solid** for validation error, matching colors per model.
-  - **Direct inline curve labels** placed right next to the curves (avoid clunky boxed legends covering data).
-  - Clean horizontal gridlines (`alpha=0.45`, dashed, `#CBD5E0`), **no top or right spines**.
-  - Annotate the key gap with a subtle double-headed arrow and concise delta (e.g., `+10.6%` or `higher training error`).
+- **Examples**: ResNet Fig. 1 (20 vs. 56 layers train/test error); GroupNorm Fig. 1 (error vs. batch size); Focal Loss Fig. 1.
+- **Rules**: 2–4 curves maximum; semantic line pairings (thin/dashed vs. thick/solid); direct inline curve labels with `halo=True` (via `place_tail_labels()` to prevent collisions); clean dashed horizontal gridlines (`GRID_ALPHA = 0.45`); **no top/right spines**; crisp `<->` gap callout via `annotate_gap()`.
 
-### Archetype 2: Side-by-Side Conceptual Diagram
-- **Examples**: GroupNorm Fig 2 (4 cubes comparing BN/LN/IN/GN); MoCo Fig 2 (3 contrastive mechanisms side-by-side); MAE Fig 1 (asymmetric encoder-decoder).
-- **Purpose**: Show *structural* difference at a glance using geometric symmetry.
-- **Design Rules**:
-  - Put competing paradigms and yours **side by side in the same visual grammar** (identical block widths, arrow weights, and color meanings).
-  - Explicitly distinguish **gradient flow** (solid colored arrow) from **`stop-grad` / detached flow** (dashed gray arrow or `//` break symbol).
-  - Use **zero decorative flair**: no 3D shadows, no glossy gradients, no clip-art icons, no full-sentence text boxes. Every rectangle, shade, and arrow must carry mathematical meaning.
-  - Prefer vector formats (**SVG / PDF / TikZ**).
-  - Use template: [conceptual_side_by_side.svg](../templates/conceptual_side_by_side.svg).
+### Archetype 2: Method Architecture & 3D Tensor Diagrams
+- **Examples**: GroupNorm Fig. 2 (4 isometric `(N, C, H, W)` cubes); MAE Fig. 1 (patchified grid + visible tokens + asymmetric encoder/decoder trapezoids); MoCo Fig. 2 (parallel paradigm comparison).
+- **Rules**: Build programmatically with `kaiming_diagram_kit.py` so every node shares exact anchor coordinates (`.n/.s/.e/.w/.port`). Distinguish **gradient flow** (solid colored arrow) from **`stop-grad` / detached flow** (dashed slate arrow + white-masked `//`). Zero clip-art, zero 3D drop shadows, zero full-sentence text boxes.
 
 ### Archetype 3: Minimalist PyTorch-Style Pseudocode (`Algorithm 1`)
 - **Examples**: MoCo Algorithm 1 (~15 lines); MeanFlow Algorithm 1.
-- **Purpose**: Let the brevity of the algorithm act as irrefutable proof of conceptual simplicity.
-- **Design Rules**:
-  - Target **10–22 lines** of clean, idiomatic Python/PyTorch notation (`#` comments aligned neatly on the right in muted green/teal).
-  - Bold keywords (`for`, `in`, `def`), monospace font, and highlight the 1–3 pivotal lines using the template's `escapeinside={(*@}{@*)}` + `\codehl{...}` helper (e.g., `stop_gradient`, momentum update, or loss modulation).
-  - Use template: [algorithm_pytorch.tex](../templates/algorithm_pytorch.tex).
+- **Rules**: Target **10–22 lines** of clean Python/PyTorch notation; right-aligned muted teal comments; highlight **only 1–3 pivotal lines** with font-size-matched `\codehl{...}` (`escapeinside={(*@}{@*)}`, escaping underscores as `\_` inside `\codehl`).
 
 ### Archetype 4: Compact Multi-Subtable Ablation Grid
-- **Examples**: MAE Table 1 (6 subtables in a 2×3 grid); Mask R-CNN Table 2 (5 subtables).
-- **Purpose**: Pack 4–6 tightly controlled single-variable experiments into half a page with effortless scannability.
-- **Design Rules**:
-  - Use `booktabs` (`\toprule`, `\midrule`, `\bottomrule`) — **strictly zero vertical lines** — with `\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}` scoped inside `table*` so `\rowcolor` meets rules without white gaps.
-  - Highlight the **default setting** row in soft gray (`\definecolor{baselinecolor}{gray}{.9}`) consistently across all subtables; use `\usepackage{colortbl}` if the conference template already loads `xcolor`.
-  - State explicitly in the main caption: *"Default settings are marked in \colorbox{baselinecolor}{gray}."*
-  - Bold the best number(s) or key highlighted column consistently; avoid bolding everything.
-  - Align subtables on a neat grid using standard `subcaption` (`\begin{subtable}[t]{0.31\linewidth}` + `\hfill`) with short bold lead-in sub-captions.
-  - Use template: [ablation_subtable.tex](../templates/ablation_subtable.tex).
+- **Examples**: MAE Table 1 (2×3 six subtables); Mask R-CNN Table 2 (five subtables).
+- **Rules**: Use `booktabs` — **strictly zero vertical lines**; scope `\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}\setlength{\extrarowheight}{1.5pt}` inside `table*` so `\rowcolor{baselinecolor}` meets rules cleanly without clipping descenders; use `\usepackage{colortbl}` when `xcolor` is preloaded; state *"Default settings are marked in \colorbox{baselinecolor}{gray}."* in the main caption; bold tied optima consistently.
 
-### Archetype 5: Scaling Law / Sweet-Spot / Pareto Curve
-- **Examples**: MAE masking-ratio U-curve (FT vs. Lin); RetinaNet speed-vs-AP Pareto frontier; JiT scaling curves.
-- **Purpose**: Demonstrate predictable behavior across hyperparameters, scale, or compute-accuracy trade-offs.
-- **Design Rules**:
-  - Mark the default operating point with a distinct filled marker or star.
-  - Use logarithmic x-axes cleanly when sweeping orders of magnitude (compute, queue size, batch size).
-  - Keep aspect ratio compact (~4:3 or ~1.4:1 for single-column; ~2.5:1 for two-panel wide figures).
+### Archetype 5: Multi-Panel Data Showcase (Scaling / Error Bands / Delta / Matrix)
+- **Built-in v2 primitives in `kaiming_plot_kit.py`**:
+  - `plot_error_band(ax, x, mean, std, color)` — multi-seed mean ± 1σ shaded bands.
+  - `plot_pareto_frontier(ax, families, ...)` — log-FLOPs/latency vs. accuracy trajectories with scale markers (`S/B/L/H`) and subtle Pareto guide.
+  - `plot_ablation_delta(ax, labels, deltas, ...)` — horizontal lollipop/bar delta chart anchored at `x=0` (teal/blue positive, crimson negative).
+  - `plot_distance_matrix(fig, ax, mat, block_splits=...)` — block-structured heatmap with `add_matched_colorbar()`.
+  - `plot_density_scatter(ax, x, y, ...)` — pure-NumPy Gaussian-smoothed contour scatter (no SciPy needed).
+  - Layout helpers: `place_tail_labels()`, `add_panel_label()`, `add_shared_legend()`, `add_zoom_inset()`, `get_sequential_cmap()`, `get_diverging_cmap()`.
 
 ---
 
-## 2. Visual Design Tokens (Single Source of Truth)
+## 3. Visual Design Tokens (Single Source of Truth)
 
-[kaiming_plot_kit.py](../scripts/kaiming_plot_kit.py) is the **Single Source of Truth** for all Matplotlib charts (palette, typography, `COL_WIDTH_SINGLE = 3.25`, `COL_WIDTH_DOUBLE = 6.875`, `GRID_ALPHA = 0.45`).
+All scripts and templates share one palette:
 
-### Reusable Plotting Primitives & Invocation
-- **Exported helpers**: `apply_kaiming_style()`, `style_axes()`, `direct_label()`, `annotate_gap()`, `mark_default_point()`, and `save_figure()` (outputs vector `.pdf` + `.svg` + 300-DPI `.png` by default).
-- **Global-skill-safe import**: Resolve the skill's `scripts/` directory dynamically (`sys.path.insert(0, str(Path("<skill_dir>/scripts")))`) rather than assuming `kaiming_plot_kit.py` is in the project's working directory.
-- **Recommended runner**: Use `uv run --with matplotlib --with numpy <script.py>` when the system `python` lacks dependencies or hits OS store aliases.
-
-### Color Palette (Muted Academic, Colorblind-Conscious)
 | Role | Hex | Usage |
 | :--- | :--- | :--- |
-| **Primary Highlight (Ours)** | `#C44E52` (Muted Crimson) or `#2B6CB0` (Deep Academic Blue) | Main proposed method or focal curve |
-| **Primary Baseline** | `#2B6CB0` (if Ours is Crimson) or `#2A9D8F` (Teal) | Strongest contemporaneous competitor |
-| **Secondary Baseline** | `#D97706` (Muted Amber) / `#6B46C1` (Muted Purple) | Additional reference lines |
-| **Neutral / Weak Baseline** | `#718096` (Slate Gray) | Standard baseline, dashed reference, train curve |
-| **Grid & Axes** | `#CBD5E0` (Grid), `#2D3748` (Axis text & spines) | Subtle structure that never competes with data |
-| **Table Default Row Fill** | `#EBEBEB` (`gray!10` / `[gray]{0.9}`) | Default anchor configuration in all ablation tables |
+| **Primary Highlight (Ours)** | `#C44E52` (Muted Crimson) | Main proposed method / focal curve / active slice |
+| **Primary Baseline** | `#2B6CB0` (Academic Blue) | Strongest contemporaneous comparator |
+| **Secondary Accent** | `#2A9D8F` (Teal) | Positive ablation deltas / transfer metric / loss block |
+| **Tertiary Accent** | `#D97706` (Muted Amber) / `#6B46C1` (Purple) | Additional reference series |
+| **Neutral / Detached** | `#718096` (Slate Gray) | Weak baseline, `stop-grad` arrows, secondary labels |
+| **Ink & Spines** | `#2D3748` (Charcoal) | Axis text, spines, primary headings |
+| **Grid & Dividers** | `#CBD5E0` | Subtle dashed grid (`alpha=0.45`) and SVG dividers |
+| **Table Default Row Fill** | `#EBEBEB` (`gray!10` / `[gray]{0.9}`) | Default anchor configuration in ablation tables |
 
-### Hard Visual Anti-Patterns (Never Do These)
-- Never use default Matplotlib `jet` / `rainbow` colormaps or saturated neon colors (`#FF0000`, `#00FF00`).
-- Never leave top and right box spines on line/scatter plots.
-- Never place tiny 5pt text that becomes illegible when scaled to a 2-column CVPR/NeurIPS PDF (`3.25 in` single column, `6.875 in` double column).
-- Never draw a giant "pipeline diagram" with 40 boxes and arrows just to make a simple method look complicated—if your method is simple, **celebrate its simplicity visually**.
+### Hard Visual Anti-Patterns
+- Never use `jet`/`rainbow` colormaps or saturated neon RGB (`#FF0000`, `#00FF00`).
+- Never leave top and right box spines on line, scatter, or delta plots.
+- Never place unscaled micro-text (<6.5 pt at target CVPR/NeurIPS width: `3.25 in` single column, `6.875 in` double column).
 - Never use vertical rules (`|`) or double horizontal rules (`\hline\hline`) in LaTeX tables.
+- Never ship an SVG or Matplotlib figure **without rendering and visually inspecting the PNG first**.
 
 ---
 
-## 3. Caption Craft (Self-Contained Storytelling)
+## 4. Mandatory 5-Point Visual Self-Critique Loop
 
-A busy reviewer reads **Title → Abstract → Figures & Captions** before reading body prose. Every caption should follow the 3-part rule:
-1. **Bold Lead-in Summary**: `\textbf{Masking ratio.}` or `\textbf{Training and test error on CIFAR-10 with 20-layer and 56-layer plain networks.}`
-2. **Key Takeaway in 1–2 Sentences**: State what the reader should notice immediately (*"A high masking ratio (75%) works well for both fine-tuning and linear probing."*).
-3. **Reading Key**: Define line styles, shaded regions, or gray highlights cleanly (*"Default settings are marked in gray."*).
+After generating **any** Matplotlib plot or SVG diagram, execute this loop before presenting it to the user:
+
+1. **Generate & Rasterize**:
+   - Matplotlib: call `save_figure(fig, stem)` → emits `.pdf`, `.svg`, `.png`.
+   - SVG diagram: run via `uv run --with resvg-py <script.py>` so `DiagramCanvas.save()` automatically rasterizes a crisp `2×` `.png` alongside the `.svg`.
+2. **Inspect Visually**: Call `read_file` on the rendered **`.png`** (never trust raw SVG XML alone when `resvg_py` is available!).
+3. **Audit 5 Criteria**:
+   - **Collision-Free**: Zero text touching curves, arrow shafts, borders, tick labels, or other text.
+   - **Alignment & Symmetry**: Panel labels `(a)/(b)/(c)/(d)`, baselines, box widths, and colorbar heights align sharply.
+   - **Hierarchy & Restraint**: One focal accent color (`Ours`); baselines stay visually quieter; balanced whitespace (~25–35% breathing room).
+   - **Legibility at Print Width**: Every label stays readable at exact column width (`3.25 in` single / `6.875 in` double).
+   - **Scientific Fidelity**: Units, log scales, error bands, `stop-grad` `//` directions, and captions match the exact claim & numbers (mark illustrative curves explicitly!).
+4. **Fix & Re-render**: If **any** criterion fails, adjust coordinates/offsets/figsize and re-inspect the new `.png` until clean.
 
 ---
 
-## 4. Output Contract (Visual Verification Required)
+## 5. Caption Craft (3-Part Rule)
 
-- **Matplotlib Plots**: Provide the runnable Python script importing `kaiming_plot_kit.py`, generate `.pdf`, `.svg`, and `.png` via `save_figure()`, **visually inspect the rendered `.png`** to verify zero label overlaps/truncation, and supply a 3-part LaTeX caption.
-- **Conceptual Diagrams**: Generate a clean vector `.svg` (or TikZ) adapted from [conceptual_side_by_side.svg](../templates/conceptual_side_by_side.svg) and verify solid gradient arrows vs. dashed `stop-grad` (`//`) arrows are unambiguous. Because file-reading tools inspect raster images (`.png`) rather than rendered `.svg` markup, rasterize the SVG to PNG or preview it in a browser when a renderer is available; if no SVG rasterizer is installed, explicitly audit every `<rect>`/`<text>` coordinate and bounding box in the XML to ensure zero overlaps.
-- **LaTeX Tables & Pseudocode**: Adapt [ablation_subtable.tex](../templates/ablation_subtable.tex) or [algorithm_pytorch.tex](../templates/algorithm_pytorch.tex), verify zero vertical lines (`|`) and zero invented numbers (`XX.X` for missing data), and list required preamble packages clearly.
+1. **Bold Lead-in Summary**: `\textbf{Masking ratio.}` or `\textbf{Compute–accuracy scaling frontier.}`
+2. **Immediate Takeaway (1–2 sentences)**: State the key trend or conclusion readers should extract at a glance.
+3. **Reading Key**: Define line styles, error bands (`mean ± 1σ`), `//` stop-grad arrows, or gray-highlighted default rows.
+
+---
+
+## 6. Output Contract
+
+- **Data Plots**: Runnable Python script importing `kaiming_plot_kit.py` (resolved via skill `scripts/` path), exported `.pdf` + `.svg` + `.png`, visually verified `.png`, plus a 3-part caption.
+- **Architecture / Tensor Diagrams**: Runnable Python script importing `kaiming_diagram_kit.py` (or standalone `tikz_diagram.tex`), rasterized with `resvg_py`, visually verified `.png`, plus a 3-part caption.
+- **LaTeX Tables & Pseudocode**: Adapted from `ablation_subtable.tex` / `algorithm_pytorch.tex`, zero vertical lines (`|`), zero invented numbers (`XX.X` placeholders), and required preamble packages listed.

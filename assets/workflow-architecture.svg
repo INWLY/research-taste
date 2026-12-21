@@ -92,8 +92,8 @@
       visuals-and-tables.md + scripts/ + templates/
     </text>
     <line x1="760" y1="189" x2="760" y2="215" stroke="#93CFC6" stroke-width="1"/>
-    <text x="776" y="206" font-size="11" fill="#4A5568">
-      PDF/SVG/PNG · booktabs · Alg 1 (15 lines)
+    <text x="776" y="206" font-size="10.8" fill="#4A5568">
+      Data Plots · 3D/Arch SVGs · TikZ · booktabs
     </text>
   </g>
 

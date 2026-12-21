@@ -52,45 +52,52 @@ Mode 1 的每一条算子都脱胎于何恺明**放到同期竞争工作中**如
 
 ---
 
-## 图表与模板画廊
+## 图表与模板画廊（多引擎绘图栈 v2）
 
-仓库内所有图表、SVG 与 LaTeX 模板共用同一套 Design Token 色板（主突出 `#C44E52` 朱砂红、对照 `#2B6CB0` 学术蓝、辅助 `#2A9D8F` 青绿、中性 `#718096` 石板灰、默认行灰底 `#EBEBEB` / `gray!10`）：
+Mode 3 升级为**多引擎科研绘图体系**，所有引擎共享同一套 Design Token 色板（主突出 `#C44E52` 朱砂红、对照 `#2B6CB0` 学术蓝、辅助 `#2A9D8F` 青绿、`#D97706` 琥珀橙、中性 `#718096` 石板灰、默认行灰底 `#EBEBEB` / `gray!10`），并强制执行 **5 项视觉自检闭环（生成 → `resvg_py` 栅格化 SVG → 看图检视 → 修碰撞/对齐 → 重渲染）**：
+
+- **科研数据图** → `scripts/kaiming_plot_kit.py`（v2 Matplotlib 引擎：误差带、Pareto/Scaling 前沿、消融差值棒棒糖图、分块距离矩阵、纯 NumPy 密度等高线、放大镜 Inset、自动尾标避让）
+- **方法架构图与 3D 张量图** → `scripts/kaiming_diagram_kit.py`（纯 Python 编程式 SVG 引擎：3D 等轴测张量立方体、掩码 Patch 网格、非对称梯形编解码、Token 序列、`// stop-grad` 路由 + 自动 `resvg_py` 出图自检）
+- **LaTeX 原生图/表/伪代码** → `templates/tikz_diagram.tex`、`templates/ablation_subtable.tex`、`templates/algorithm_pytorch.tex`
+
+<p align="center">
+  <img src="./assets/showcase_data_gallery.png" alt="kaiming_plot_kit.py v2 生成的 2×2 顶会数据可视化画廊" width="100%" /><br/>
+  <sub><b>2×2 顶会数据可视化画廊（<code>kaiming_plot_kit.py --gallery</code>）</b> — (a) 多随机种子误差带 + 放大镜 Inset + 自动避让尾标，(b) 对数 FLOPs 扩展与 Pareto 前沿，(c) 单因素消融差值棒棒糖图，(d) 分块余弦距离矩阵与等高色条。<i>（示意性合成数据）</i></sub>
+</p>
+
+<p align="center">
+  <img src="./assets/showcase_groupnorm_cubes.png" alt="kaiming_diagram_kit.py 生成的 GroupNorm 3D 等轴测张量切片图" width="100%" /><br/>
+  <sub><b>3D 等轴测张量切片（<code>kaiming_diagram_kit.py --demo</code>）</b> — 致敬 GroupNorm Fig. 2 的四立方体 <code>(N, C, H, W)</code> 归一化对比图，纯 Python 画家算法三阶着色与任意切片高亮。</sub>
+</p>
+
+<p align="center">
+  <img src="./assets/showcase_mae_architecture.png" alt="kaiming_diagram_kit.py 生成的 MAE 非对称编解码架构图" width="100%" /><br/>
+  <sub><b>非对称方法架构管线（<code>kaiming_diagram_kit.py --demo</code>）</b> — 致敬 MAE Fig. 1：斜纹掩码 Patch 网格、仅可见 Token 序列、重/轻对称梯形编解码、重建网格与 <code>// stop-grad</code> 像素目标回路。</sub>
+</p>
 
 <table>
   <tr>
     <th width="50%">原型 1 · 破除迷思诊断图（Myth-Killer）</th>
-    <th width="50%">原型 2 · 并排范式对比示意图（SVG）</th>
-  </tr>
-  <tr>
-    <td align="center">
-      <img src="./assets/archetype1_myth_killer.png" alt="破除迷思诊断图（ResNet Fig. 1 风格示意曲线）" width="100%" /><br/>
-      <sub>由 <code>scripts/kaiming_plot_kit.py --demo</code> 生成（示意性合成曲线）。去除上/右框线、贴线直标、利落的双向间距箭头。</sub>
-    </td>
-    <td align="center">
-      <img src="./.agents/skills/researcher-taste/templates/conceptual_side_by_side.svg" alt="并排范式对比示意图模板" width="100%" /><br/>
-      <sub>可直接编辑的矢量模板：<code>templates/conceptual_side_by_side.svg</code>。严格对称几何语言，用实线与虚线 <code>//</code> 明确区分反传与 <code>stop-grad</code>。</sub>
-    </td>
-  </tr>
-  <tr>
-    <th width="50%">原型 5 · 甜点区双探针扫描曲线</th>
     <th width="50%">算子 2 · 同期工作 2 维定位图</th>
   </tr>
   <tr>
     <td align="center">
-      <img src="./assets/archetype5_sweet_spot.png" alt="甜点区双探针扫描曲线（MAE 掩码率风格示意曲线）" width="100%" /><br/>
-      <sub>严格遵循顶会单栏宽度（<code>3.25 in</code>）。标注采用 <code>offset points</code> 单位，兼容线性、<code>[0, 1]</code> 与对数坐标轴。</sub>
+      <img src="./assets/archetype1_myth_killer.png" alt="破除迷思诊断图（ResNet Fig. 1 风格示意曲线）" width="100%" /><br/>
+      <sub><code>kaiming_plot_kit.py --demo</code>（示意曲线）。去上/右框线、白描边防遮挡直标、利落双向间距箭头。</sub>
     </td>
     <td align="center">
       <img src="./assets/positioning_2axis.png" alt="算子 2 示例：MoCo 同期工作 2 维定位图" width="100%" /><br/>
-      <sub>基于 <code>kaiming_plot_kit.py</code> 绘制。将同期工作置于两个正交坐标轴上，使结构性空白象限一目了然。</sub>
+      <sub>将同期工作置于两个正交坐标轴上，使结构性空白象限一目了然。</sub>
     </td>
   </tr>
 </table>
 
 <details>
-<summary><b>原型 3 &amp; 4 · LaTeX 模板预览（<code>ablation_subtable.tex</code> 与 <code>algorithm_pytorch.tex</code>）</b></summary>
+<summary><b>更多内置模板（<code>conceptual_side_by_side.svg</code>、<code>tikz_diagram.tex</code>、<code>ablation_subtable.tex</code>、<code>algorithm_pytorch.tex</code>）</b></summary>
 
-- **[`templates/ablation_subtable.tex`](./.agents/skills/researcher-taste/templates/ablation_subtable.tex)** — 基于 `booktabs` + `subcaption` + `colortbl` 的紧凑 3 列消融矩阵：零竖线、作用域隔离的 `\aboverulesep=0pt` / `\extrarowheight=1.5pt`、并列最优统一加粗、`gray!10`（`[gray]{0.9}`）默认行高亮。
+- **[`templates/conceptual_side_by_side.svg`](./.agents/skills/researcher-taste/templates/conceptual_side_by_side.svg)** — 可直接编辑的并排范式对比矢量模板，对称几何语言与 `// stop-grad` 标记。
+- **[`templates/tikz_diagram.tex`](./.agents/skills/researcher-taste/templates/tikz_diagram.tex)** — 独立 LaTeX/TikZ 模板（残差跳连 + 动量截断分支），与 Python 引擎完全共用一套色板。
+- **[`templates/ablation_subtable.tex`](./.agents/skills/researcher-taste/templates/ablation_subtable.tex)** — 基于 `booktabs` + `subcaption` + `colortbl` 的紧凑 3 列消融矩阵：零竖线、`\aboverulesep=0pt` / `\extrarowheight=1.5pt`、并列最优统一加粗、`gray!10` 默认行高亮。
 - **[`templates/algorithm_pytorch.tex`](./.agents/skills/researcher-taste/templates/algorithm_pytorch.tex)** — 约 15 行 MoCo 风格 PyTorch 伪代码，右对齐注释并用与正文等字号的 `\codehl{...}` 高亮最核心的 1–3 行：
 
 ```python
@@ -167,13 +174,13 @@ cp -r .agents/skills/researcher-taste ~/.agents/skills/researcher-taste
 
 > 提示：`research/` 下的调研底稿仅供人类阅读，不需要复制到全局 Skill 目录，以保持运行时轻量。
 
-### 3. 运行绘图工具包示例
+### 3. 运行数据绘图与架构图引擎
 ```bash
-# 推荐使用 uv（无需预配全局 Python 依赖，自动导出 .pdf / .svg / .png）：
-uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/kaiming_plot_kit.py --demo --outdir ./demo_figs
+# 科研数据图（v2：诊断图 + 甜点图 + 2×2 数据画廊 -> 自动导出 .pdf / .svg / .png）：
+uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/kaiming_plot_kit.py --all --outdir ./demo_figs
 
-# 若本地环境已安装 matplotlib 与 numpy：
-python .agents/skills/researcher-taste/scripts/kaiming_plot_kit.py --demo --outdir ./demo_figs
+# 编程式 3D 张量与架构 SVG 引擎（自动调用 resvg_py 栅格化 2× .png 方便视觉自检）：
+uv run --with resvg-py .agents/skills/researcher-taste/scripts/kaiming_diagram_kit.py --demo --outdir ./demo_figs
 ```
 
 ---
@@ -197,6 +204,9 @@ researcher-taste-skill/
 ├── assets/                                    # Banner、架构图与示例图表画廊
 │   ├── hero-banner.svg
 │   ├── workflow-architecture.svg
+│   ├── showcase_data_gallery.png              # 2×2 顶会数据画廊（误差带、Pareto、消融差值、矩阵）
+│   ├── showcase_groupnorm_cubes.png / .svg    # 3D 等轴测 (N, C, H, W) 张量切片图
+│   ├── showcase_mae_architecture.png / .svg   # 非对称编解码架构图
 │   ├── archetype1_myth_killer.png
 │   ├── archetype5_sweet_spot.png
 │   └── positioning_2axis.png
@@ -207,12 +217,14 @@ researcher-taste-skill/
     ├── references/
     │   ├── problem-formulation.md             # 六大何氏算子、6 行选题表与 Taste 体检
     │   ├── ablation-and-experiments.md        # 单一默认锚点、尺度/迁移方案与三拍解读
-    │   ├── visuals-and-tables.md              # 五类经典图表原型、设计 Token 与核验规范
+    │   ├── visuals-and-tables.md              # 多引擎选择矩阵、设计 Token 与 5 项视觉自检闭环
     │   └── paper-writing.md                   # 写作结构模板、中英去浮夸词典与 8 项审稿清单
     ├── scripts/
-    │   └── kaiming_plot_kit.py                # 顶会风格 Matplotlib 绘图积木库（PDF/SVG/PNG）
+    │   ├── kaiming_plot_kit.py                # v2 Matplotlib 科研数据绘图引擎（PDF/SVG/PNG）
+    │   └── kaiming_diagram_kit.py             # 编程式 SVG 架构图引擎（3D 立方体、网格、梯形）
     └── templates/
         ├── conceptual_side_by_side.svg        # 原型 2 并排范式对比 SVG 模板
+        ├── tikz_diagram.tex                   # 独立 LaTeX/TikZ 残差与 stop-grad 模板
         ├── ablation_subtable.tex              # 原型 4 booktabs + colortbl 灰底多子表模板
         └── algorithm_pytorch.tex              # 原型 3 高亮核心行的 PyTorch 伪代码模板
 ```

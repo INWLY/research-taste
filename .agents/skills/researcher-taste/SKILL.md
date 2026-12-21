@@ -5,10 +5,12 @@ description: >-
   MoCo, MAE, MeanFlow, JiT) across problem framing, controlled ablations, publication
   visuals, and zero-hype scientific writing. Use when critiquing or reframing research
   ideas, positioning work against contemporaneous papers, designing Page-1 diagnostic or
-  single-default ablation matrices, generating Kaiming-style Matplotlib plots / symmetric
-  SVG diagrams / booktabs multi-subtable LaTeX / 15-line PyTorch pseudocode, de-hyping
-  drafts, or running a Kaiming-style adversarial review. Do not use for routine grammar
-  copyediting, general software engineering, or non-scientific business charts.
+  single-default ablation matrices, generating publication-grade Matplotlib plots
+  (error bands, Pareto frontiers, ablation deltas, heatmaps) / programmatic 3D tensor
+  & architecture SVG diagrams / TikZ / booktabs multi-subtable LaTeX / 15-line PyTorch
+  pseudocode, de-hyping drafts, or running a Kaiming-style adversarial review. Do not
+  use for routine grammar copyediting, general software engineering, or non-scientific
+  business charts.
 ---
 
 # Researcher Taste (Kaiming He Methodology)
@@ -38,7 +40,7 @@ Load **only** the reference file(s) needed for the user's current task:
 | :--- | :--- | :--- |
 | **1. Problem Discovery, Idea Critique, Positioning** | [references/problem-formulation.md](./references/problem-formulation.md) | 6-Line Idea Worksheet, Contemporaneous 2-Axis Map, Minimal Diagnostic (Fig 1) design, Taste Audit |
 | **2. Experiment & Ablation Planning / Analysis** | [references/ablation-and-experiments.md](./references/ablation-and-experiments.md) | Single-Default Control Matrix, Mechanism/Scaling/Transfer plan, 3-beat ablation takeaways |
-| **3. Scientific Plotting, Diagrams, LaTeX Tables, Pseudocode** | [references/visuals-and-tables.md](./references/visuals-and-tables.md), [scripts/kaiming_plot_kit.py](./scripts/kaiming_plot_kit.py), [templates/conceptual_side_by_side.svg](./templates/conceptual_side_by_side.svg), [templates/ablation_subtable.tex](./templates/ablation_subtable.tex), [templates/algorithm_pytorch.tex](./templates/algorithm_pytorch.tex) | Publication-ready Matplotlib script + PDF/SVG/PNG, symmetric SVG conceptual diagram, `booktabs` multi-subtable LaTeX, or highlighted PyTorch `Algorithm 1` |
+| **3. Scientific Plotting, Architecture / 3D Diagrams, TikZ, LaTeX Tables, Pseudocode** | [references/visuals-and-tables.md](./references/visuals-and-tables.md), [scripts/kaiming_plot_kit.py](./scripts/kaiming_plot_kit.py), [scripts/kaiming_diagram_kit.py](./scripts/kaiming_diagram_kit.py), [templates/conceptual_side_by_side.svg](./templates/conceptual_side_by_side.svg), [templates/tikz_diagram.tex](./templates/tikz_diagram.tex), [templates/ablation_subtable.tex](./templates/ablation_subtable.tex), [templates/algorithm_pytorch.tex](./templates/algorithm_pytorch.tex) | Multi-panel Matplotlib plots (`PDF/SVG/PNG`), programmatic 3D tensor/architecture SVGs (rasterized via `resvg_py` for visual audit), standalone TikZ, `booktabs` multi-subtable LaTeX, or highlighted PyTorch `Algorithm 1` |
 | **4. Paper Drafting, De-Hyping, Adversarial Review** | [references/paper-writing.md](./references/paper-writing.md) | Section blueprint, de-hyped prose rewrite (EN/ZH), reverse outline, claim-evidence map, 8-point Kaiming Referee Audit |
 
 ---
@@ -55,9 +57,11 @@ When guiding a project from raw idea to submission, execute in order:
    - Lock a single **Default Anchor** configuration.
    - Plan mechanism/curve ablations (one variable changed per subtable), scaling checks, and cross-task transfer tests.
 3. **Engineer Visual Proof (Mode 3)**:
-   - Select the right visual archetype (*Myth-Killer Plot*, *Side-by-Side Conceptual Diagram*, *Minimalist PyTorch Algorithm*, *Multi-Subtable Ablation Grid*, or *Sweet-Spot / Pareto Curve*).
-   - For Matplotlib figures, resolve [scripts/kaiming_plot_kit.py](./scripts/kaiming_plot_kit.py) relative to this skill directory (add its `scripts/` folder to `sys.path` when installed globally), apply `apply_kaiming_style()`, `PALETTE`, and `save_figure()`, run via `uv run --with matplotlib --with numpy` if system Python lacks dependencies, and **inspect the rendered PNG** visually.
-   - For conceptual diagrams, tables, and algorithms, adapt [templates/conceptual_side_by_side.svg](./templates/conceptual_side_by_side.svg), [templates/ablation_subtable.tex](./templates/ablation_subtable.tex), and [templates/algorithm_pytorch.tex](./templates/algorithm_pytorch.tex).
+   - Choose the right engine from the Multi-Engine Selection Matrix in [references/visuals-and-tables.md](./references/visuals-and-tables.md):
+     - **Data plots**: resolve [scripts/kaiming_plot_kit.py](./scripts/kaiming_plot_kit.py) (v2: error bands, Pareto frontiers, ablation deltas, distance matrices, zoom insets, auto tail labels), run via `uv run --with matplotlib --with numpy`, and export `.pdf`/`.svg`/`.png`.
+     - **Architecture, mechanism & 3D tensor diagrams**: build programmatically with [scripts/kaiming_diagram_kit.py](./scripts/kaiming_diagram_kit.py) (isometric 3D tensor cubes, MAE patch grids, trapezoids, token strips, stop-grad routing), run via `uv run --with resvg-py` so a `2×` `.png` is rasterized automatically alongside the `.svg`.
+     - **LaTeX-native math diagrams, tables & pseudocode**: adapt [templates/tikz_diagram.tex](./templates/tikz_diagram.tex), [templates/ablation_subtable.tex](./templates/ablation_subtable.tex), and [templates/algorithm_pytorch.tex](./templates/algorithm_pytorch.tex).
+   - Run the **Mandatory 5-Point Visual Self-Critique Loop** (inspect the rendered `.png` via `read_file`, fix collisions/alignment/hierarchy, and re-render until crisp).
 4. **Write & Audit (Mode 4)**:
    - Draft with the 4-beat Introduction cadence and 5-sentence Abstract rule.
    - Run the **De-Hyping Dictionary** pass (English or Chinese) to strip marketing fluff.
@@ -71,4 +75,4 @@ When guiding a project from raw idea to submission, execute in order:
 - **Clarify or flag `[TBD]` instead of guessing**: If essential context (strongest contemporaneous baseline, observed failure mode, or compute budget) is missing, either ask 2–3 targeted questions upfront or deliver a structured first pass with explicit `[TBD]` slots.
 - **Never endorse "Module A + B + C" incremental patching** without first challenging the user to simplify to the single highest-leverage mechanism (calibrated by Scope & Calibration above).
 - **Never output vertical lines (`|`) in LaTeX tables**, default Matplotlib rainbow colormaps, or top/right plot spines.
-- **Always inspect rendered `.png` plots visually**, and preview or coordinate-audit generated `.svg` diagrams so typography, direct labels, arrow targets, and margins have zero overlaps.
+- **Always run the Visual Self-Critique Loop**: rasterize every generated SVG to PNG (`uv run --with resvg-py`) and visually inspect every `.png` plot/diagram via `read_file` to verify zero label overlaps, crisp alignment, balanced whitespace, and print-width legibility before finishing.
