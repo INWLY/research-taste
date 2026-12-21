@@ -2,12 +2,9 @@
 """
 paper_arch_kit.py — LaTeX-grade Serif + STIX Math architecture & mechanism diagram engine.
 
-Distilled directly from published NeurIPS / ICML / CVPR Oral visual grammar:
-  - True Times/STIX serif typography and native LaTeX mathtext inside every box & arrow.
-  - Hairline print rules (0.65–1.0 pt), borderless or hairline soft pastel blocks.
-  - Stacked translucent feature slabs (H, Z), evolving matrix grids, gradient latent bars.
-  - Dual paper-standard stop-gradient glyphs: dashed cross-sg ('--×-- sg') & circle-slash ('⊘').
-  - Seamless embedding of live Matplotlib mathematical phase diagrams / micro-plots.
+Draw architecture overviews with serif labels, feature grids, waveforms,
+and explicit stop-gradient paths. The examples cover an unrolled flow,
+a wavelet pipeline and the SADL system overview.
 
 CLI Usage:
     uv run --with matplotlib --with numpy paper_arch_kit.py --demo --outdir ./demo_figs
@@ -31,7 +28,6 @@ __all__ = [
     "apply_paper_serif_style",
     "ArchNode",
     "ArchCanvas",
-    "build_sadl_mechanism_demo",
     "build_looped_flow_demo",
     "build_wavelet_pipeline_demo",
     "build_sadl_overview_demo",
@@ -529,131 +525,6 @@ class ArchCanvas:
         self.ax.add_patch(Polygon(pts, closed=True, facecolor=face, edgecolor=edge, linewidth=0.75, zorder=4))
 
 
-# =============================================================================
-# Flagship Showcase 1: SADL Fig. 2 — Demand–Supply Mechanism + Live Phase Plot
-# =============================================================================
-
-def build_sadl_mechanism_demo(save_stem: Optional[Path] = None) -> plt.Figure:
-    """Museum-grade serif/STIX mechanism diagram inspired by SADL Fig. 2."""
-    apply_paper_serif_style(base_font_size=8.6)
-    fig = plt.figure(figsize=(8.6, 3.85))
-    ax_main = fig.add_axes([0.01, 0.02, 0.98, 0.96])
-    cv = ArchCanvas(ax_main, width=12.4, height=5.55)
-
-    # Panel headers
-    ax_main.text(0.28, 5.18, r"(a) Forward readout and backward of $\mathcal{S}$", ha="left", va="center", fontsize=9.8, fontweight="bold", color=PAPER_PALETTE["ink"])
-    ax_main.text(8.98, 5.18, r"(b) Three regimes at fixed demand", ha="left", va="center", fontsize=9.8, fontweight="bold", color=PAPER_PALETTE["ink"])
-
-    # Subtle top micro-legend for panel (a)
-    cv.add_arrow((0.85, 4.76), (1.35, 4.76), color="#6B98C4", lw=0.85, head_scale=6.8)
-    ax_main.text(1.45, 4.76, "Forward values", ha="left", va="center", fontsize=7.0, color=PAPER_PALETTE["muted"])
-    cv.add_arrow((2.98, 4.76), (3.48, 4.76), color="#475569", lw=0.85, ls=(0, (3, 2)), head_scale=6.8)
-    ax_main.text(3.58, 4.76, r"$\mathcal{S}$ gradient", ha="left", va="center", fontsize=7.0, color=PAPER_PALETTE["muted"])
-    cv.add_arrow((5.18, 4.76), (4.68, 4.76), color="#64748B", lw=0.85, ls=(0, (3, 2)), stop_grad="cross", sg_text="sg", sg_offset=(0.0, -0.17), head_scale=6.8)
-    ax_main.text(5.30, 4.76, "Stop-gradient", ha="left", va="center", fontsize=7.0, color=PAPER_PALETTE["muted"])
-
-    # Feature slabs H and Z on the left
-    slabs_h = cv.add_tensor_slabs(0.70, 3.05, w=0.28, h=0.82, count=5, dx=0.075, dy=0.075, face="#A4D6F6", edge="#3E86C6", label=r"$H$", label_dx=-0.18, label_size=12.5)
-    slabs_z = cv.add_tensor_slabs(0.70, 1.48, w=0.28, h=0.82, count=5, dx=0.075, dy=0.075, face="#F8BAC8", edge="#CF4B65", label=r"$Z$", label_dx=-0.18, label_size=12.5)
-
-    # Supply branch (ice blue borderless blocks)
-    b_exc = cv.add_math_box(2.05, 3.74, 2.28, 0.74, "Excitation", r"$k_{\mathrm{exc}} = F_{\mathrm{exc}}(H)$", "Eq. (3)", style="ice_blue")
-    b_tr  = cv.add_math_box(2.05, 2.74, 2.28, 0.74, "Transmission", r"$k_{\mathrm{tr}} = F_{\mathrm{tr}}(H,\mathrm{sg}(Z))$", "Eqs. (4)–(5)", style="ice_blue")
-    b_sup = cv.add_math_box(4.78, 3.24, 1.88, 0.74, "Supply capacity", r"$k = \min\{k_{\mathrm{exc}},\, k_{\mathrm{tr}}\}$", "Eq. (8)", style="ice_blue")
-    b_reg_s = cv.add_math_box(7.08, 2.40, 1.56, 0.88, "Supply Regularizer", r"$\mathcal{S}$", "Eq. (9)", style="ice_blue", title_size=8.0, eq_size=12.5)
-
-    # Demand branch (rose pink borderless blocks)
-    b_qreg = cv.add_math_box(2.05, 1.66, 2.28, 0.74, "Regularizer satisfaction", r"$q_{\mathrm{reg}} = F_{\mathrm{reg}}(\mathrm{sg}(Z))$", "Eq. (6)", style="rose_pink")
-    b_qexc = cv.add_math_box(2.05, 0.68, 2.28, 0.74, "Endpoint excitation", r"$q_{\mathrm{exc}} = F_{\mathrm{exc}}(\mathrm{sg}(Z))$", "Eq. (3)", style="rose_pink")
-    b_dem  = cv.add_math_box(4.78, 1.18, 1.88, 0.74, "Demand capacity", r"$q = \sqrt{q_{\mathrm{reg}}\, q_{\mathrm{exc}}}$", "Eq. (7)", style="rose_pink")
-    ax_main.text(b_dem.cx, 1.00, "Fixed in this backward pass", ha="center", va="center", fontsize=6.4, color="#9C334D")
-
-    # Forward blue arrows (H -> Excitation, Transmission -> Supply -> S)
-    cv.add_arrow((slabs_h.x + slabs_h.w + 0.05, 3.60), (2.02, 4.11), route="hvh", mid_ratio=0.52, color="#4A90C2", lw=0.9)
-    cv.add_arrow((slabs_h.x + slabs_h.w + 0.05, 3.60), (2.02, 3.16), route="hvh", mid_ratio=0.52, color="#4A90C2", lw=0.9)
-    cv.add_arrow(b_exc.e, (b_sup.x - 0.02, b_sup.cy + 0.14), route="hvh", mid_ratio=0.5, color="#4A90C2", lw=0.9)
-    cv.add_arrow(b_tr.e,  (b_sup.x - 0.02, b_sup.cy - 0.14), route="hvh", mid_ratio=0.5, color="#4A90C2", lw=0.9)
-    cv.add_arrow(b_sup.e, (b_reg_s.x - 0.02, b_reg_s.cy + 0.18), route="hv", color="#4A90C2", lw=0.9, label=r"$k$", label_offset=(0.0, 0.16))
-
-    # Forward rose arrows (Z -> q_reg, q_exc -> Demand -> S with stop-grad!)
-    cv.add_arrow((slabs_z.x + slabs_z.w + 0.05, 1.98), (2.02, 2.02), route="straight", color="#CF4B65", lw=0.9)
-    cv.add_arrow((slabs_z.x + slabs_z.w + 0.05, 1.98), (2.02, 1.05), route="hvh", mid_ratio=0.52, color="#CF4B65", lw=0.9)
-    # Cross-branch stop-grad from Z -> Transmission
-    cv.add_arrow((1.62, 1.98), (2.02, 2.94), route="vh", color="#CF4B65", lw=0.9, stop_grad="cross", sg_pos=(1.62, 2.66), sg_text="sg", sg_offset=(0.20, 0.0))
-    cv.add_arrow(b_qreg.e, (b_dem.x - 0.02, b_dem.cy + 0.14), route="hvh", mid_ratio=0.5, color="#CF4B65", lw=0.9)
-    cv.add_arrow(b_qexc.e, (b_dem.x - 0.02, b_dem.cy - 0.14), route="hvh", mid_ratio=0.5, color="#CF4B65", lw=0.9)
-    cv.add_arrow(b_dem.e, (b_reg_s.x - 0.02, b_reg_s.cy - 0.18), route="hv", color="#CF4B65", lw=0.9, label=r"$q$", label_offset=(0.0, -0.17))
-    # Stop-grad cross on q -> S
-    cv.ax.add_patch(Rectangle((6.88 - 0.09, b_reg_s.cy - 0.18 - 0.09), 0.18, 0.18, facecolor="white", edgecolor="none", zorder=5))
-    ax_main.text(6.88, b_reg_s.cy - 0.18, r"$\times$", ha="center", va="center", fontsize=8.0, color="#9C334D", zorder=6)
-
-    # Bottom backward flow summary strip
-    ax_main.plot([0.28, 8.64], [0.47, 0.47], color="#CBD5E1", lw=0.7)
-    ax_main.text(0.28, 0.25, r"$\mathcal{S}$ backward", ha="left", va="center", fontsize=7.5, fontweight="bold", color="#334155")
-    ax_main.text(0.28, 0.07, r"when $k < q$", ha="left", va="center", fontsize=6.6, color="#64748B")
-    ax_main.text(2.15, 0.21, "Encoder", ha="center", va="center", fontsize=8.2, fontweight="bold", color=PAPER_PALETTE["ink"])
-    cv.add_arrow((3.45, 0.21), (2.68, 0.21), color="#475569", lw=0.85, ls=(0, (3, 2)), head_scale=6.5)
-    ax_main.text(3.66, 0.21, r"$H$", ha="center", va="center", fontsize=9.8, color=PAPER_PALETTE["ink"])
-    cv.add_arrow((4.62, 0.21), (3.88, 0.21), color="#475569", lw=0.85, ls=(0, (3, 2)), head_scale=6.5)
-    ax_main.text(5.36, 0.28, "Smaller supply term", ha="center", va="center", fontsize=7.2, color="#334155")
-    ax_main.text(5.36, 0.10, r"$k_{\mathrm{exc}}$ or $k_{\mathrm{tr}}$", ha="center", va="center", fontsize=7.4, color="#64748B")
-    cv.add_arrow((6.96, 0.21), (6.16, 0.21), color="#475569", lw=0.85, ls=(0, (3, 2)), head_scale=6.5)
-    ax_main.text(7.14, 0.21, r"$k$", ha="center", va="center", fontsize=9.8, color=PAPER_PALETTE["ink"])
-    cv.add_arrow((8.02, 0.21), (7.33, 0.21), color="#475569", lw=0.85, ls=(0, (3, 2)), head_scale=6.5)
-    ax_main.text(8.22, 0.21, r"$\mathcal{S}$", ha="center", va="center", fontsize=10.5, color=PAPER_PALETTE["ink"])
-
-    # Panel (b): Live embedded 2D mathematical regime phase plot!
-    ax_main.text(10.75, 4.71, "Below demand:\ncorrect the smaller supply term", ha="center", va="center", fontsize=7.5, color=PAPER_PALETTE["ink"])
-    ax_ph = fig.add_axes([0.742, 0.235, 0.235, 0.56])
-    q = 1.0
-    ax_ph.set_xlim(0, 1.92)
-    ax_ph.set_ylim(0, 1.92)
-    ax_ph.set_aspect("equal")
-
-    # 3 pastel regime polygons
-    ax_ph.add_patch(Polygon([(0, 0), (q, q), (q, 1.92), (0, 1.92)], closed=True, facecolor="#CBE6F8", edgecolor="none", zorder=0))
-    ax_ph.add_patch(Polygon([(0, 0), (1.92, 0), (1.92, q), (q, q)], closed=True, facecolor="#FCDDE5", edgecolor="none", zorder=0))
-    ax_ph.add_patch(Rectangle((q, q), 1.92 - q, 1.92 - q, facecolor="#E0F0E3", edgecolor="none", zorder=0))
-
-    # Reference lines & diagonal Tie
-    ax_ph.plot([0, q], [0, q], color="#475569", lw=0.85, zorder=2)
-    ax_ph.plot([q, q], [0, 1.92], color="#64748B", lw=0.75, ls=(0, (3, 2)), zorder=2)
-    ax_ph.plot([0, 1.92], [q, q], color="#64748B", lw=0.75, ls=(0, (3, 2)), zorder=2)
-    ax_ph.scatter([q], [q], s=14, color="#475569", zorder=3)
-
-    # Regime annotations
-    ax_ph.text(0.49, 1.50, "Excitation\nactive", ha="center", va="center", fontsize=7.3, fontweight="bold", color="#1A365D")
-    ax_ph.text(0.49, 1.15, r"$k_{\mathrm{exc}} < \min\{k_{\mathrm{tr}}, q\}$", ha="center", va="center", fontsize=6.4, color="#2C5E8A")
-
-    ax_ph.text(1.46, 1.62, r"$\mathcal{S}=0$", ha="center", va="center", fontsize=8.0, fontweight="bold", color="#1E5631")
-    ax_ph.text(1.46, 1.36, r"$k_{\mathrm{exc}} \geq q$" + "\n" + r"$k_{\mathrm{tr}} \geq q$", ha="center", va="center", fontsize=6.3, color="#2D6A4F")
-    ax_ph.text(1.46, 1.09, "Both meet demand", ha="center", va="center", fontsize=5.8, color="#35754A")
-
-    ax_ph.text(1.46, 0.56, "Transmission\nactive", ha="center", va="center", fontsize=7.2, fontweight="bold", color="#6E1E32")
-    ax_ph.text(1.46, 0.25, r"$k_{\mathrm{tr}} < \min\{k_{\mathrm{exc}}, q\}$", ha="center", va="center", fontsize=6.3, color="#9C334D")
-    ax_ph.text(0.45, 0.34, "Tie", rotation=45, ha="center", va="center", fontsize=6.2, color="#475569")
-
-    ax_ph.set_xticks([0, q])
-    ax_ph.set_xticklabels([r"$0$", r"$q$"], fontsize=8.0)
-    ax_ph.set_yticks([0, q])
-    ax_ph.set_yticklabels([r"$0$", r"$q$"], fontsize=8.0)
-    ax_ph.set_xlabel(r"$k_{\mathrm{exc}}$", fontsize=9.2, labelpad=2)
-    ax_ph.set_ylabel(r"$k_{\mathrm{tr}}$", fontsize=9.2, labelpad=7)
-    ax_ph.spines["top"].set_visible(False)
-    ax_ph.spines["right"].set_visible(False)
-
-    # Loss equation cleanly centered underneath the phase plot
-    ax_main.text(10.75, 0.42, r"$\mathcal{S} = \left[\log\,\frac{q + \epsilon}{k + \epsilon}\right]_+^2$", ha="center", va="center", fontsize=10.5, color=PAPER_PALETTE["ink"])
-
-    if save_stem is not None:
-        _save_multi(fig, save_stem)
-    return fig
-
-
-# =============================================================================
-# Flagship Showcase 2: Looped Flows Fig. 2 — Progressive Denoising Grids
-# =============================================================================
-
 def build_looped_flow_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     """Museum-grade serif/STIX unrolled diagram inspired by Looped Flows Fig. 2."""
     apply_paper_serif_style(base_font_size=8.8)
@@ -754,10 +625,6 @@ def build_looped_flow_demo(save_stem: Optional[Path] = None) -> plt.Figure:
         _save_multi(fig, save_stem)
     return fig
 
-
-# =============================================================================
-# Flagship Showcase 3: Wavelet Video 3-Column Pipeline (b64fb46 style)
-# =============================================================================
 
 def build_wavelet_pipeline_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     """3-column scientific signal-processing pipeline modeled on Wavelet Video Fig. 2."""
@@ -941,10 +808,6 @@ def build_wavelet_pipeline_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     return fig
 
 
-# =============================================================================
-# Flagship Showcase 4: SADL Fig. 1 — Full System + Zoomed Manifold Overview
-# =============================================================================
-
 def build_sadl_overview_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     """Two-panel unrolled world-model + zoomed regularizer overview (SADL Fig. 1 style)."""
     apply_paper_serif_style(base_font_size=8.6)
@@ -1062,26 +925,18 @@ def _save_multi(fig: plt.Figure, save_stem: Path, formats: Sequence[str] = (".pd
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="LaTeX-grade serif/STIX architecture diagram engine (v2).")
-    parser.add_argument("--demo", action="store_true", help="Generate SADL mechanism & Looped Flows diagrams.")
+    parser.add_argument("--demo", action="store_true", help="Generate the unrolled flow diagram.")
     parser.add_argument("--more", action="store_true", help="Generate Wavelet Video pipeline & SADL overview.")
-    parser.add_argument("--all", action="store_true", help="Generate all 4 flagship architecture diagrams.")
+    parser.add_argument("--all", action="store_true", help="Generate all three architecture diagrams.")
     parser.add_argument("--outdir", type=Path, default=Path("./demo_figs"), help="Output directory.")
     args = parser.parse_args()
 
-    ran = False
     if args.demo or args.all:
-        f1 = build_sadl_mechanism_demo(args.outdir / "showcase_arch_sadl_mechanism")
-        plt.close(f1)
-        f2 = build_looped_flow_demo(args.outdir / "showcase_arch_looped_flow")
-        plt.close(f2)
-        ran = True
+        plt.close(build_looped_flow_demo(args.outdir / "showcase_arch_looped_flow"))
     if args.more or args.all:
-        f3 = build_wavelet_pipeline_demo(args.outdir / "showcase_arch_wavelet_pipeline")
-        plt.close(f3)
-        f4 = build_sadl_overview_demo(args.outdir / "showcase_arch_sadl_overview")
-        plt.close(f4)
-        ran = True
-    if not ran:
+        plt.close(build_wavelet_pipeline_demo(args.outdir / "showcase_arch_wavelet_pipeline"))
+        plt.close(build_sadl_overview_demo(args.outdir / "showcase_arch_sadl_overview"))
+    if not (args.demo or args.more or args.all):
         parser.print_help()
 
 

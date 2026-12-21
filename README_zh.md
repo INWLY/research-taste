@@ -1,26 +1,16 @@
 <div align="center">
 
-<img src="./assets/hero-banner.svg" alt="researcher-taste — 致敬何恺明研究方法论的第一性原理科研 Skill" width="100%" />
-
-<p>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-2D3748.svg?style=flat-square" alt="License: MIT" /></a>
-  <img src="https://img.shields.io/badge/Agent_Skill-SKILL.md-C44E52.svg?style=flat-square" alt="Agent Skill" />
-  <img src="https://img.shields.io/badge/Research_Modes-6_On--Demand-2B6CB0.svg?style=flat-square" alt="6 种按需加载模式" />
-  <img src="https://img.shields.io/badge/Python-3.9%2B-2A9D8F.svg?style=flat-square" alt="Python 3.9+" />
-  <img src="https://img.shields.io/badge/Methodology-Kaiming_He_(2009–2026)-B45309.svg?style=flat-square" alt="方法论：何恺明" />
-</p>
+<img src="./assets/hero-banner.png" width="100%" alt="researcher-taste，面向机器学习实证研究的智能体技能" />
 
 <p>
   <a href="./README.md">English</a> · <b>简体中文</b>
-</p>
-
-<p>
-  以何恺明的研究方法为启发，从原始实验到可核查的论文主张。
+  · <a href="#快速安装与使用">快速开始</a>
+  · <a href="./LICENSE">MIT</a>
 </p>
 
 </div>
 
----
+从反常结果中提出问题，用对照实验检验解释，再用图表和文字讲清结论。
 
 ## 可以从哪一步开始？
 
@@ -77,36 +67,23 @@ uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/la
 uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/temporal_pyramid.py --outdir demo_figs/complex
 ```
 
-### 从动机到反例
+### 动机图示例
 
-以下三张图来自同一个模拟研究。固定屋顶区域、阈值和输入，先展示整体亮度变化带来的误报，再解释中位数校正，最后检验大面积变化会怎样影响结论。
+同一片屋顶发生局部变化，整幅图也同时变亮。固定阈值后，直接比较亮度会误报 50 个图块。扣除亮度差的中位数后，这个模拟样本中的误报降到 0。
 
-![动机图，同一场景和色标对照误报](./assets/paper_motivation.png)
+![白色轮廓标出变化区域，两张热图使用相同的色标和阈值](./assets/paper_motivation.png)
 
-![模型图，双输入特征差及逐块决策放大](./assets/paper_model.png)
-
-![实验图，偏移与覆盖率扫描和同一样本上的预测](./assets/paper_experiments.png)
-
-在仓库根目录运行下方命令，使用新的输出目录。脚本生成三张图、配对模拟记录以及已插图的 `paper.md` 和 `paper.tex`。所有示例均为合成数据，不能作为实际论文结果。更多布局见[论文配图指南](./.agents/skills/researcher-taste/references/paper-figures.md)。
-
-```sh
-uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/paper_example.py --outdir demo_figs/study
-```
+[示例脚本](./.agents/skills/researcher-taste/scripts/paper_example.py)可复现这项模拟研究并生成含图的 Markdown 和 LaTeX 稿件。详见[论文配图指南](./.agents/skills/researcher-taste/references/paper-figures.md)。
 
 ## 图表与模板画廊
 
 以下示例使用合成数据。论文排版时，建议把密集的多面板图拆开，并按实际印刷宽度检查图中文字和标注。
 
-### 旗舰 `paper-serif` 模型架构与机制图（`paper_arch_kit.py --all`）
-
-<p align="center">
-  <img src="./assets/showcase_arch_sadl_mechanism.png" alt="paper_arch_kit.py 生成的 SADL 供需机制图与内嵌 2D 相图" width="100%" /><br/>
-  <sub><b>SADL 供需机制图（<code>paper_arch_kit.py --demo</code>）</b> — 原生 STIX 衬线公式、无边框淡彩模块、堆叠特征切片、渐变潜变量柱、演化热力图、双重梯度截断符号（<code>--×-- sg</code> / <code>⊘</code>）及<b>实时内嵌 2D 相图</b>。</sub>
-</p>
+### 模型架构与机制图
 
 <p align="center">
   <img src="./assets/showcase_arch_wavelet_pipeline.png" alt="paper_arch_kit.py v2 生成的多阶段小波视频流水线图" width="100%" /><br/>
-  <sub><b>多阶段小波视频流水线（<code>paper_arch_kit.py --more</code>）</b> — 虚线阶段分组栏、迷你波形、分布圆、等式胶囊与箭头连接器，全矢量 Matplotlib 输出。</sub>
+  <sub>小波视频处理流程。按阶段对齐波形、分布和计算步骤。</sub>
 </p>
 
 <table>
@@ -297,8 +274,11 @@ cp -r .agents/skills/researcher-taste ~/.agents/skills/researcher-taste
 > 提示：`research/` 下的调研底稿仅供人类阅读，不需要复制到全局 Skill 目录，以保持运行时轻量。
 
 ### 3. 运行数据绘图与架构图引擎
+
+绘图脚本需要 Python 3.9 或更高版本。下面的命令会用 `uv` 加载相应依赖。
+
 ```bash
-# paper-serif 衬线数学架构与机制图引擎（v2：SADL、循环流、小波流水线）：
+# 生成小波流水线、循环流展开图和 SADL 系统总览
 uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/paper_arch_kit.py --all --outdir ./demo_figs
 
 # 科研数据图与莫兰迪几何套件（v7：支持 --demo、--gallery、--cvpr、--academic、--more-academic、--embeddings、--neural-geometry）：
@@ -341,12 +321,11 @@ researcher-taste-skill/
 ├── README_zh.md                               # 中文说明与图文展示
 ├── LICENSE                                    # MIT 开源协议
 ├── assets/                                    # Banner、架构图与示例图表画廊
-│   ├── hero-banner.svg
+│   ├── hero-banner.png
 │   ├── layered_grounding.png                  # 多层注入
 │   ├── temporal_pyramid.png                   # 多尺度滤波
-│   ├── paper_*.png                            # 模型图和整篇配图示例
+│   ├── paper_motivation.png                   # 模拟亮度偏移与局部变化
 │   ├── workflow-architecture.svg
-│   ├── showcase_arch_sadl_mechanism.png       # paper-serif SADL 机制图 + 实时内嵌相图
 │   ├── showcase_arch_wavelet_pipeline.png     # paper-serif 多阶段小波流水线（波形/分布圆/胶囊）
 │   ├── showcase_arch_looped_flow.png          # paper-serif 循环流展开图
 │   ├── showcase_arch_sadl_overview.png        # paper-serif SADL 总览图（× sg 梯度截断）
