@@ -128,8 +128,7 @@ GRID_ALPHA = 0.45         # Subtle dashed horizontal grid opacity
 def apply_kaiming_style(base_font_size: float = 8.0, preset: str = "sans") -> None:
     """Configure Matplotlib rcParams for crisp, publication-grade ML conference plots.
 
-    Pass ``preset="serif"`` (or call ``apply_paper_serif_style()``) for authentic
-    LaTeX/NeurIPS/ICML Times + STIX math typography.
+    Pass ``preset="serif"`` (or call ``apply_paper_serif_style()``) for Matplotlib Times + STIX math typography.
     """
     if preset == "serif":
         apply_paper_serif_style(base_font_size=base_font_size)
@@ -180,7 +179,7 @@ def apply_kaiming_style(base_font_size: float = 8.0, preset: str = "sans") -> No
 
 
 def apply_paper_serif_style(base_font_size: float = 8.0) -> None:
-    """Configure authentic LaTeX / NeurIPS / ICML serif + STIX math print typography."""
+    """Configure Matplotlib serif + STIX math print typography."""
     mpl.rcParams.update({
         "font.family": "serif",
         "font.serif": ["Times New Roman", "STIXGeneral", "DejaVu Serif"],
@@ -569,6 +568,25 @@ def add_zoom_inset(
     return axins
 
 
+def _vector(values, name, length=None):
+    """Prevent silent zip truncation and accidental NumPy broadcasting."""
+    a = np.asarray(values, dtype=float)
+    if a.ndim != 1 or not a.size or not np.all(np.isfinite(a)):
+        raise ValueError(f"{name} must be a non-empty finite 1-D array")
+    if length is not None and len(a) != length:
+        raise ValueError(f"{name}: expected {length} values, received {len(a)}")
+    return a
+
+
+def _errors(values, n, name="err"):
+    a = np.asarray(values, dtype=float)
+    if a.ndim == 0:
+        a = np.full(n, a.item())
+    if a.shape not in ((n,), (2, n)) or not np.all(np.isfinite(a)) or np.any(a < 0):
+        raise ValueError(f"{name} must contain finite nonnegative errors (scalar, N or 2 by N)")
+    return a
+
+
 def plot_error_band(
     ax: plt.Axes,
     x: np.ndarray,
@@ -584,6 +602,11 @@ def plot_error_band(
     zorder: int = 3,
 ) -> mpl.lines.Line2D:
     """Plot a multi-seed mean curve with a subtle translucent +/- 1 std error band."""
+    x = _vector(x, "x")
+    mean = _vector(mean, "mean", len(x))
+    std = _errors(std, len(x), "std")
+    if std.ndim != 1:
+        raise ValueError("std must be a scalar or a vector of standard deviations")
     ax.fill_between(x, mean - std, mean + std, color=color, alpha=alpha, linewidth=0, zorder=zorder - 1)
     (line,) = ax.plot(
         x, mean, color=color, lw=lw, ls=ls, label=label,
@@ -623,8 +646,12 @@ def plot_pareto_frontier(
 
     all_pts: List[Tuple[float, float]] = []
     for fam in families:
-        xs = np.asarray(fam["x"], dtype=float)
-        ys = np.asarray(fam["y"], dtype=float)
+        xs = _vector(fam["x"], "x")
+        ys = _vector(fam["y"], "y", len(xs))
+        if x_log and np.any(xs <= 0):
+            raise ValueError("Log costs must be positive")
+        if fam.get("sizes") is not None and len(fam["sizes"]) != len(xs):
+            raise ValueError("Provide one size label per point")
         color = fam.get("color", PALETTE["slate"])
         marker = fam.get("marker", "o")
         highlight = bool(fam.get("highlight", False))
@@ -659,7 +686,7 @@ def plot_pareto_frontier(
 
     if show_pareto and all_pts:
         # Upper-left efficient frontier (minimize x, maximize y)
-        pts_sorted = sorted(all_pts, key=lambda p: p[0])
+        pts_sorted = sorted(all_pts, key=lambda p: (p[0], -p[1]))
         frontier: List[Tuple[float, float]] = []
         best_y = -np.inf
         for px, py in pts_sorted:
@@ -679,19 +706,19 @@ def plot_ablation_delta(
     labels: Sequence[str],
     deltas: Sequence[float],
     baseline_label: str = "Default",
-    unit: str = "%",
+    unit: str = " pp",
     pos_color: Optional[str] = None,
     neg_color: Optional[str] = None,
     xlabel: str = "Δ Top-1 Accuracy",
     style: str = "bar",
 ) -> None:
-    """Horizontal diverging bar chart anchored at 0 showing causal ablation impact clearly."""
+    """Signed contrasts. Accuracy differences default to percentage points."""
     style_axes(ax, grid_axis="x")
     pcol = pos_color or PALETTE["teal"]
     ncol = neg_color or PALETTE["crimson"]
 
     y_pos = np.arange(len(labels))[::-1]
-    d_arr = np.asarray(deltas, dtype=float)
+    d_arr = _vector(deltas, "deltas", len(labels))
     max_abs = max(float(np.max(np.abs(d_arr))), 0.5)
 
     for yi, dv in zip(y_pos, d_arr):
@@ -835,7 +862,7 @@ def plot_myth_killer_demo(save_stem: Optional[Path] = None) -> plt.Figure:
         ax.plot(iters, y_shallow, color=PALETTE["blue"], lw=1.6)
         ax.plot(iters, y_deep, color=PALETTE["crimson"], lw=1.8)
         ax.set_title(title, pad=6)
-        ax.set_xlabel(r"Iterations ($\times 10^3$)")
+        ax.set_xlabel("Iterations (thousands)")
         if is_left:
             ax.set_ylabel("Error (%)")
         ax.set_xlim(0, 77)
@@ -856,14 +883,15 @@ def plot_myth_killer_demo(save_stem: Optional[Path] = None) -> plt.Figure:
         x=float(iters[gap_idx]),
         y_low=float(train_20[gap_idx]),
         y_high=float(train_56[gap_idx]),
-        label="Higher train error\n(not overfitting)",
+        label="Training error rises\nwith depth",
         text_xy=(44.0, 14.2),
         pad=0.2,
         rad=-0.16,
         mutation_scale=7.5,
     )
 
-    fig.tight_layout(w_pad=1.6)
+    fig.tight_layout(w_pad=1.6, rect=(0, 0.08, 1, 1))
+    fig.text(0.5, 0.01, "Illustrative synthetic curves", ha="center", fontsize=7)
     if save_stem is not None:
         save_figure(fig, save_stem)
     return fig
@@ -904,7 +932,8 @@ def plot_sweet_spot_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     ax.set_ylim(59, 89.5)
     ax.set_xticks([10, 25, 40, 60, 75, 90])
 
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    fig.text(0.5, 0.01, "Illustrative synthetic sweep", ha="center", fontsize=7)
     if save_stem is not None:
         save_figure(fig, save_stem)
     return fig
@@ -999,7 +1028,7 @@ def plot_data_gallery_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     ]
     deltas = [1.4, 0.9, 0.3, -1.1, -1.7, -2.4]
     plot_ablation_delta(
-        ax, labels, deltas, baseline_label="83.5%", unit="%",
+        ax, labels, deltas, baseline_label="83.5%", unit=" pp",
         xlabel="Δ Top-1 Acc", style="bar",
     )
     ax.set_title("Single-Factor Ablation Impact")
@@ -1024,13 +1053,13 @@ def plot_data_gallery_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     ax.set_xticklabels(["G1", "G2", "G3"])
     ax.set_yticks([15, 45, 75])
     ax.set_yticklabels(["G1", "G2", "G3"])
-    ax.set_title("Block-Structured Similarity Matrix")
+    ax.set_title("Block-Structured Distance Matrix")
     add_panel_label(ax, "d", x=-0.26, y=1.05)
 
     fig.subplots_adjust(left=0.10, right=0.95, top=0.91, bottom=0.145, wspace=0.40, hspace=0.42)
     fig.text(
         0.5, 0.018,
-        "Illustrative synthetic data generated with scripts/kaiming_plot_kit.py (v6) — all four panels share unified design tokens.",
+        "Synthetic examples. Shaded bands illustrate ±1 SD. Darker cells indicate larger distances.",
         ha="center", va="bottom", fontsize=6.5, color=PALETTE["slate"], style="italic",
     )
     if save_stem is not None:
@@ -1056,6 +1085,10 @@ def plot_radar_chart(
         {"name": str, "values": Sequence[float], "color": str, "highlight": bool (opt)}
     """
     n = len(categories)
+    if not series or n < 3:
+        raise ValueError("Radar charts require a series and at least three categories")
+    for item in series:
+        _vector(item["values"], "values", n)
     angles = np.linspace(0, 2 * np.pi, n, endpoint=False)
     angles_closed = np.concatenate([angles, [angles[0]]])
 
@@ -1233,7 +1266,9 @@ def plot_hero_bars(
     style_axes(ax, grid_axis="y")
     ax.grid(True, axis="y", linestyle=":", alpha=0.55, color=PALETTE["grid"])
     xs = np.arange(len(labels))
-    vals = np.asarray(values, dtype=float)
+    vals = _vector(values, "values", len(labels))
+    if not 0 <= hero_idx < len(labels):
+        raise ValueError("hero_idx is out of range")
     hatch_set = set(hatched_indices)
 
     for i, (xi, v) in enumerate(zip(xs, vals)):
@@ -1323,13 +1358,16 @@ def plot_cvpr_showcase_demo(save_stem: Optional[Path] = None) -> plt.Figure:
         {"name": "Thinking",   "x": 21.8, "y": 74.0, "color": "#94A3B8", "size": 210, "label_offset": (-2, 19), "ha": "center"},
         {"name": "LVR-7B",     "x": 3.0,  "y": 72.1, "color": "#64748B", "marker": "s", "size": 44, "label_offset": (8, 0)},
     ]
+    hero, reference = bub_pts[0], bub_pts[4]
+    speedup = reference["x"] / hero["x"]
+    gain = hero["y"] - reference["y"]
     plot_bubble_frontier(
         ax_bub, bub_pts,
         xlabel="Mean Latency per Query (s)",
         ylabel="Macro4 Accuracy (%)",
         optimal_box=(0.4, 77.5, 4.6, 3.2),
         curve_xy=([20.2, 8.8, 2.55], [73.9, 73.2, 78.35]),
-        callout_text="12.9× faster, +5.1%",
+        callout_text=f"{speedup:.1f}× faster, {gain:+.1f} pp",
         callout_xy=(12.2, 72.5),
     )
     ax_bub.set_xlim(0.4, 24.5)
@@ -1340,13 +1378,15 @@ def plot_cvpr_showcase_demo(save_stem: Optional[Path] = None) -> plt.Figure:
 
     # (c) Hero + Hatched Ablation Bars (FMLR Fig. 4b style)
     ax_bar = fig.add_subplot(gs[0, 2])
-    bar_labels = ["Learned\n(0.77s)", "Fix-2\n(1.05s)", "Fix-4\n(1.04s)", "Fix-8\n(1.04s)", "K≥0 RL\n(K=0)"]
+    seconds = [0.77, 1.05, 1.04, 1.04]
+    bar_labels = [f"{label}\n({sec:.2f}s)" for label, sec in
+                  zip(["Learned", "Fix-2", "Fix-4", "Fix-8"], seconds)] + ["K≥0 RL\n(K=0)"]
     bar_vals = [72.34, 72.28, 72.30, 72.33, 69.77]
     plot_hero_bars(
         ax_bar, bar_labels, bar_vals,
         hero_idx=0, hatched_indices=(4,), divider_before=4,
-        callout_text="27% lower latency", callout_span=(0, 3),
-        delta_annotations={4: "−2.57%"},
+        callout_text=f"{1 - seconds[0]/seconds[1]:.0%} less time vs Fix-2", callout_span=(0, 3),
+        delta_annotations={4: f"{bar_vals[4] - bar_vals[0]:+.2f} pp"},
         ylim=(68.8, 73.55), ylabel="Macro8 Accuracy (%)", fmt="{:.2f}",
     )
     ax_bar.set_title("Stopping & Zero-Latent RL", pad=9)
@@ -1354,7 +1394,7 @@ def plot_cvpr_showcase_demo(save_stem: Optional[Path] = None) -> plt.Figure:
 
     fig.text(
         0.5, 0.015,
-        "Illustrative CVPR-editorial showcase generated with scripts/kaiming_plot_kit.py (v3) — radar, bubble frontier & hero/hatched bar primitives.",
+        "Synthetic illustration. Panel (b) compares Ours-8B with Thinking. Accuracy differences are in percentage points.",
         ha="center", va="bottom", fontsize=6.5, color=PALETTE["slate"], style="italic",
     )
     if save_stem is not None:
@@ -1368,8 +1408,10 @@ def plot_cvpr_showcase_demo(save_stem: Optional[Path] = None) -> plt.Figure:
 
 def _logit_pct_fwd(p: np.ndarray) -> np.ndarray:
     """Smooth monotone logit transform for accuracy (%) in (0, 100)."""
-    p_clip = np.clip(np.asarray(p, dtype=float) / 100.0, 1e-5, 1.0 - 1e-5)
-    return np.log(p_clip / (1.0 - p_clip))
+    p = np.asarray(p, dtype=float)
+    if not np.all(np.isfinite(p)) or np.any((p <= 0) | (p >= 100)):
+        raise ValueError("Logit scale requires percentages and interval ends strictly in (0, 100). Use a linear axis at the boundaries.")
+    return np.log(p) - np.log(100.0 - p)
 
 
 def plot_scaling_speedup(
@@ -1399,8 +1441,10 @@ def plot_scaling_speedup(
     y_fn = _logit_pct_fwd if logit_y else (lambda v: np.asarray(v, dtype=float))
 
     for s in series:
-        xs = np.asarray(s["x"], dtype=float)
-        ys_raw = np.asarray(s["y"], dtype=float)
+        xs = _vector(s["x"], "x")
+        if x_log and np.any(xs <= 0):
+            raise ValueError("Log costs must be positive")
+        ys_raw = _vector(s["y"], "y", len(xs))
         ys = y_fn(ys_raw)
         col = s["color"]
         mk = s.get("marker", "o")
@@ -1409,10 +1453,11 @@ def plot_scaling_speedup(
         mfc = col if s.get("fill", False) else "white"
 
         if s.get("err") is not None:
-            err_raw = np.asarray(s["err"], dtype=float)
+            err_raw = _errors(s["err"], len(xs))
             if logit_y:
-                y_lo = ys - y_fn(np.clip(ys_raw - err_raw, 0.01, 99.995))
-                y_hi = y_fn(np.clip(ys_raw + err_raw, 0.01, 99.995)) - ys
+                lower, upper = (err_raw, err_raw) if err_raw.ndim == 1 else err_raw
+                y_lo = ys - y_fn(ys_raw - lower)
+                y_hi = y_fn(ys_raw + upper) - ys
                 yerr = np.vstack([y_lo, y_hi])
             else:
                 yerr = err_raw
@@ -1440,7 +1485,8 @@ def plot_scaling_speedup(
         yt_vals = y_fn(np.asarray(y_ticks_pct, dtype=float))
         ax.set_yticks(yt_vals)
         ax.set_yticklabels([f"{t:g}" for t in y_ticks_pct])
-        ax.set_ylim(float(yt_vals[0]) - 0.15, float(yt_vals[-1]) + 0.25)
+        lo, hi = ax.get_ylim()
+        ax.set_ylim(min(lo, float(yt_vals.min()) - 0.15), max(hi, float(yt_vals.max()) + 0.25))
 
     for sp in speedup_arrows:
         yp = float(y_fn(np.asarray([sp["y"]]))[0])
@@ -1466,7 +1512,7 @@ def plot_grouped_bars_academic(
     ax: plt.Axes,
     groups: Sequence[str],
     series: Sequence[Dict[str, Any]],
-    ylabel: str = "AUROC, $n=20$",
+    ylabel: str = "AUROC",
     ylim: Optional[Tuple[float, float]] = None,
 ) -> None:
     """ACTUS Fig. 4a/5d-style crisp grouped bar chart with steel-navy/sky/slate palette."""
@@ -1479,11 +1525,13 @@ def plot_grouped_bars_academic(
     ns = len(series)
     x = np.arange(ng, dtype=float)
     total_w = 0.76
+    if not ns:
+        raise ValueError("At least one series is required")
     bw = total_w / ns
     for i, s in enumerate(series):
         offset = -0.5 * total_w + (i + 0.5) * bw
-        vals = np.asarray(s["values"], dtype=float)
-        err = s.get("err")
+        vals = _vector(s["values"], "values", ng)
+        err = _errors(s["err"], ng) if s.get("err") is not None else None
         ec = s.get("edge", "#475569" if s["color"].lower() in ("#ffffff", "white") else "none")
         ax.bar(
             x + offset, vals, width=bw * 0.88,
@@ -1514,17 +1562,22 @@ def plot_stacked_decomp(
     left = np.zeros(len(row_labels), dtype=float)
     totals = np.zeros(len(row_labels), dtype=float)
     for seg in segments:
-        totals += np.asarray(seg["values"], dtype=float)
+        raw = _vector(seg["values"], "segment", len(row_labels))
+        if np.any(raw < 0):
+            raise ValueError("Shares require nonnegative components")
+        totals += raw
+    if np.any(totals <= 0):
+        raise ValueError("Cannot normalize a row with zero total")
 
     for seg in segments:
         raw = np.asarray(seg["values"], dtype=float)
-        pct = 100.0 * raw / np.maximum(totals, 1e-9)
+        pct = (raw / totals) * 100.0
         ax.barh(y, pct, left=left, height=0.52, color=seg["color"], edgecolor="white", linewidth=0.8, label=seg["name"], zorder=3)
         tcol = seg.get("text_color", "white" if seg["color"].lower() in ("#1b4f72", "#1f2937", "#1b3b6f") else "#1F2937")
-        for yi, li, pi, rv in zip(y, left, pct, raw):
+        for yi, li, pi in zip(y, left, pct):
             if pi >= 11.0:
                 ax.text(
-                    li + 0.5 * pi, yi, f"{rv:.1f}",
+                    li + 0.5 * pi, yi, f"{pi:.1f}%",
                     ha="center", va="center", fontsize=mpl.rcParams["font.size"] - 1.3,
                     color=tcol, fontweight="bold" if tcol == "white" else "normal", zorder=4,
                 )
@@ -1553,6 +1606,8 @@ def plot_radial_metric_bars(
     """
     n_sec = len(sectors)
     n_bars = len(rate_labels)
+    if not n_sec or not n_bars or len(rate_colors) != n_bars:
+        raise ValueError("Provide sectors and one color per rate label")
     ax.set_theta_offset(np.pi / 2)
     ax.set_theta_direction(-1)
     ax.set_ylim(0, outer_r + 0.44)
@@ -1578,14 +1633,16 @@ def plot_radial_metric_bars(
         # Dashed sector divider
         ax.plot([a0, a0], [inner_r - 0.03, outer_r + 0.06], color="#94A3B8", lw=0.65, ls="--", zorder=2)
 
-        vals = np.asarray(sec["values"], dtype=float)
+        vals = _vector(sec["values"], "sector values", n_bars)
         vmin, vmax = float(sec["vmin"]), float(sec["vmax"])
+        if not vmin < vmax or np.any((vals < vmin) | (vals > vmax)):
+            raise ValueError("Sector limits must include all values")
         fmt = sec.get("fmt", "{:.2f}")
         best_idx = int(np.argmax(vals)) if sec.get("best_mode", "max") == "max" else int(np.argmin(vals))
 
         for bi, (v, col) in enumerate(zip(vals, rate_colors)):
             ang = a0 + bar_pad + (bi + 0.5) * bw
-            norm = np.clip((v - vmin) / max(vmax - vmin, 1e-9), 0.08, 1.0)
+            norm = (v - vmin) / (vmax - vmin)
             bar_h = norm * (outer_r - inner_r)
             ax.bar(ang, bar_h, width=bw * 0.80, bottom=inner_r, color=col, edgecolor="#334155", linewidth=0.45, zorder=3)
 
@@ -1617,10 +1674,26 @@ def plot_dot_whisker_broken(
     rows: Sequence[Dict[str, Any]],
     xlim_left: Tuple[float, float] = (0.0, 15.5),
     xlim_right: Tuple[float, float] = (33.5, 40.5),
-    noise_floor: Tuple[float, float] = (0.0, 1.6),
+    noise_floor: Optional[Tuple[float, float]] = None,
     xlabel: str = "Median paired reach error (mm)",
 ) -> Tuple[plt.Axes, plt.Axes]:
-    """ACTUS Fig. 6b-style median + 95% bootstrap interval plot with broken x-axis."""
+    """Draw supplied intervals, without inferring the confidence level or noise floor."""
+    left_lo, left_hi = _vector(xlim_left, "xlim_left", 2)
+    right_lo, right_hi = _vector(xlim_right, "xlim_right", 2)
+    if not rows or not left_lo < left_hi < right_lo < right_hi:
+        raise ValueError("Provide rows and two disjoint increasing axis ranges")
+    def visible(lo, hi):
+        return left_lo <= lo <= hi <= left_hi or right_lo <= lo <= hi <= right_hi
+
+    for row in rows:
+        med, lo, hi, ref, shift = _vector(
+            [row[k] for k in ("ours", "lo", "hi", "frozen", "true_shift")], "row")
+        if not (lo <= med <= hi and visible(lo, hi) and visible(ref, ref) and visible(shift, shift)):
+            raise ValueError(f"{row['label']}: invalid interval or hidden data. Adjust limits or use a continuous axis.")
+    if noise_floor is not None:
+        a, b = _vector(noise_floor, "noise_floor", 2)
+        if not left_lo <= a < b <= left_hi:
+            raise ValueError("The noise floor must lie on the left axis")
     sub = gs_slot.subgridspec(1, 2, width_ratios=[2.55, 1.0], wspace=0.08)
     ax1 = fig.add_subplot(sub[0, 0])
     ax2 = fig.add_subplot(sub[0, 1], sharey=ax1)
@@ -1635,8 +1708,9 @@ def plot_dot_whisker_broken(
     ax2.tick_params(axis="y", left=False, labelleft=False)
 
     # Shaded repeat-noise floor on left panel
-    ax1.axvspan(noise_floor[0], noise_floor[1], color="#E2E8F0", alpha=0.65, zorder=0)
-    ax1.text(0.5 * (noise_floor[0] + noise_floor[1]), len(rows) - 0.14, "noise\nfloor", ha="center", va="bottom", fontsize=5.6, color="#64748B")
+    if noise_floor is not None:
+        ax1.axvspan(a, b, color="#E2E8F0", alpha=0.65, zorder=0)
+        ax1.text(0.5 * (a + b), len(rows) - 0.14, "noise\nfloor", ha="center", va="bottom", fontsize=5.6, color="#64748B")
 
     ys = np.arange(len(rows))[::-1]
     for yi, row in zip(ys, rows):
@@ -1647,7 +1721,7 @@ def plot_dot_whisker_broken(
         for ax in (ax1, ax2):
             # Subtle thick pale baseline span
             ax.plot([ours, froz], [yi, yi], color="#DCE8F3", lw=5.5, solid_capstyle="butt", zorder=1)
-            # Ours 95% CI whisker + solid navy dot
+            # Supplied interval and point estimate
             ax.plot([lo, hi], [yi, yi], color="#1B4F72", lw=1.25, zorder=3)
             ax.scatter([ours], [yi], s=26, color="#1B4F72", edgecolor="white", linewidth=0.5, zorder=4)
             # True shift hollow diamond
@@ -1655,15 +1729,16 @@ def plot_dot_whisker_broken(
             # Frozen gray circle
             ax.scatter([froz], [yi], s=24, color="#94A3B8", edgecolor="white", linewidth=0.5, zorder=4)
         # Right-edge reduction %
-        ax2.text(xlim_right[1] - 0.25, yi, row["delta"], ha="right", va="center", fontsize=mpl.rcParams["font.size"] - 1.2, fontweight="bold", color="#1B4F72")
+        delta = f"{(ours - froz) / froz:+.0%}" if froz > 0 else "n/a"
+        ax2.text(1.03, yi, delta, transform=ax2.get_yaxis_transform(), ha="left", va="center", fontsize=mpl.rcParams["font.size"] - 1.2, fontweight="bold", color="#1B4F72")
 
     ax1.set_yticks(ys)
     ax1.set_yticklabels([r["label"] for r in rows], fontsize=mpl.rcParams["font.size"] - 1.1)
     ax1.set_ylim(-0.65, len(rows) - 0.25)
     ax1.set_xlim(*xlim_left)
     ax2.set_xlim(*xlim_right)
-    ax1.set_xticks([0, 5, 10, 15])
-    ax2.set_xticks([35, 38])
+    ax1.xaxis.set_major_locator(mpl.ticker.MaxNLocator(4))
+    ax2.xaxis.set_major_locator(mpl.ticker.MaxNLocator(2))
 
     # Crisp diagonal break slashes '//'
     d = 0.025
@@ -1709,13 +1784,27 @@ def plot_pca3d_clean(
     ax.text2D(0.03, 0.56, zlabel, transform=ax.transAxes, rotation=90, ha="center", va="center", fontsize=mpl.rcParams["font.size"] - 1.1, color="#1F2937")
 
 
+def _threshold_arrow(method, reference, target, unit):
+    """Compare the least sampled cost reaching a fixed accuracy in each series."""
+    def first(series):
+        xs = _vector(series["x"], "x")
+        ys = _vector(series["y"], "y", len(xs))
+        eligible = xs[ys >= target]
+        if np.any(xs <= 0) or not eligible.size:
+            raise ValueError("Both series need positive costs and a point meeting the target")
+        return float(eligible.min())
+
+    x1, x2 = first(method), first(reference)
+    return dict(x1=x1, x2=x2, y=target, label=f"{x2/x1:g}× {unit} ratio at ≥{target:g}%")
+
+
 def plot_exp_scaling_ebr_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     """Flagship 2x2 serif/STIX experimental suite modeled on EBR Fig. 4–5 & ACTUS Fig. 4–5."""
     apply_paper_serif_style(base_font_size=7.9)
     fig = plt.figure(figsize=(7.55, 4.95))
     gs = fig.add_gridspec(2, 2, hspace=0.45, wspace=0.30, left=0.085, right=0.97, top=0.88, bottom=0.115)
 
-    # (a) EBR Fig. 4a: Test-time iteration scaling (log2 x, hollow markers, 7x speedup)
+    # (a) Test-time iteration scaling
     ax_a = fig.add_subplot(gs[0, 0])
     s_iter = [
         {"name": "Ours (EBR)", "x": [8, 16, 32, 64], "y": [92.1, 96.4, 98.7, 99.4], "err": [0.7, 0.5, 0.3, 0.2], "color": "#1B4F72", "marker": "o", "hero": True},
@@ -1725,15 +1814,15 @@ def plot_exp_scaling_ebr_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     ]
     plot_scaling_speedup(
         ax_a, s_iter,
-        speedup_arrows=[{"x1": 9.0, "x2": 58.0, "y": 92.6, "label": r"$7\times$ fewer iterations", "dy": 4.2}],
+        speedup_arrows=[_threshold_arrow(s_iter[0], s_iter[1], 92, "cost")],
         x_ticks=[8, 16, 32, 64, 128, 320], xlabel="Iterations", ylabel="Exact accuracy (%)",
     )
     ax_a.set_ylim(75, 101.8)
     ax_a.set_title("(a) Test-time iteration scaling", fontweight="bold", pad=6)
     handles_a, labels_a = ax_a.get_legend_handles_labels()
-    fig.legend(handles_a, labels_a, loc="upper center", bbox_to_anchor=(0.51, 0.968), ncol=4, frameon=False, columnspacing=1.5, handletextpad=0.45, fontsize=7.6)
+    fig.legend(handles_a, labels_a, loc="upper center", bbox_to_anchor=(0.292, 0.982), ncol=4, frameon=False, columnspacing=0.95, handletextpad=0.35, fontsize=7.0)
 
-    # (b) EBR Fig. 5b: Inference compute scaling with non-linear logit y-axis & 345x callout
+    # (b) Inference compute scaling with nonlinear logit y-axis
     ax_b = fig.add_subplot(gs[0, 1])
     s_comp = [
         {"name": "Ours (stop)", "x": [0.46, 0.50, 0.56, 0.62], "y": [99.66, 99.82, 99.90, 99.90], "err": [0.08, 0.06, 0.05, 0.05], "color": "#1B4F72", "marker": "o", "hero": True},
@@ -1745,9 +1834,12 @@ def plot_exp_scaling_ebr_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     plot_scaling_speedup(
         ax_b, s_comp, logit_y=True,
         y_ticks_pct=(90, 95, 98, 99, 99.5, 99.8, 99.9, 99.98),
-        speedup_arrows=[{"x1": 0.68, "x2": 185.0, "y": 99.81, "label": r"$345\times$ fewer FLOPs", "dy": 4.0}],
+        speedup_arrows=[dict(_threshold_arrow(s_comp[0], s_comp[2], 99.75, "cost"), dy=-13)],
         x_ticks=[0.5, 1, 2, 5, 10, 20, 50, 200], xlabel="TFLOPs per puzzle", ylabel="Exact accuracy (%)",
     )
+    handles_b, labels_b = ax_b.get_legend_handles_labels()
+    fig.legend(handles_b, labels_b, loc="upper center", bbox_to_anchor=(0.78, 0.982),
+               ncol=5, frameon=False, columnspacing=0.75, handletextpad=0.3, fontsize=6.7)
     ax_b.set_xlim(0.32, 320)
     ax_b.set_title("(b) Inference compute (logit scale)", fontweight="bold", pad=6)
 
@@ -1760,7 +1852,7 @@ def plot_exp_scaling_ebr_demo(save_stem: Optional[Path] = None) -> plt.Figure:
         {"name": "Learned (held-out)", "color": "#5DADE2", "values": [0.64, 0.81, 0.92, 0.71, 0.86], "err": [0.06, 0.04, 0.02, 0.04, 0.03]},
         {"name": "Learned (in-dist.)", "color": "#FFFFFF", "values": [0.69, 0.90, 0.98, 0.84, 0.95], "err": [0.04, 0.03, 0.01, 0.03, 0.02]},
     ]
-    plot_grouped_bars_academic(ax_c, groups, g_series, ylabel=r"AUROC, $n=20$", ylim=(0.35, 1.21))
+    plot_grouped_bars_academic(ax_c, groups, g_series, ylabel="AUROC", ylim=(0.35, 1.21))
     ax_c.axvline(2.5, color="#CBD5E1", lw=0.75, ls="--")
     ax_c.text(1.0, -0.155, "PushT", ha="center", va="top", transform=ax_c.get_xaxis_transform(), fontsize=7.0, color="#475569", fontweight="bold")
     ax_c.text(3.5, -0.155, "Cube", ha="center", va="top", transform=ax_c.get_xaxis_transform(), fontsize=7.0, color="#475569", fontweight="bold")
@@ -1790,7 +1882,8 @@ def plot_exp_scaling_ebr_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     meas = np.clip(pred + rng.normal(0, 0.045, size=len(pred)), 0.50, 1.0)
     ax_d2.plot([0.5, 1.0], [0.5, 1.0], color="#475569", lw=0.7, ls="--", zorder=1)
     ax_d2.scatter(pred, meas, s=13, color="#1B4F72", alpha=0.82, edgecolor="white", linewidth=0.35, zorder=3)
-    ax_d2.text(0.95, 0.57, r"$r = 0.89$", ha="right", va="bottom", fontsize=7.0, color="#1F2937")
+    r = np.corrcoef(pred, meas)[0, 1]
+    ax_d2.text(0.95, 0.57, f"$r = {r:.2f}$", ha="right", va="bottom", fontsize=7.0, color="#1F2937")
     ax_d2.set_xlim(0.49, 1.02)
     ax_d2.set_ylim(0.49, 1.02)
     ax_d2.set_yticks([0.5, 0.75, 1.0])
@@ -1803,7 +1896,7 @@ def plot_exp_scaling_ebr_demo(save_stem: Optional[Path] = None) -> plt.Figure:
 
     fig.text(
         0.5, 0.012,
-        "Illustrative serif/STIX experimental suite modeled on EBR Figs. 4–5 & ACTUS Figs. 4–5 (scripts/kaiming_plot_kit.py v4).",
+        "Synthetic data. Ratios use the lowest sampled cost meeting each target for EqR vs EBR (a) or Ours-stop (b).",
         ha="center", va="bottom", fontsize=6.4, color="#64748B", style="italic",
     )
     if save_stem is not None:
@@ -1849,19 +1942,19 @@ def plot_exp_radial_multimodal_demo(save_stem: Optional[Path] = None) -> plt.Fig
     ax_3d.set_title("(b) 3D representation geometry", fontweight="bold", pad=8)
     ax_3d.legend(loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=3, frameon=False, fontsize=6.3, handletextpad=0.2, columnspacing=0.8, markerscale=1.15)
 
-    # (c) ACTUS Fig. 6b: Broken-axis median + 95% bootstrap interval plot
+    # (c) ACTUS Fig. 6b: Broken-axis median and illustrative intervals
     dw_rows = [
-        {"label": "base 10° · run 1", "ours": 4.2, "lo": 2.9, "hi": 5.8, "true_shift": 3.5, "frozen": 36.2, "delta": "−88%"},
-        {"label": "base 10° · run 2", "ours": 5.6, "lo": 4.1, "hi": 7.6, "true_shift": 4.8, "frozen": 36.8, "delta": "−85%"},
-        {"label": "base 10° · run 3", "ours": 2.9, "lo": 2.0, "hi": 4.3, "true_shift": 2.4, "frozen": 35.9, "delta": "−92%"},
-        {"label": "s 0.88, rot 10°",  "ours": 3.6, "lo": 2.3, "hi": 5.2, "true_shift": 3.1, "frozen": 14.5, "delta": "−75%"},
-        {"label": "gy 0.81, gx 1.11", "ours": 2.1, "lo": 1.5, "hi": 2.9, "true_shift": 1.8, "frozen": 13.0, "delta": "−84%"},
-        {"label": "rot −7.2°, s 0.88","ours": 2.4, "lo": 1.7, "hi": 3.4, "true_shift": 2.0, "frozen": 12.6, "delta": "−81%"},
+        {"label": "base 10° · run 1", "ours": 4.2, "lo": 2.9, "hi": 5.8, "true_shift": 3.5, "frozen": 36.2},
+        {"label": "base 10° · run 2", "ours": 5.6, "lo": 4.1, "hi": 7.6, "true_shift": 4.8, "frozen": 36.8},
+        {"label": "base 10° · run 3", "ours": 2.9, "lo": 2.0, "hi": 4.3, "true_shift": 2.4, "frozen": 35.9},
+        {"label": "s 0.88, rot 10°",  "ours": 3.6, "lo": 2.3, "hi": 5.2, "true_shift": 3.1, "frozen": 14.5},
+        {"label": "gy 0.81, gx 1.11", "ours": 2.1, "lo": 1.5, "hi": 2.9, "true_shift": 1.8, "frozen": 13.0},
+        {"label": "rot −7.2°, s 0.88","ours": 2.4, "lo": 1.7, "hi": 3.4, "true_shift": 2.0, "frozen": 12.6},
     ]
     ax_dw1, ax_dw2 = plot_dot_whisker_broken(fig, gs[0, 2], dw_rows, xlim_left=(0.0, 15.8), xlim_right=(33.5, 41.2), noise_floor=(0.0, 1.8), xlabel="Median paired reach error (mm)")
     dw_leg = [
         mpl.lines.Line2D([], [], color="#94A3B8", marker="o", ls="none", ms=4.2, label="frozen"),
-        mpl.lines.Line2D([], [], color="#1B4F72", marker="o", ls="none", ms=4.2, label="Ours (95% CI)"),
+        mpl.lines.Line2D([], [], color="#1B4F72", marker="o", ls="none", ms=4.2, label="Ours (range)"),
         mpl.lines.Line2D([], [], color="#1B4F72", marker="D", mfc="white", ls="none", ms=4.0, label="true shift"),
     ]
     fig.legend(handles=dw_leg, loc="lower center", bbox_to_anchor=(0.825, 0.805), ncol=3, frameon=False, fontsize=6.2, columnspacing=0.9, handletextpad=0.25)
@@ -1870,7 +1963,7 @@ def plot_exp_radial_multimodal_demo(save_stem: Optional[Path] = None) -> plt.Fig
 
     fig.text(
         0.5, 0.012,
-        "Illustrative serif/STIX multimodal suite modeled on AuEmoChat Fig. 3, SADL Fig. 3 & ACTUS Fig. 6b (scripts/kaiming_plot_kit.py v4).",
+        "Synthetic illustrations. Whiskers show supplied example intervals. Percent changes use the frozen reference.",
         ha="center", va="bottom", fontsize=6.4, color="#64748B", style="italic",
     )
     if save_stem is not None:
@@ -2069,7 +2162,7 @@ def plot_exp_theory_geometry_demo(save_stem: Optional[Path] = None) -> plt.Figur
     ax_c.xaxis.set_minor_locator(mpl.ticker.NullLocator())
     ax_c.set_ylim(0.45, 1.04)
     ax_c.set_xlabel(r"Shift size $\|\delta\|_F$")
-    ax_c.set_ylabel(r"AUROC, $n=20$")
+    ax_c.set_ylabel("AUROC")
     ax_c.legend(loc="lower right", frameon=False, fontsize=6.6, handletextpad=0.3)
     ax_c.text(-0.15, 1.03, "(c)", transform=ax_c.transAxes, fontsize=9.0, fontweight="bold", color="#1F2937")
 
@@ -2088,7 +2181,7 @@ def plot_exp_theory_geometry_demo(save_stem: Optional[Path] = None) -> plt.Figur
     ax_d.plot(g, s_g, "o-", color="#1B4F72", ms=3.0, lw=1.0)
     ax_d.text(0.842, -0.34, "E falls", ha="center", va="center", fontsize=7.6, fontweight="bold", color="#B03A2E")
     ax_d.set_xlim(0.77, 1.17)
-    ax_d.set_ylim(-0.55, 1.15)
+    ax_d.set_ylim(-0.55, max(e_g.max(), s_g.max()) + 0.08)
     ax_d.set_xticks([0.8, 0.9, 1.0, 1.1])
     ax_d.set_xlabel(r"Isotropic gain $g$")
     ax_d.set_ylabel("Relative change")
@@ -2096,7 +2189,7 @@ def plot_exp_theory_geometry_demo(save_stem: Optional[Path] = None) -> plt.Figur
 
     fig.text(
         0.5, 0.012,
-        "Illustrative serif/STIX theory–empirical suite modeled on ACTUS Fig. 2 (scripts/kaiming_plot_kit.py v5).",
+        "Illustrative synthetic curves and geometry modeled on ACTUS Fig. 2.",
         ha="center", va="bottom", fontsize=6.4, color="#64748B", style="italic",
     )
     if save_stem is not None:
@@ -2166,11 +2259,15 @@ def plot_exp_streaming_diagnostics_demo(save_stem: Optional[Path] = None) -> plt
     ax_c.set_ylabel("Online-probe top-1 (%)")
     ax_c.legend(loc="lower right", bbox_to_anchor=(1.0, 0.08), frameon=False, fontsize=6.4)
     ax_c.set_title("(c) Validation during training", fontweight="bold", pad=11)
-    fig.text(0.84, 0.068, "Ep. 20: 9.42% → 10.98% (+1.56 pp)   |   Ep. 100: 22.02% → 22.81% (+0.79 pp)", ha="center", va="center", fontsize=6.4, fontweight="bold", color="#1F2937")
+    readouts = [
+        f"Ep. {epoch}: {b:.2f}% → {o:.2f}% ({o-b:+.2f} pp)"
+        for epoch, b, o in zip(ep, base_m, ours_m) if epoch in (20, 100)
+    ]
+    fig.text(0.84, 0.068, "   |   ".join(readouts), ha="center", va="center", fontsize=6.4, fontweight="bold", color="#1F2937")
 
     fig.text(
         0.5, 0.012,
-        "Illustrative serif/STIX diagnostic suite modeled on ACTUS Fig. 1(c), Consensus Entropy & SADL Fig. 3 (scripts/kaiming_plot_kit.py v5).",
+        "Synthetic diagnostics. Panel (c) uses illustrative fixed-width bands.",
         ha="center", va="bottom", fontsize=6.4, color="#64748B", style="italic",
     )
     if save_stem is not None:
@@ -2480,7 +2577,7 @@ def plot_pca_biplot(
     ax: plt.Axes,
     clusters: Sequence[Dict[str, Any]],
     loadings: Sequence[Tuple[Any, ...]],
-    pc_var: Tuple[float, float] = (46.1, 19.7),
+    pc_var: Optional[Tuple[float, float]] = None,
     density_tint: str = "rose",
     bg_tint: Optional[str] = None,
     xlim: Optional[Tuple[float, float]] = None,
@@ -2524,8 +2621,16 @@ def plot_pca_biplot(
         sp.set_edgecolor("#334155")
         sp.set_linewidth(0.72)
     ax.tick_params(labelsize=mpl.rcParams["font.size"] - 1.2, colors="#334155", width=0.6, length=2.8)
-    ax.set_xlabel(f"PC1 ({pc_var[0]:.1f}%)", fontweight="bold", labelpad=3)
-    ax.set_ylabel(f"PC2 ({pc_var[1]:.1f}%)", fontweight="bold", labelpad=3)
+    # Truncated scores cannot recover total variance in the original space.
+    x_label, y_label = "PC1", "PC2"
+    if pc_var is not None:
+        variance = _vector(pc_var, "pc_var", 2)
+        if np.any(variance < 0) or variance.sum() > 100.0 + 1e-8:
+            raise ValueError("pc_var must be percentages with sum at most 100")
+        x_label += f" ({variance[0]:.1f}%)"
+        y_label += f" ({variance[1]:.1f}%)"
+    ax.set_xlabel(x_label, fontweight="bold", labelpad=3)
+    ax.set_ylabel(y_label, fontweight="bold", labelpad=3)
 
     # Scatter points per cluster
     for c in clusters:
@@ -2715,7 +2820,6 @@ def plot_exp_tsne_umap_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     plot_embedding_projection(
         ax_a, ent_clusters, xlabel="t-SNE 1", ylabel="t-SNE 2",
         show_contours=False, density_wash="slate",
-        metric_badge=r"Sil. = 0.24  |  kNN = 71.2%", badge_loc="upper right",
         xlim=(-6.8, 6.8), ylim=(-5.8, 6.0),
     )
     ax_a.set_title("(a) t-SNE: Frozen Baseline (Entangled)", fontweight="bold", pad=7)
@@ -2738,7 +2842,6 @@ def plot_exp_tsne_umap_demo(save_stem: Optional[Path] = None) -> plt.Figure:
         ax_b, sep_clusters, xlabel="t-SNE 1", ylabel="t-SNE 2",
         show_contours=True, contour_levels=(0.35,), show_centroids=True,
         density_wash="rose",
-        metric_badge=r"Sil. = 0.71  |  kNN = 92.8%", badge_loc="upper right",
         xlim=(-6.8, 6.8), ylim=(-5.8, 6.0),
     )
     ax_b.set_title("(b) t-SNE: Ours (Aligned)", fontweight="bold", pad=7)
@@ -2781,7 +2884,6 @@ def plot_exp_tsne_umap_demo(save_stem: Optional[Path] = None) -> plt.Figure:
         ax_c, dom_clusters, xlabel="UMAP 1", ylabel="UMAP 2",
         show_contours=True, contour_levels=(0.30,),
         density_wash="sage", bg_tint="#F5F8FB",
-        metric_badge=r"MMD = 0.04  |  Align. = 94.1%", badge_loc="upper right",
         xlim=(-6.4, 5.9), ylim=(-5.2, 5.4),
     )
     # Direct class labels positioned cleanly outside each cluster's KDE envelope
@@ -2880,7 +2982,7 @@ def plot_exp_pca_neural_geometry_demo(save_stem: Optional[Path] = None) -> plt.F
     plot_pca_biplot(
         fig, ax_p1,
         _pca_groups(MORANDI_PALETTES["rose_sage"][:4], ["Small", "Medium", "Large", "Mega"]),
-        loadings, pc_var=(46.1, 19.7), density_tint="rose", bg_tint="white",
+        loadings, density_tint="rose", bg_tint="white",
         xlim=(-6.8, 7.2), ylim=(-4.9, 4.6), point_size=14.5, point_alpha=0.86,
         show_right_panel=True,
     )
@@ -2890,7 +2992,7 @@ def plot_exp_pca_neural_geometry_demo(save_stem: Optional[Path] = None) -> plt.F
     plot_pca_biplot(
         fig, ax_p2,
         _pca_groups(MORANDI_PALETTES["sage_mist"][:4], ["Domain A", "Domain B", "Domain C", "Domain D"]),
-        loadings, pc_var=(42.8, 21.4), density_tint="sage", bg_tint="#F4F7FA",
+        loadings, density_tint="sage", bg_tint="#F4F7FA",
         xlim=(-6.8, 7.2), ylim=(-4.9, 4.6), point_size=14.5, point_alpha=0.86,
         show_right_panel=True,
     )

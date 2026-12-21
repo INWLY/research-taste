@@ -1,0 +1,13 @@
+model,seed,step,split,acc,unit,status
+Base,1,50,val,79,%,ok
+Base,1,100,test,80,%,ok
+Base,2,100,test,82,%,ok
+Base,3,100,test,78,%,ok
+Base,4,100,test,90,%,ok
+Ours,1,100,test,0.82,fraction,ok
+Ours,1,100,test,0.82,fraction,ok
+Ours,2,50,test,87,%,ok
+Ours,2,100,test,81,%,ok
+Ours,3,100,test,79,%,ok
+Ours,4,100,test,,%,failed
+Ours,5,100,test,99,%,ok

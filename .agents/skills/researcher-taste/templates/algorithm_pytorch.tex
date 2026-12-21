@@ -46,7 +46,7 @@ for x in loader:  # load a minibatch x with N samples
     (*@\codehl{k = k.detach()}@*)        # pivotal: no gradient to keys
 
     # positive logits: Nx1; negative logits: NxK
-    l_pos = bmm(q.view(N,1,C), k.view(N,C,1))
+    l_pos = bmm(q.view(N,1,C), k.view(N,C,1)).squeeze(-1)
     l_neg = mm(q.view(N,C), queue.view(C,K))
     logits = cat([l_pos, l_neg], dim=1)
 

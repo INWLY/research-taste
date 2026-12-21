@@ -835,19 +835,20 @@ def build_wavelet_pipeline_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     for dx in (1.14, 1.78, 2.42):
         ax.plot([tbl_x + dx, tbl_x + dx], [tbl_y, tbl_y + tbl_h], color="#3B6E5C", lw=0.6, zorder=3)
     headers = [("Segment", 0.57), ("A", 1.46), ("B", 2.10), ("C", 2.74)]
-    vals = [("Budget", 0.57), ("2", 1.46), ("2", 2.10), ("4", 2.74)]
+    budgets = (2, 2, 4)
+    vals = [("Budget", 0.57)] + [(str(n), pos) for n, (_, pos) in zip(budgets, headers[1:])]
     for txt, ox in headers:
         ax.text(tbl_x + ox, tbl_y + 0.51, txt, ha="center", va="center", fontsize=7.4, style="italic", fontweight="bold", color="#1F2937", zorder=4)
     for txt, ox in vals:
         ax.text(tbl_x + ox, tbl_y + 0.17, txt, ha="center", va="center", fontsize=7.6, color="#1F2937", zorder=4)
 
-    ax.text(6.02, 4.54, "Softmax-Weighted", ha="center", va="center", fontsize=7.1, style="italic", color="#1F2937")
+    ax.text(5.86, 4.54, "Softmax-Weighted", ha="center", va="center", fontsize=7.1, style="italic", color="#1F2937")
     cv.add_eq_pill(7.24, 4.18, 0.78, 0.27, "eq. (7)")
     cv.add_arrow((6.48, 3.92), (6.48, 4.74), color="#334155", lw=0.8, head_scale=6.2)
     cv.add_math_box(4.84, 4.02, 0.66, 0.44, eq=r"$F(x)$", style="white", border=True, lw=0.9, rx=0.08, eq_size=8.0)
 
     # Segment filtering + gradient importance bar
-    ax.text(6.14, 3.74, "Segment Filtering", ha="center", va="center", fontsize=7.2, style="italic", color="#1F2937")
+    ax.text(6.46, 3.74, "Segment filtering (retain A, B, C)", ha="center", va="center", fontsize=7.2, style="italic", color="#1F2937")
     bar_data = np.array([[0.22, 0.48, 0.92, 0.16]])
     ax.imshow(bar_data, extent=[4.80, 8.16, 3.16, 3.44], cmap="Blues", vmin=0, vmax=1, aspect="auto", zorder=2)
     ax.add_patch(Rectangle((4.80, 3.16), 3.36, 0.28, facecolor="none", edgecolor="#334155", lw=0.65, zorder=3))
@@ -890,7 +891,7 @@ def build_wavelet_pipeline_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     # ---------------- Column 3: Intra-segment Keyframe Selection ----------------
     seg_card = FancyBboxPatch((8.94, 2.58), 3.80, 2.74, boxstyle="round,pad=0,rounding_size=0.14", facecolor="#F4F6F9", edgecolor="#CBD5E1", linewidth=0.8, zorder=1.2)
     ax.add_patch(seg_card)
-    ax.text(9.18, 5.10, "Segment C : 4", ha="left", va="center", fontsize=7.6, fontweight="bold", color="#1F2937", zorder=3)
+    ax.text(9.18, 5.10, f"Segment C : {budgets[-1]}", ha="left", va="center", fontsize=7.6, fontweight="bold", color="#1F2937", zorder=3)
     ax.text(10.84, 4.78, "1. Select the most relevant frame\nas an anchor", ha="center", va="center", fontsize=6.7, style="italic", color="#1F2937", zorder=3)
     ts3 = np.linspace(0, 6, 80)
     s3 = 0.5 + 0.22 * np.sin(1.8 * ts3) + 0.12 * np.cos(3.7 * ts3)
@@ -915,12 +916,13 @@ def build_wavelet_pipeline_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     cv.add_eq_pill(10.34, 2.76, 0.76, 0.26, "eq. (8)")
 
     # Three output segment cards joined by union ∪
-    seg_specs = [("Seg. A : 2", 9.00, 2, "#D8E4EE"), ("Seg. B : 2", 10.32, 2, "#D8E4EE"), ("Seg. C : 4", 11.64, 3, "#D8E4EE")]
+    seg_specs = [(f"Seg. {key} : {n}", 9.0 + i * 1.32, n, "#D8E4EE")
+                 for i, (key, n) in enumerate(zip("ABC", budgets))]
     for lbl, sx, n_fr, bgc in seg_specs:
         ax.add_patch(FancyBboxPatch((sx, 1.18), 1.06, 1.06, boxstyle="round,pad=0,rounding_size=0.10", facecolor=bgc, edgecolor="#94A3B8", lw=0.65, zorder=2))
         ax.text(sx + 0.53, 2.08, lbl, ha="center", va="center", fontsize=6.8, style="italic", fontweight="bold", color="#1F2937", zorder=3)
         for j in range(n_fr):
-            ty = 1.66 - j * 0.24 if n_fr == 2 else 1.78 - j * 0.22
+            ty = 1.66 - j * 0.24 if n_fr == 2 else 1.80 - j * 0.195
             ax.add_patch(Rectangle((sx + 0.14, ty), 0.78, 0.18, facecolor="#1E293B", edgecolor="#FFFFFF", lw=0.5, zorder=3))
             ax.add_patch(Rectangle((sx + 0.22, ty + 0.03), 0.62, 0.12, facecolor="#E5D8B0" if j % 2 == 0 else "#C2D8C0", edgecolor="none", zorder=3.1))
     ax.text(10.18, 1.04, r"$\cup$", ha="center", va="center", fontsize=11.0, color="#1F2937")
@@ -929,8 +931,8 @@ def build_wavelet_pipeline_demo(save_stem: Optional[Path] = None) -> plt.Figure:
     # Bottom lavender Final keyframe set strip
     ax.text(10.84, 0.88, "Final keyframe set", ha="center", va="center", fontsize=7.0, style="italic", fontweight="bold", color="#1F2937")
     ax.add_patch(FancyBboxPatch((8.98, 0.34), 3.72, 0.42, boxstyle="round,pad=0,rounding_size=0.09", facecolor="#E8DFF2", edgecolor="#9B87C4", lw=0.75, zorder=2))
-    for i in range(7):
-        kx = 9.10 + i * 0.51
+    for i in range(sum(budgets)):
+        kx = 9.10 + i * 0.44
         ax.add_patch(Polygon([(kx, 0.41), (kx + 0.38, 0.46), (kx + 0.38, 0.70), (kx, 0.65)], closed=True, facecolor="#1E293B", edgecolor="#FFFFFF", lw=0.55, zorder=3))
         ax.add_patch(Polygon([(kx + 0.06, 0.46), (kx + 0.32, 0.50), (kx + 0.32, 0.64), (kx + 0.06, 0.60)], closed=True, facecolor="#E5D8B0" if i % 2 == 0 else "#B6D2E4", edgecolor="none", zorder=3.1))
 

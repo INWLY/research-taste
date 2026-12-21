@@ -70,14 +70,14 @@
     {(a) Residual Block};
 
   % --- Divider ---
-  \draw[kaiminggrid, dashed, line width=0.7pt] (2.95, -0.5) -- (2.95, 3.65);
+  \draw[kaiminggrid, dashed, line width=0.7pt] (3.16, -0.5) -- (3.16, 3.65);
 
   % --- Panel (b): Asymmetric / Stop-Grad Branch ---
   \node[oursbox]   (fq) at (4.65, 1.35) {Online $f_q$\\$\theta_q$};
-  \node[frozenbox] (fk) at (7.55, 1.35) {Target $f_k$\\$\theta_k$ (EMA)};
+  \node[frozenbox] (fk) at (8.95, 1.35) {Target $f_k$\\$\theta_k$ (EMA)};
   \node[neutralbox, below=0.65cm of fq] (xq) {View $\mathbf{x}_q$};
   \node[neutralbox, below=0.65cm of fk] (xk) {View $\mathbf{x}_k$};
-  \node[neutralbox, minimum width=2.8cm] (loss) at (6.10, 2.85) {Loss $\mathcal{L}(q, k)$};
+  \node[neutralbox, minimum width=2.8cm] (loss) at (6.80, 2.85) {Loss $\mathcal{L}(q, k)$};
 
   \draw[flow] (xq) -- (fq);
   \draw[stopgrad] (xk) -- (fk);

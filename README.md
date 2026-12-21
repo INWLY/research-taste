@@ -5,7 +5,7 @@
 <p>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-2D3748.svg?style=flat-square" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/Agent_Skill-SKILL.md-C44E52.svg?style=flat-square" alt="Agent Skill" />
-  <img src="https://img.shields.io/badge/Research_Modes-4_On--Demand-2B6CB0.svg?style=flat-square" alt="4 Research Modes" />
+  <img src="https://img.shields.io/badge/Research_Modes-6_On--Demand-2B6CB0.svg?style=flat-square" alt="6 Research Modes" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-2A9D8F.svg?style=flat-square" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/Methodology-Kaiming_He_(2009–2026)-B45309.svg?style=flat-square" alt="Methodology: Kaiming He" />
 </p>
@@ -15,24 +15,27 @@
 </p>
 
 <p>
-  An agent skill that teaches AI coding &amp; research assistants to think, ablate, visualize, and write like a first-principles ML researcher — modeled on 17 years of <b>Kaiming He</b>’s landmark papers.
+  A Kaiming He-inspired skill for turning empirical ML observations into testable questions, figures and defensible papers.
 </p>
 
 </div>
 
 ---
 
-## Why `researcher-taste`?
+## What can you start with?
 
-Most AI research assistants default to incremental patching: proposing *"Module A + Module B + Module C"*, filling drafts with marketing fluff (*"novel, unprecedented, seamlessly integrates"*), and producing cluttered rainbow plots.
+Use [researcher-taste](./.agents/skills/researcher-taste/SKILL.md) for empirical ML, computer vision, representation learning and generative modeling. Ask in English or Chinese. Start at any mode and request just the output you need.
 
-`researcher-taste` replaces those defaults with disciplined scientific habits:
+| Mode | Starting point | Decision or artifact |
+|---|---|---|
+| 0 | Logs, surprises or negative results | A question, competing predictions, cheap test and stopping rule |
+| 1 | A proposed contribution | Closest prior work, strongest counterexample and remaining gap |
+| 2 | A limited experiment budget | Matched controls, local effects or crossed interactions |
+| D | CSV or JSONL records | Unit checks, exclusions, signed differences and uncertainty |
+| 3 | An argument to visualize | Source, exported figures or tables and print-size checks |
+| 4 | A draft or conflicting results | Illustrated manuscript, focused revision or prioritized review |
 
-- **Problem reframing before architecture.** Expose a false consensus with a 2-curve diagnostic or map contemporaneous peers onto a 2-axis trade-off plane before writing a single extra module.
-- **Experiments as laboratory physics.** Lock one gray-highlighted default anchor, vary one factor per subtable, sweep continuous regimes and scaling axes, and report failures honestly.
-- **High signal-to-ink visuals & zero-hype prose.** Ship publication-grade Matplotlib primitives, symmetric vector diagrams, `booktabs` ablation grids, ~15-line PyTorch pseudocode, and a bilingual de-hyping dictionary.
-
-> **Scope & Calibration (Anti-Dogmatism):** Built primarily for empirical ML, CV, representation learning, and generative modeling. For systems, hardware-kernel, or theory papers, it preserves first-principles diagnostics, fair controls, and zero-hype prose without dogmatically forcing a 15-line algorithm. For routine sentence-level grammar edits, use a lightweight copyeditor instead.
+**A synthetic example.** A branch gains 7 percentage points over the original baseline. Widening the baseline at equal FLOPs cuts that margin to 1 point. The branch gains 4 points by day and loses 11 at night. Under fixed within-group rates, the ranking reverses above 26.7% night traffic. Investigate the mix and validate on new cameras before claiming camera invariance.
 
 ---
 
@@ -42,18 +45,69 @@ Every operator in Mode 1 is grounded in how Kaiming He framed problems **relativ
 
 | Move | Core Operator | Classic Example vs. Contemporaneous Peers | Minimal Intervention |
 | :--- | :--- | :--- | :--- |
-| **1. Myth-Killing Diagnostic** | Falsify a widely repeated explanation with 1 plot before proposing a fix. | **ResNet** *(2015)* vs. Highway Networks (added LSTM-like gates without diagnosing why deep plain nets fail). | Plot train vs. test error (20 vs. 56 layers) to rule out overfitting → parameter-free `F(x) + x`. |
-| **2. Conceptual Unification** | Map scattered tricks onto a 2-axis trade-off plane to expose the empty quadrant. | **MoCo** *(2019)* vs. SimCLR (large TPU batches) & Memory Bank (stale dataset features). | Reframe as *Dynamic Dictionary Look-up* (**Large × Consistent**) → Queue + Momentum Encoder. |
+| **1. Diagnostic** | Find a measurement on which explanations disagree. | **ResNet** and deeper plain networks | Higher training error challenges a generalization-gap-only account. |
+| **2. Conceptual unification** | Propose axes and look for counterexamples. | **MoCo**, large batches and memory banks | Compare dictionary size, feature consistency and maintenance cost. |
 | **3. Cross-Domain Gap Decomposition** | Refuse literal translation; list 2–3 physical/signal gaps between domains. | **MAE** *(2021)* vs. BEiT (ported BERT’s discrete dVAE tokenizer directly to images). | Address spatial redundancy & pixel semantics → **75%** masking + asymmetric visible-only encoder (3×+ faster). |
 | **4. Peeling the Onion** | Strip a bloated SOTA pipeline back layer by layer until performance breaks. | **Deconstructing DDM / JiT** *(2024–2025)* vs. latent VAE + noise-prediction dogma. | Return to classical DAE & manifold hypothesis → plain ViT predicting clean `x` on raw pixels. |
 | **5. Surgical Decoupling** | Separate two sub-problems accidentally entangled by legacy design choices. | **Mask R-CNN** *(2017)* vs. FCIS (coupled classification/mask competition & quantized RoIPool). | Per-class binary sigmoid FCN + quantization-free bilinear **RoIAlign**. |
-| **6. Deliberately Plain Baseline** | Keep the carrier simple so gains are indisputably attributed to the insight. | **Focal Loss / RetinaNet** *(2017)* vs. complex two-stage detectors. | Simple one-stage baseline + `(1 - p_t)^γ` modulation proves **class imbalance** was the bottleneck. |
+| **6. Plain baseline** | Isolate the focal change. | **Focal Loss / RetinaNet** | Test downweighting easy examples in dense detection. |
 
 ---
 
+## Illustrated paper drafts by default
+
+Ask for a manuscript using the project's code and results. The skill inspects the implementation and evidence, builds relevant figures, inserts them with captions and references, and supplies rerunnable sources. A full method section gets the corresponding architecture. Text-only work, reviews, outlines and narrow edits stay in scope. Missing results are flagged. The workflow never fills gaps with example measurements.
+
+### Complex model diagrams
+
+Trace the key connections from the implementation, configuration or method description. Use a main view for information flow and a detail panel for the operation the reader needs to understand. This is also part of drafting a full method section. See [complex architectures](./.agents/skills/researcher-taste/references/complex-architecture.md).
+
+**Layer-wise injection.** Visual features enter after language layers 4, 8 and 12. The inset traces queries, keys, values, the gate and the residual update. The galaxy views are synthetic. For a matching model, replace `--demo` with `--config model.json` for 2–5 layer pairs and 1–4 aligned views.
+
+![Vision and language towers with gated injection and patch alignment](./assets/layered_grounding.png)
+
+**Multi-scale aggregation.** Spectra, responses at three dilations, scale weights and outputs come from the same synthetic forward pass. The detail panels explain filtering, receptive fields and normalization across scales. This example has no learned weights.
+
+![Spectral residual, parallel dilated filters and scale gates](./assets/temporal_pyramid.png)
+
+**Feedback.** Double bars mark the gradient stop on the guidance returned from pass one. Only the second pass has a reconstruction loss. The lower panel expands the shared fusion module. The feature planes are schematic.
+
+![Two-stream image fusion with a return path and complementary gates](./assets/feedback_fusion.png)
+
+Run these commands from the repository root with a fresh directory for PDF, editable SVG, 300 dpi PNG and JSON records of nodes and edges. The toolkit checks registered connections, merge inputs and typeset labels. Verify the meaning of each path against the model.
+
+```sh
+uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/layered_grounding.py --demo --outdir demo_figs/complex
+uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/temporal_pyramid.py --outdir demo_figs/complex
+uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/feedback_fusion.py --outdir demo_figs/complex
+```
+
+### Multimodal architecture
+
+![Two encoders feeding residual fusion with an expanded view of cross-attention](./assets/paper_fusion.png)
+
+The overview traces the residual path, frozen encoders and training-only edges. The detail shows the projections and a single head with synthetic attention weights. The logits grid conveys shape only.
+
+### One example across three figures
+
+The synthetic experiment follows the same roof, threshold and paired scoring rules. A global brightness change triggers false alarms. Median centering removes them in this example. The coverage sweep reveals when that correction fails.
+
+![Opening figure with comparable change scores](./assets/paper_motivation.png)
+
+![Detector with an expanded view of tile decisions](./assets/paper_model.png)
+
+![Paired sweeps and predictions showing a failure regime](./assets/paper_experiments.png)
+
+Run from the repository root with fresh output directories. The second command writes three figures, a paired simulation CSV and illustrated `paper.md` and `paper.tex` drafts. These simulated results are for demonstration only. See [paper figures](./.agents/skills/researcher-taste/references/paper-figures.md) for additional compositions.
+
+```sh
+uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/fusion_example.py --outdir demo_figs/fusion
+uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/paper_example.py --outdir demo_figs/study
+```
+
 ## Visual & Template Showcase (Three Presets: `paper-serif` + `cvpr-pastel` + `kaiming-minimal`)
 
-Mode 3 ships a **three-preset multi-engine visual stack** — **`paper-serif`** (flagship STIX/Times LaTeX math + Morandi palettes & floating 3D neural geometry via `paper_arch_kit.py` v2 and `kaiming_plot_kit.py` v7), **`cvpr-pastel`** (modern CVPR 2025–2026 Macaron editorial pipelines), and **`kaiming-minimal`** (classic ultra-minimalist diagnostics & 3D tensors) — backed by a **mandatory 5-point visual self-critique loop** (`Generate → Rasterize SVG via resvg_py → Inspect PNG → Fix & Re-render`):
+Mode 3 offers `paper-serif` with STIX Mathtext, `cvpr-pastel` and `kaiming-minimal`. Gallery data are synthetic. Dense montages are wide-format examples. Split panels for paper layouts, screen type at the final width and inspect the rendered output.
 
 ### Flagship `paper-serif` Architecture & Mechanism Diagrams (`paper_arch_kit.py --all`)
 
@@ -100,12 +154,12 @@ Mode 3 ships a **three-preset multi-engine visual stack** — **`paper-serif`** 
 
 <p align="center">
   <img src="./assets/showcase_exp_scaling_ebr.png" alt="EBR and ACTUS style scaling speedup curves, grouped bars, and stacked error decomposition" width="100%" /><br/>
-  <sub><b>Scaling Speedup &amp; Decomposition Suite (<code>kaiming_plot_kit.py --academic</code>)</b> — Hollow white-filled markers, logit accuracy axis with horizontal speedup arrows (<code>7×</code> / <code>345×</code>), steel-navy grouped bars, and 100% horizontal stacked error decomposition. <i>(Illustrative synthetic data.)</i></sub>
+  <sub><b>Scaling and decomposition</b> — Ratios use the lowest sampled cost meeting the target. The synthetic examples show an 8× iteration ratio at 92% and a 420× compute ratio at 99.75%.</sub>
 </p>
 
 <p align="center">
-  <img src="./assets/showcase_exp_radial_multimodal.png" alt="Circular radial metric bars, Morandi 3D PCA geometry, and broken-axis bootstrap CI dot-whisker plot" width="100%" /><br/>
-  <sub><b>Multimodal Evaluation Suite (<code>kaiming_plot_kit.py --academic</code>)</b> — (a) circular multi-metric radial bars with highlighted optima, (b) Morandi 3D PCA representation scatter, and (c) broken-axis median + 95% bootstrap CI dot-whisker plot with shaded noise floor. <i>(Illustrative synthetic data.)</i></sub>
+  <img src="./assets/showcase_exp_radial_multimodal.png" alt="Circular radial metric bars, Morandi 3D PCA geometry, and broken-axis interval dot-whisker plot" width="100%" /><br/>
+  <sub><b>Multimodal Evaluation Suite (<code>kaiming_plot_kit.py --academic</code>)</b> — (a) circular multi-metric radial bars with highlighted optima, (b) Morandi 3D PCA representation scatter, and (c) broken-axis median and example interval dot-whisker plot with shaded noise floor. <i>(Illustrative synthetic data.)</i></sub>
 </p>
 
 <table>
@@ -182,7 +236,7 @@ Mode 3 ships a **three-preset multi-engine visual stack** — **`paper-serif`** 
 - **[`templates/conceptual_side_by_side.svg`](./.agents/skills/researcher-taste/templates/conceptual_side_by_side.svg)** — Editable side-by-side paradigm comparison template with symmetric geometry and explicit `//` stop-grad arrows.
 - **[`templates/tikz_diagram.tex`](./.agents/skills/researcher-taste/templates/tikz_diagram.tex)** — Standalone LaTeX/TikZ template (Residual Block + Stop-Grad Target) matching the exact skill color tokens.
 - **[`templates/ablation_subtable.tex`](./.agents/skills/researcher-taste/templates/ablation_subtable.tex)** — `booktabs` + `subcaption` + `colortbl` compact 3-column ablation grid with zero vertical rules, scoped `\aboverulesep=0pt` / `\extrarowheight=1.5pt`, consistent tie-bolding, and `gray!10` (`[gray]{0.9}`) default anchor rows.
-- **[`templates/results_delta_table.tex`](./.agents/skills/researcher-taste/templates/results_delta_table.tex)** — `booktabs` + `colortbl` + `multirow` + `graphicx` color-coded main results delta table with soft blue `\poscell` gains, soft rose `\negcell` regressions, muted inline 95% bootstrap CIs (`\ci{...}`), rotated vertical group headers, and zero vertical rules.
+- **[`templates/results_delta_table.tex`](./.agents/skills/researcher-taste/templates/results_delta_table.tex)** — `booktabs` + `colortbl` + `multirow` + `graphicx` color-coded main results delta table with soft blue `\poscell` gains, soft rose `\negcell` regressions, muted inline example 95% CIs (`\ci{...}`), rotated vertical group headers, and zero vertical rules.
 - **[`templates/algorithm_pytorch.tex`](./.agents/skills/researcher-taste/templates/algorithm_pytorch.tex)** — ~15-line MoCo-style PyTorch pseudocode with right-aligned comments and font-size-matched `\codehl{...}` highlighting for the 1–3 pivotal lines:
 
 ```python
@@ -202,15 +256,15 @@ f_k.params = m * f_k.params + (1 - m) * f_q.params  # ← momentum update
 | Stage | Generic LLM Default | With `researcher-taste` |
 | :--- | :--- | :--- |
 | **Idea Framing** | *"We propose a novel X-Net combining 3 synergistic modules: adaptive attention, multi-scale fusion, and contrastive regularization."* | **Single bottleneck first:** *"Standard pooling silently quantizes coordinates twice (diagnostic Fig. 1). Decoupling classification from masks and replacing RoIPool with bilinear RoIAlign resolves the alignment loss with zero extra branches."* |
-| **Ablation Table** | Binary `w/o A`, `w/o B`, `w/o C` rows on different training schedules. | **Single gray-highlighted default anchor**; continuous sweeps (ratio, depth, scale) with dual probes (`ft` vs. `lin`) + 3-beat takeaways (*Question → Pattern → Mechanism*). |
-| **Introduction Prose** | *"With the booming success of deep learning, our pioneering, revolutionary method seamlessly outperforms all SOTA baselines by a remarkable margin!"* | *"Masked autoencoders have reshaped NLP, yet lag in vision. We identify three structural gaps—architecture, information density, and decoder role—and show that masking 75% of raw patches yields a 3× speedup and +X.X% under matched compute (Table 2)."* |
+| **Ablation** | Changing the training recipe between variants. | Match recipes for a local contrast. Cross the four cells to investigate an interaction. |
+| **Writing** | “Sample selection speeds up learning.” | “Training took 7 h instead of 10 h in this run. Scoring took a further 5 h, bringing the first run to 12 h. Reuse remains untested.” |
 | **Visual Design** | Rainbow colormap, boxed legend covering curves, Excel-style gridlines, vertical table borders. | Muted academic palette, no top/right spines, direct curve labels, `booktabs` zero-vertical-rule grids, vector `.pdf` + `.svg` + 300-DPI `.png`. |
 
 ---
 
 ## Architecture (Progressive Disclosure)
 
-Instead of dumping a giant wall of prompt text into context, `SKILL.md` loads **only** the reference guide, script, or template required for the current request:
+The entry point routes each request to the relevant reference, script or template.
 
 <p align="center">
   <img src="./assets/workflow-architecture.svg" alt="researcher-taste Progressive Disclosure Architecture" width="100%" />
@@ -273,11 +327,25 @@ uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/ka
 uv run --with resvg-py .agents/skills/researcher-taste/scripts/kaiming_diagram_kit.py --demo --outdir ./demo_figs
 ```
 
+### 4. Audit runs and reproduce a paired figure
+
+Run from the repository root with a fresh output directory. The [synthetic fixture](./tests/fixtures/runs.csv) has three complete pairs. Their changes are +2, −1 and +1 pp. The mean is +0.67 pp and the sample SD is 1.53 pp. One failure and two unpaired records limit this comparison to joint successes.
+
+```sh
+uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/paired_runs.py tests/fixtures/runs.csv --baseline Base --method Ours --metric acc --step 100 --split test --direction higher --plot --outdir demo_figs/paired
+python .agents/skills/researcher-taste/scripts/check_svg.py demo_figs/paired/paired_01.svg --width 3.25
+uv run --with matplotlib --with numpy python -m unittest discover -s tests -v
+```
+
+The audit runs with standard Python if you omit `--plot`. Inspect `audit.csv`, `pairs.csv` and `summary.json`. Conflicting keys or missing usable pairs produce provisional outputs and a nonzero exit. See the [input contract](./.agents/skills/researcher-taste/references/data-analysis.md) and [manual research cases](./tests/behavior.md).
+
 ---
 
 ## Example Prompts
 
-- **Mode 1 · Problem Framing:** *"Use `researcher-taste` to critique this research idea, map it against 4 contemporaneous papers on a 2-axis plane, and design a Page-1 diagnostic plot."*
+- **Mode 0 · Discovery** “Use these failure logs to find one question worth pursuing. Give a no-training check and a reason to stop.”
+- **Mode 1 · Problem framing** “Find the closest prior answer and the remaining testable difference.”
+- **Mode D · Data** “Compare methods within dataset and seed. Flag duplicates, failures and missing partners. Plot the paired differences.”
 - **Mode 2 · Ablations:** *"Design a single-default ablation matrix (`E0`–`E5`) for this vision transformer pre-training setup, focusing on mechanism sweeps rather than binary toggles."*
 - **Mode 3 · Visuals & LaTeX:** *"Plot these CSV results with `kaiming_plot_kit.py` (single-column CVPR width, direct labels, `.pdf` + `.png`) and write a matching 3-part caption."*
 - **Mode 4 · Writing & Audit:** *"De-hype my Introduction using `researcher-taste`, output a reverse outline and claim-evidence map, then run the 8-point Kaiming adversarial review."*
@@ -293,6 +361,10 @@ researcher-taste-skill/
 ├── LICENSE                                    # MIT License
 ├── assets/                                    # README banners, architecture SVG & rendered showcase gallery
 │   ├── hero-banner.svg
+│   ├── layered_grounding.png                  # Layer-wise conditioning
+│   ├── temporal_pyramid.png                   # Multi-scale filters
+│   ├── feedback_fusion.png                    # Detached feedback
+│   ├── paper_*.png                            # Architecture and manuscript examples
 │   ├── workflow-architecture.svg
 │   ├── showcase_arch_sadl_mechanism.png       # paper-serif SADL mechanism + live embedded phase diagram
 │   ├── showcase_arch_wavelet_pipeline.png     # paper-serif multi-stage wavelet pipeline (waveforms, circles, pills)
@@ -312,16 +384,30 @@ researcher-taste-skill/
 │   ├── archetype1_myth_killer.png
 │   ├── archetype5_sweet_spot.png
 │   └── positioning_2axis.png
+├── tests/                                  # Tests, synthetic runs and behavior cases
 ├── research/
 │   └── kaiming-he-analysis.md                 # Deep-dive analysis (8 landmark papers vs. peers, ZH)
 └── .agents/skills/researcher-taste/           # Installable Agent Skill package
-    ├── SKILL.md                               # Entry point, scope calibration & 4-mode router
+    ├── SKILL.md                               # Six modes
     ├── references/
-    │   ├── problem-formulation.md             # Six Kaiming Moves, 6-Line Worksheet & Taste Audit
-    │   ├── ablation-and-experiments.md        # Single-default controls, scaling/transfer & 3-beat takeaways
-    │   ├── visuals-and-tables.md              # Multi-engine matrix, design tokens & 5-point visual critique loop
-    │   └── paper-writing.md                   # Section templates, EN/ZH de-hyping & 8-point referee audit
+    │   ├── exploration.md                    # From anomalies to questions
+    │   ├── problem-formulation.md            # Prior work and counterexamples
+    │   ├── ablation-and-experiments.md       # Controls, interactions, budget
+    │   ├── data-analysis.md                  # Analysis design and run schema
+    │   ├── complex-architecture.md           # Model layout and verification
+    │   ├── paper-figures.md                  # Manuscript figures and model topology
+    │   ├── visuals-and-tables.md             # Visual choices and delivery checks
+    │   └── paper-writing.md                  # Scientific argument and review
     ├── scripts/
+    │   ├── paired_runs.py                    # CSV/JSONL audit and plots
+    │   ├── architecture.py                   # Components, routing and print checks
+    │   ├── layered_grounding.py              # Configurable dual towers
+    │   ├── temporal_pyramid.py               # Executable multi-scale example
+    │   ├── feedback_fusion.py                # Recurrence and complementary gating
+    │   ├── paper_canvas.py                   # Physical-size layout and preflight
+    │   ├── fusion_example.py                 # Multimodal architecture with detail view
+    │   ├── paper_example.py                  # Synthetic study and illustrated papers
+    │   ├── check_svg.py                      # Print-width screening
     │   ├── paper_arch_kit.py                  # v2 STIX-serif Matplotlib mechanism & pipeline engine
     │   ├── kaiming_plot_kit.py                # v7 Matplotlib data, Morandi PCA/t-SNE/UMAP & 3D geometry engine
     │   └── kaiming_diagram_kit.py             # v2 programmatic SVG diagram engine (3D cubes, grids, trapezoids)

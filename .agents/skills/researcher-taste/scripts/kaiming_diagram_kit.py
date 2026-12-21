@@ -1245,22 +1245,15 @@ def build_mae_architecture_demo() -> DiagramCanvas:
     cv.elements.append(
         '<rect x="218" y="198" width="138" height="20" rx="10" fill="#FDF2F2" stroke="#E8B8BB" stroke-width="1"/>'
     )
-    cv.add_text(287, 211.5, "No [M] tokens → 3×+ faster", size=8.0, color="crimson", weight="bold")
+    cv.add_text(287, 211.5, "Encoder sees 4 of 16 patches", size=8.0, color="crimson", weight="bold")
 
     # 4. Encoded latent + inserted [M] mask tokens
-    lat_tokens = [
-        ("#C44E52", "z", False),
-        ("#F1F5F9", "M", True),
-        ("#C44E52", "z", False),
-        ("#F1F5F9", "M", True),
-        ("#C44E52", "z", False),
-        ("#F1F5F9", "M", True),
-        ("#C44E52", "z", False),
-    ]
-    t_lat = cv.add_token_sequence(
-        406, 67, lat_tokens, token_w=22, token_h=15.5, gap=2.5, vertical=True,
-        label_below="Encoded + [M]",
-    )
+    for r in range(4):
+        row = [("#F1F5F9", "M", True) if (r, c) in masked_set else ("#C44E52", "z", False)
+               for c in range(4)]
+        t_lat = cv.add_token_sequence(385, 96 + 17*r, row, token_w=14, token_h=15,
+                                      gap=2, vertical=False)
+    cv.add_text(416, 178, "4 encoded + 12 [M]", size=8.6, color="slate")
 
     # 5. Lightweight Decoder Trapezoid
     dec = cv.add_trapezoid(

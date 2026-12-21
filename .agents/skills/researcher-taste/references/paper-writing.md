@@ -1,32 +1,65 @@
 # Paper Writing & Adversarial Review (Kaiming Prose Style)
 
-> **Core Thesis**: Write like an experimental physicist, not a marketer. Let sharp problem framing, crystalline logic, and clean numbers create excitement—never hype adjectives.
+## Deliver an illustrated paper by default
+
+When drafting a manuscript, follow [paper figures](paper-figures.md) alongside this guide. Find evidence and make a first render before drafting around the results. Revise the claim when a plot exposes a contradiction. A figure plan, a caption alone or an empty figure environment is incomplete.
+
+| Drafting scope | Work to carry out in this turn |
+|---|---|
+| Introduction | Make the problem visible with one observation, controlled counterexample or explicitly conceptual contrast. Place and cite it near the first claim. |
+| Method | Trace the actual forward pass, render the architecture and enlarge the novel operation. Use the same names, symbols and train/test paths in equations and caption. |
+| Experiments | Read the records, plot the decisive comparison with a boundary or exception, and connect it to representative outputs when available. Quantify what the reader sees. |
+| Full paper | Integrate all applicable roles. Inspect the compiled or rendered manuscript, fix placement and include rerunnable figure sources. |
+
+Keep the requested format. An abstract, a prose-only edit, a review or a short outline does not trigger a full illustration workflow.
+
+## Select the story before polishing
+
+Ask what a skeptical reader would decide differently. For ambiguous evidence, compare two plausible theses against the strongest counterexample. A boundary, negative result, measurement correction or cost trade-off may explain more than a new-method story. Choose the thesis that survives a fair comparator with the fewest unsupported assumptions.
+
+| Evidence available | Defensible wording | Missing link |
+|---|---|---|
+| A single paired run | “In this run, X changed by …” | Stability across independent repetitions |
+| Opposing subgroup effects | “The pooled result depends on the mixture” | Independent confirmation and common support |
+| Lower training time with offline expense | “The training phase took less time” | Total cost, reuse assumptions and checkpoints for time to target |
+| A more separated embedding | “This projection shows …” | Original-space probes and sensitivity to projection settings |
+
+Build the opening around the reader's belief, the observation that challenges it, and the smallest change in belief warranted. Put adverse results where they affect interpretation. Test title, first figure and conclusion together. Would changing the baseline, counting all costs or removing a qualifier reverse the story?
+
+Use the following patterns as options. For a measurement or negative-result paper, replace solution beats with the diagnostic, rejected explanations, scope and consequence. Respect length and format.
 
 ---
 
-## 1. Structural Blueprints by Section
+## 1. Build the argument
 
-### Title (3 Proven Templates)
-Keep titles short (4–10 words), memorable, and anchored to a single concept:
+Before drafting a long section, write a provisional opening and the strongest fair reviewer objection. Find the result that answers the objection. If none does, let the objection shape the title and scope. Order the evidence by the questions a reader would ask next. Remove a paragraph if the next one follows just as well without it.
+
+### Worked example with synthetic timings
+
+An endpoint at 100k steps shows 80.0% in 10 h for a baseline and 80.1% in 7 h with offline scoring. Scoring takes 5 h. Each method ran once. The appealing claim “learns faster” requires learning curves at matched total cost. The decision that survives is whether reuse could repay the up-front work.
+
+**Title** — When can sample scoring repay its cost?
+
+**Opening** — “Scoring examples reduced the training phase by three hours in one run. Preparing those scores took five. At 100k steps, the first run therefore cost 12 h against 10 h for the baseline, with top-1 scores of 80.1% and 80.0%. If the same scores can be reused and run times hold, total cost would first favor scoring on the second run. Reuse and time to a target accuracy remain untested.”
+
+**Figure 1** — Stack measured preparation and training times for the first run. In a separate panel show the conditional totals 5 + 7k and 10k hours for integer run counts k, marking k > 1 as projected. Include any contrary result at equal budget. Avoid fabricating a learning curve.
+
+**中文开场** — “一次训练省下的 3 小时，能抵消样本打分花掉的 5 小时吗？首次运行的实测总耗时从 10 小时增至 12 小时。若评分可复用且每次训练耗时不变，第二次训练结束时累计耗时才可能占优。”
+
+### Title options
+Name the variable or boundary that changes the decision. Use a question when the answer depends on conditions. Examples from the style corpus follow.
 1. **Declarative Claim**: *"Masked Autoencoders Are Scalable Vision Learners"* / *"Image Generators are Generalist Vision Learners"*
 2. **Core Mechanism + Domain**: *"Deep Residual Learning for Image Recognition"* / *"Momentum Contrast for Unsupervised Visual Representation Learning"*
 3. **First-Principles Question / Return to Essence**: *"Back to Basics: Let Denoising Generative Models Denoise"* / *"Is Noise Conditioning Necessary for Denoising Generative Models?"*
 
-### Abstract (5–6 Sentences, Zero Throat-Clearing)
-Never open with *"With the rapid development of deep learning..."*. Start on Sentence 1 with the core proposition:
-1. **S1 — Direct Statement**: State what you show or present and its core thesis.
-2. **S2 — Mechanism in Plain Words**: Explain the idea in 1–2 sentences with minimal jargon.
-3. **S3 — Structural Consequence**: Explain why this simple design unlocks a fundamental gain (speed, scaling, optimization, decoupling).
-4. **S4 — Decisive Empirical Proof**: Give the headline numbers across standard benchmarks / transfer / scale.
-5. **S5 — Concise Takeaway**: One calm sentence on broader implication or simplicity.
+### Abstract and introduction
 
-### Introduction (4-Beat Scientific Cadence)
-- **Beat 1 (Sharp Problem / Tension)**: Open immediately with a concrete question, empirical anomaly, or structural gap. Anchor the reader to a real phenomenon.
-- **Beat 2 (Root-Cause Diagnosis)**: Point to **Figure 1** (or a 3-point structural breakdown) to explain *why* existing approaches fail or misdiagnose the cause.
-- **Beat 3 (Driven-by-Analysis Solution)**: Transition with *"Driven by this analysis, we present..."* or *"In this paper, we address this problem by..."*. State the minimal intervention clearly and explicitly note what complexity is **avoided**.
-- **Beat 4 (Evidence & Emergent Properties)**: Summarize main results, scalability, transferability, and ablative insights. End cleanly—avoid bloated bulleted lists of 6 minor "contributions" unless truly distinct.
+- Open with a concrete tension or observation. Say what a reader might have expected and why.
+- Introduce the test, intervention or measurement correction that separates competing accounts. Use a mechanism only if tested.
+- Quantify the result against the strongest relevant comparator. Name one material boundary, cost or exception. End with the implication the evidence supports.
+- Give the introduction room to explain why the old comparison left this unresolved. Move implementation details to the method. If shortening the abstract, preserve the qualifier that would change the reader's decision.
 
-### Related Work (Conceptual Taxonomy, Not a Laundry List)
+### Related work
 - **Do not** write *"Author A did X. Author B did Y. Author C did Z."*
 - **Do** organize prior work by the **conceptual axes** you introduced (e.g., *End-to-end vs. Memory Bank*, *Discrete Tokenizer vs. Pixel Reconstruction*).
 - Give generous, accurate credit to predecessors—especially close contemporaneous works—and pinpoint the **exact structural difference** rather than dismissing them.
@@ -34,11 +67,11 @@ Never open with *"With the rapid development of deep learning..."*. Start on Sen
 ### Method (Intuition → Formulation → Explicit Omissions)
 1. **Intuition First**: Before any equation, give a 1–2 sentence geometric, statistical, or systems-level intuition.
 2. **Clean Math & Notation**: Introduce the fewest symbols necessary; reuse them consistently across text, figures, and tables.
-3. **Explicitly State What You Did NOT Do**: Include a short paragraph or sentences like *"Unlike prior work, we do not use X, Y, or Z."* This proves the gain isn't hidden in unmentioned tricks.
-4. **Compact Algorithm / Architecture Summary**: Pair prose with a 15-line PyTorch-style `Algorithm 1` or symmetric diagram.
+3. **Explicit omissions**: Explain which complexity was removed and which controls test its contribution.
+4. **Compact Algorithm / Architecture Summary**: Use pseudocode or a diagram if it clarifies the implementation. Show enough detail to reproduce the key step.
 
 ### Experiments & Discussion
-- Open Section 4 with the **Default Setting / Implementation Details** (concise, reproducible) so every subsequent table can anchor to it.
+- Give the **Default Setting / Implementation Details** (concise, reproducible) so every subsequent table can anchor to it.
 - Lead with **Ablation / Main Properties** when the paper's contribution is a new principle or paradigm (like MAE, ResNet, MoCo), then present **System-Level Comparisons** and **Transfer Learning**.
 - Include an honest **Discussion / Limitations** subsection that examines failure modes, unexpected behaviors, or open questions.
 
@@ -46,45 +79,33 @@ Never open with *"With the rapid development of deep learning..."*. Start on Sen
 
 ## 2. The De-Hyping Dictionary (Prose Guardrails)
 
-Scrub every draft against this table. Replace marketing fluff with calm, precise scientific language:
+Treat these replacements as examples. Remove unsupported assertions. Words like consistent, general and significant and claims of zero extra parameters also require evidence.
 
 | Avoid (Hype / Vague Fluff) | Prefer (Kaiming Scientific Prose) |
 | :--- | :--- |
-| *novel, brand-new, pioneering, revolutionary* | *simple, conceptually simple, straightforward, effective* |
-| *unprecedented, dramatic, massive, remarkable* | *notable, substantial, consistent, +X.X% over baseline* |
-| *seamlessly integrates, effortlessly bridges* | *naturally pairs with, decouples X from Y, operates directly on* |
-| *plug-and-play miracle, silver bullet* | *general, drop-in replacement, requires no extra parameters* |
-| *We propose a novel framework called X-Net consisting of three synergistic modules...* | *We present X, a simple approach based on [single core principle].* |
-| *Clearly outperforms all existing SOTA methods by a large margin* | *Outperforms prior methods under comparable compute (Table 2), achieving X.X% (+Y.Y%).* |
-| *With the booming success of deep learning in recent years...* | *[Delete entirely; start directly with the technical tension.]* |
+| *novel, pioneering* | Describe the change and name the closest prior design. |
+| *dramatic, consistent, state of the art* | Report the effect, matched conditions, repetitions and largest exception. |
+| *seamlessly integrates* | Name the operation, input and output. |
+| *plug-and-play, free* | Report new dependencies, preparation cost and inference overhead. |
+| *learns faster* | At a fixed step, name the observed time and score. At a fixed target, show the measured time to reach it. |
 
-### Chinese De-Hyping Dictionary (中文去浮夸词典)
+### Chinese revisions (中文去浮夸)
 
-When drafting Chinese proposals, theses, technical reports, or reviewing Chinese drafts, apply the exact same zero-hype discipline:
-
-| 避免（浮夸 / 套话） | 推荐（冷静、克制的科学表达） |
-| :--- | :--- |
-| *随着深度学习/大模型的蓬勃发展……* | *[直接删除，第一句直切具体科学问题或经验异常。]* |
-| *首次提出 / 颠覆性 / 革命性创新* | *本文提出一种简洁的…… / 从第一性原理出发，我们观察到……* |
-| *无缝融合三大协同模块 / 端到端全能框架* | *将 X 与 Y 解耦 / 仅通过单一改动（公式 1）即可……* |
-| *显著超越所有现有 SOTA / 取得压倒性优势* | *在同等算力与数据预算下，较基线提升 +X.X%（表 2）。* |
-| *即插即用的完美方案 / 彻底解决了……* | *通用、零额外参数的组件 / 有效缓解了……（局限见第 X 节）。* |
-
-### Preferred Scientific Verbs & Connectors
-- **Observation**: *We observe that..., Empirically, Interestingly, Surprisingly, Notably*
-- **Hypothesis & Causality**: *We hypothesize that..., Driven by this observation, This suggests that..., To test this hypothesis*
-- **Design Restraint**: *By design, For simplicity, We intentionally avoid..., Without bells and whistles*
-- **Honest Qualification**: *While this works well for X, we find that..., One limitation is...*
+| 需要核查的说法 | 改写方向 |
+|---|---|
+| 首次提出 | 指明与最接近工作的可验证差别，检索范围有限时删去优先权断言。 |
+| 三个模块相互协同 | 明确共同基线、交互对比和仍可能存在的混杂。 |
+| 显著超越 | 写明比较对象、绝对差、单位、重复次数和不确定性。不要把百分比和百分点混用。 |
+| 实现泛化 | 交代未参与选择的任务、环境和例外，限定结论适用范围。 |
 
 ---
 
 ## 3. Sentence & Paragraph Flow Rules
 
 1. **One Paragraph = One Message**: Put the topic claim in Sentence 1.
-2. **Logical Chain**: Every paragraph and section must follow:
-   `Observation → Hypothesis → Controlled Design → Evidence → Takeaway`
+2. **Logical chain**: Across the section, connect observations, rival hypotheses, design, evidence and takeaway as needed. A single paragraph can handle just one step.
 3. **Reverse Outlining**: After drafting a section, extract only the first sentence of each paragraph. Read them sequentially. If they do not read like a tight logical proof, restructure before polishing word choice.
-4. **Hard Claim-Evidence Lock**: Every claim in the Abstract and Introduction must point to a specific Figure, Table, or Equation. If evidence is missing, **weaken or cut the claim**.
+4. **Claim support**: Trace empirical claims to results, background to primary sources and mathematics to arguments and assumptions. Check entailment, then narrow or cut unsupported claims.
 
 ---
 
@@ -92,21 +113,19 @@ When drafting Chinese proposals, theses, technical reports, or reviewing Chinese
 
 Before finalizing any draft, run these 8 skeptical-reviewer questions:
 
-1. **The Occam Test**: *If I delete half of the proposed components, does 80% of the gain remain?* If yes, simplify the method before submitting.
+1. **The Occam Test**: *What does each component buy under a matched comparison? Would a simpler approach suffice for the stated decision?*
 2. **The Attribution Test**: *Could the gain actually come from a stronger optimizer, longer schedule, better augmentation, or extra compute rather than the claimed insight?*
 3. **The Figure 1 Test**: *If a reviewer reads ONLY the Abstract and Figure 1, do they immediately grasp both the problem and why the proposed solution makes sense?*
 4. **The Contemporaneous Fairness Test**: *Did I position my work honestly against the strongest contemporaneous methods, or am I fighting a 3-year-old strawman?*
 5. **The De-Hype Test**: *Are there any unquantified adjectives ("superior", "novel", "huge") that should be replaced with exact numbers or deleted?*
-6. **The Control-Variable Test**: *In every ablation subtable, is only ONE factor changing relative to the gray default row?*
+6. **The Control-Variable Test**: *Does the design identify the stated contrast, including the needed cells for interactions?*
 7. **The Transfer / Boundary Test**: *Did I show where the method scales, where it transfers, and honestly note where it breaks or saturates?*
-8. **The Reproducibility Test**: *Can a competent graduate student re-implement the core mechanism from my Method section and Algorithm 1 in one afternoon?*
+8. **The Reproducibility Test**: *Can an independent team reconstruct the key comparison, including settings, selection, exclusions and analysis?*
 
 ---
 
 ## 5. Output Contract
 
-- **When drafting or rewriting a section**, return:
-  1. **Reverse Outline** (1 topic sentence per paragraph showing the `Observation → Hypothesis → Design → Evidence → Takeaway` chain).
-  2. **De-Hyped Revision** (clean English or Chinese prose matching the user's language, with key hype removals briefly noted).
-  3. **Claim-Evidence Map** (`Claim | Target Fig/Table/Eq | Status: supported / needs evidence`).
-- **When running an adversarial pre-submission review**, score or flag each of the **8 Kaiming Referee Questions** with concrete, line-anchored fixes prioritized by rejection risk (Major / Minor) rather than generic praise.
+For a rewrite, deliver the requested prose. Use the reverse outline and claim map internally unless requested or helpful. Track each central claim, source, comparator, scope, strongest alternative, what would overturn it and allowed wording. In Chinese, distinguish “本次观察到”, “在……假设下推算” and “尚待独立验证”.
+
+For review, prioritize findings by risk to the conclusion. Locate the passage or figure, explain what the reader can infer, and propose the smallest revision or experiment that resolves the issue. Skip inapplicable checks.

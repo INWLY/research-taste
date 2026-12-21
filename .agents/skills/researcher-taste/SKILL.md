@@ -1,79 +1,48 @@
 ---
 name: researcher-taste
 description: >-
-  Apply Kaiming He's first-principles ML/AI research methodology (ResNet, Mask R-CNN,
-  MoCo, MAE, MeanFlow, JiT) across problem framing, controlled ablations, publication
-  visuals, and zero-hype scientific writing. Use when critiquing or reframing research
-  ideas, positioning work against contemporaneous papers, designing Page-1 diagnostic or
-  single-default ablation matrices, generating publication-grade Matplotlib plots
-  (error bands, Pareto frontiers, ablation deltas, heatmaps) / programmatic 3D tensor
-  & architecture SVG diagrams / TikZ / booktabs multi-subtable LaTeX / 15-line PyTorch
-  pseudocode, de-hyping drafts, or running a Kaiming-style adversarial review. Do not
-  use for routine grammar copyediting, general software engineering, or non-scientific
-  business charts.
+  Apply Kaiming He-inspired research judgment to empirical ML/AI, CV, representation
+  learning and generative modeling. Use to discover problems from logs or negative
+  results, challenge an idea against prior work, design discriminating experiments,
+  audit CSV/JSONL runs and paired statistics, build scientific figures, architecture
+  diagrams including multiscale, cross-layer and feedback models, or LaTeX tables,
+  and draft or review empirical papers in English or
+  Chinese. When writing a paper, proactively create and embed motivation figures,
+  model diagrams and experimental visualizations. 论文写作、动机图、模型框架图、实验可视化。
 ---
 
-# Researcher Taste (Kaiming He Methodology)
+# Researcher Taste
 
-## Core Philosophy
+Start with the decision the researcher faces. What finding would change the next experiment, the method chosen, or the sentence the paper can defend? Use the user's language, scope, compute budget and requested output. A quick question may need only one calculation and a recommendation.
 
-Distilled from 17 years of Kaiming He's landmark papers across four paradigms (Dark Channel Prior, ResNet, Mask R-CNN, Focal Loss, GroupNorm, MoCo, MAE, Deconstructing DDM, MeanFlow, JiT):
+## Choose a starting point
 
-1. **First-Principles Problem Reframing**: Do not chase +0.5% on crowded pipelines. Expose a false consensus, unify scattered tricks under one clean abstraction, or strip complexity back to basics.
-2. **Occam's Razor in Method**: Prefer the single cleanest intervention (1 equation or ~15 lines of PyTorch) over "Module A + B + C" soups. Explicitly state what complexity you *omitted*.
-3. **Experiments as Laboratory Physics**: Anchor to one gray-highlighted default baseline, vary one factor at a time, probe mechanisms across regimes/scales/transfer, and report failures honestly.
-4. **High Signal-to-Ink Visuals**: Every figure or table is a cognitive instrument—zero decorative fluff, strict geometric symmetry, direct curve labels, `booktabs` + gray-highlighted default rows.
-5. **Zero-Hype Scientific Prose**: Write like an experimental physicist (`Observation → Hypothesis → Controlled Design → Evidence → Takeaway`). Ban marketing adjectives in both English and Chinese.
+Read only the relevant guide. Keep the original Mode 1–4 shortcuts. Exploration and data analysis can run alone or feed the others.
 
-### Scope & Calibration (Anti-Dogmatism)
-- **Best fit**: Empirical ML, CV, representation learning, and generative modeling research.
-- **Systems / Theory / Data-Engineering papers**: Keep first-principles diagnostics, fair controls, and zero-hype prose, but do **not** dogmatically demand a 15-line algorithm or plain baseline when system architecture, hardware kernels, or mathematical machinery is itself the core contribution.
-- **Complementary writing skills**: If the user only asks for sentence-level English grammar/flow polishing on an already-solid paper, stay lightweight or defer routine copyediting rather than forcing a full paradigm rewrite.
+| Need | Guide | Useful outcome |
+|---|---|---|
+| 0 · Raw observations, stuck project, no idea yet | [Exploration](references/exploration.md) | An anomaly worth testing, competing predictions and a stopping decision |
+| 1 · Existing idea, critique, novelty, positioning | [Problem formulation](references/problem-formulation.md) | A precise question, closest counterexample and minimal diagnostic |
+| 2 · Experiments or ablations | [Experiments](references/ablation-and-experiments.md) | The most informative affordable comparison and its interpretation |
+| D · Raw records, inconsistent units, statistics | [Data analysis](references/data-analysis.md) | Traceable rows, paired contrasts, uncertainty and exclusions |
+| 3 · Complex model, multiple streams, scales, stages, feedback, or 复杂模型框架图 | [Complex architectures](references/complex-architecture.md) | A traceable overview and the internal mechanism, with editable sources |
+| 3 · Framework diagram, teaser or multi-panel experiment | [Figure design](references/paper-figures.md) | A problem-specific composition with editable source |
+| 3 · Scientific plots, tensor diagrams, TikZ, tables or pseudocode | [Visuals](references/visuals-and-tables.md) | Verified figure, table or algorithm and its source |
+| 4 · Research story, draft or adversarial review | [Writing](references/paper-writing.md) | An illustrated manuscript, focused revision or prioritized critique |
 
----
+## Writing a paper includes drawing its figures
 
-## Mode Routing (Progressive Disclosure)
+For a paper draft, substantial rewrite, or a request such as “帮我写论文”, use [writing](references/paper-writing.md) **and** [figure design](references/paper-figures.md) in the same task. Start by inspecting the manuscript, model and results. Produce, render, inspect and insert the actual figures alongside the text. Do this without waiting for a separate drawing request. Cover the motivating observation, the model's information flow and the experimental evidence where supported. Refer to each in the prose and write its caption. Reuse correct existing figures.
 
-Load **only** the reference file(s) needed for the user's current task:
+For drafting a complete introduction, method or experiments section, produce the corresponding visual when it advances that section. For a complex model use [complex architectures](references/complex-architecture.md). Draw the main flow and expand the decisive mechanism. Verify its inputs, merges and training paths against the method or code. Honor text-only requests, narrow edits, reviews and outlines. If evidence is missing, complete the supported visuals, state the specific gap and narrow the manuscript accordingly. Never fill gaps with gallery data.
 
-| User Need | Load Reference / Asset | Primary Deliverable |
-| :--- | :--- | :--- |
-| **1. Problem Discovery, Idea Critique, Positioning** | [references/problem-formulation.md](./references/problem-formulation.md) | 6-Line Idea Worksheet, Contemporaneous 2-Axis Map, Minimal Diagnostic (Fig 1) design, Taste Audit |
-| **2. Experiment & Ablation Planning / Analysis** | [references/ablation-and-experiments.md](./references/ablation-and-experiments.md) | Single-Default Control Matrix, Mechanism/Scaling/Transfer plan, 3-beat ablation takeaways |
-| **3. Scientific Plotting, Architecture / 3D Diagrams, TikZ, LaTeX Tables, Pseudocode** | [references/visuals-and-tables.md](./references/visuals-and-tables.md), [scripts/paper_arch_kit.py](./scripts/paper_arch_kit.py), [scripts/kaiming_plot_kit.py](./scripts/kaiming_plot_kit.py), [scripts/kaiming_diagram_kit.py](./scripts/kaiming_diagram_kit.py), [templates/conceptual_side_by_side.svg](./templates/conceptual_side_by_side.svg), [templates/tikz_diagram.tex](./templates/tikz_diagram.tex), [templates/ablation_subtable.tex](./templates/ablation_subtable.tex), [templates/results_delta_table.tex](./templates/results_delta_table.tex), [templates/algorithm_pytorch.tex](./templates/algorithm_pytorch.tex) | LaTeX-serif/STIX mechanism & pipeline diagrams (`paper_arch_kit.py` v2), multi-panel Matplotlib suites (`kaiming_plot_kit.py` v7: scaling/logit speedup, radial bars, broken-axis CI, 3D PCA, Morandi PCA biplots & floating 3D neural geometry manifolds, subspace geometry, streaming alarms, entropy contours, Morandi t-SNE/UMAP distributions, radar, Pareto, hero & diverging ablation bars), pastel/3D SVGs (`kaiming_diagram_kit.py` + `resvg_py`), TikZ, `booktabs` ablation & color-coded delta LaTeX tables, or highlighted PyTorch `Algorithm 1` |
-| **4. Paper Drafting, De-Hyping, Adversarial Review** | [references/paper-writing.md](./references/paper-writing.md) | Section blueprint, de-hyped prose rewrite (EN/ZH), reverse outline, claim-evidence map, 8-point Kaiming Referee Audit |
+If starting from logs, check the measurement before interpreting the anomaly. For a whole project, follow the evidence across modes. Return to exploration if a control dissolves the proposed gain. Resolve scripts and templates relative to this skill directory.
 
----
+## Decisions to carry through the work
 
-## Standard End-to-End Research Workflow
-
-When guiding a project from raw idea to submission, execute in order:
-
-1. **Diagnose & Reframe (Mode 1)**:
-   - Run the idea through the **Six Kaiming Moves** (*Myth-Killing Diagnostic, Conceptual Unification, Cross-Domain Gap Decomposition, Peeling the Onion, Surgical Decoupling, Deliberately Plain Baseline*).
-   - Position the idea against 3–5 **contemporaneous** works on a 2-axis plane to verify a genuine structural gap.
-   - Design the **Page-1 Diagnostic Experiment** before building the full method.
-2. **Design Controlled Proof (Mode 2)**:
-   - Lock a single **Default Anchor** configuration.
-   - Plan mechanism/curve ablations (one variable changed per subtable), scaling checks, and cross-task transfer tests.
-3. **Engineer Visual Proof (Mode 3)**:
-   - Pick the best style preset (`paper-serif` for authentic NeurIPS/ICML/CVPR LaTeX-serif + STIX math craftsmanship, `cvpr-pastel` for modern Macaron poster/pipeline teasers, or `kaiming-minimal` for flat Page-1 diagnostics & 3D tensors) and engine from [references/visuals-and-tables.md](./references/visuals-and-tables.md):
-     - **LaTeX-math architecture & mechanism diagrams**: build with [scripts/paper_arch_kit.py](./scripts/paper_arch_kit.py) (v2: native STIX equations, borderless pastel math blocks, stacked feature slabs, gradient latent bars, evolving matrix heatmaps, dashed columns, equation pills, mini waveforms, distribution circles, chevron connectors, `--×-- sg` / `⊘` stop-grad glyphs, and live embedded phase plots; `--demo`, `--more`, `--all`) → `.pdf`/`.svg`/`.png`.
-     - **Data plots & experimental suites**: resolve [scripts/kaiming_plot_kit.py](./scripts/kaiming_plot_kit.py) (v7: `MORANDI_PALETTES`, hollow-marker scaling with logit axis & speedup arrows, grouped bars, stacked loss decomposition, circular radial metric bars, 3D PCA geometry, Morandi PCA biplots with misty KDE wash & radiating loadings, floating 3D neural geometry manifolds with ground shadows, broken-axis bootstrap CI, subspace projection geometry, streaming shift alarms, entropy contours, Morandi t-SNE/UMAP embedding distributions & continuous latent manifolds, plus radar, bubble/Pareto frontiers, hero+hatched bars, diverging ablation bars, error bands, heatmaps; `--academic`, `--more-academic`, `--embeddings`, `--neural-geometry`, `--all`), run via `uv run --with matplotlib --with numpy`, and export `.pdf`/`.svg`/`.png`.
-     - **Pastel SVG pipelines & 3D tensor cubes**: build programmatically with [scripts/kaiming_diagram_kit.py](./scripts/kaiming_diagram_kit.py) (v2) and run via `uv run --with resvg-py` so a `2×` `.png` is rasterized automatically alongside the `.svg`.
-     - **LaTeX-native TikZ, tables & pseudocode**: adapt [templates/tikz_diagram.tex](./templates/tikz_diagram.tex), [templates/ablation_subtable.tex](./templates/ablation_subtable.tex), [templates/results_delta_table.tex](./templates/results_delta_table.tex), and [templates/algorithm_pytorch.tex](./templates/algorithm_pytorch.tex).
-   - Run the **Mandatory 5-Point Visual Self-Critique Loop** (inspect the rendered `.png` via `read_file`, fix collisions/alignment/hierarchy, and re-render until crisp).
-4. **Write & Audit (Mode 4)**:
-   - Draft with the 4-beat Introduction cadence and 5-sentence Abstract rule.
-   - Run the **De-Hyping Dictionary** pass (English or Chinese) to strip marketing fluff.
-   - Run the **8-Point Kaiming Adversarial Review** and verify every claim maps to controlled evidence.
-
----
-
-## Hard Quality Guardrails
-
-- **Never invent experimental numbers** when drafting tables, plots, or claims; clearly mark placeholders (`XX.X`) or label synthetic illustrative curves explicitly when real data is not yet provided.
-- **Clarify or flag `[TBD]` instead of guessing**: If essential context (strongest contemporaneous baseline, observed failure mode, or compute budget) is missing, either ask 2–3 targeted questions upfront or deliver a structured first pass with explicit `[TBD]` slots.
-- **Never endorse "Module A + B + C" incremental patching** without first challenging the user to simplify to the single highest-leverage mechanism (calibrated by Scope & Calibration above).
-- **Never output vertical lines (`|`) in LaTeX tables**, default Matplotlib rainbow colormaps, or top/right plot spines.
-- **Always run the Visual Self-Critique Loop**: rasterize every generated SVG to PNG (`uv run --with resvg-py`) and visually inspect every `.png` plot/diagram via `read_file` to verify zero label overlaps, crisp alignment, balanced whitespace, and print-width legibility before finishing.
+- Distinguish observations, calculations under assumptions, hypotheses, and planned tests. Preserve the comparison, units, denominator, independent unit, setting and evidence location behind each decisive number. Never invent a result, citation, variance, uncertainty band or implementation detail. Mark unknowns or ask a focused question when the answer changes the decision.
+- Test the strongest mundane explanation first. Compare against a strong matched baseline. Isolate one factor for a local contrast and cross factors when the question concerns interactions. Treat post-hoc discoveries as exploratory until checked independently.
+- Prefer the smallest intervention that distinguishes plausible explanations. Necessary systems complexity, theory, measurements, null results and boundaries can be the contribution. A recommendation to stop is useful when the question collapses.
+- Keep the strongest contrary result visible. A paper's title, opening figure and conclusion must make the same comparison. Match claim strength to evidence. An attractive quadrant, embedding or diagram alone cannot establish novelty, mechanism or causality.
+- For real results, compute annotations, tables and prose from the same checked values. Label synthetic illustrations on the artifact. Render and inspect visual deliverables at their intended width, including quantitative fidelity. If a check is unavailable, say which check remains.
+- Use worksheets and review questions as internal tools. Show them only when helpful or requested. Preserve the user's requested artifact and avoid expanding a small task into a full review.

@@ -5,7 +5,7 @@
 <p>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-2D3748.svg?style=flat-square" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/Agent_Skill-SKILL.md-C44E52.svg?style=flat-square" alt="Agent Skill" />
-  <img src="https://img.shields.io/badge/Research_Modes-4_On--Demand-2B6CB0.svg?style=flat-square" alt="4 种按需加载模式" />
+  <img src="https://img.shields.io/badge/Research_Modes-6_On--Demand-2B6CB0.svg?style=flat-square" alt="6 种按需加载模式" />
   <img src="https://img.shields.io/badge/Python-3.9%2B-2A9D8F.svg?style=flat-square" alt="Python 3.9+" />
   <img src="https://img.shields.io/badge/Methodology-Kaiming_He_(2009–2026)-B45309.svg?style=flat-square" alt="方法论：何恺明" />
 </p>
@@ -15,25 +15,27 @@
 </p>
 
 <p>
-  一套以 <b>何恺明（Kaiming He）</b> 17 年代表作为黄金范本打造的 AI 科研 Agent Skill：<br/>
-  从<b>发现并定义真问题</b>、<b>设计控制变量消融</b>、<b>绘制顶会级极简图表</b>到<b>撰写零浮夸科学论文</b>。
+  以何恺明的研究方法为启发，从原始实验到可核查的论文主张。
 </p>
 
 </div>
 
 ---
 
-## 为什么做 `researcher-taste`？
+## 可以从哪一步开始？
 
-大多数 AI 科研助手的默认习惯往往是“缝合式补丁”：动辄建议 *“模块 A + 模块 B + 模块 C”*，论文里塞满营销形容词（*“首次提出、颠覆性、无缝融合、显著超越所有 SOTA”*），画出来的图表花哨拥挤、信息密度低。
+[researcher-taste](./.agents/skills/researcher-taste/SKILL.md) 面向经验型机器学习、计算机视觉、表征学习和生成模型研究。支持中英文，按当前问题选择入口，可以只要一个判断、一段摘要或一张图。
 
-`researcher-taste` 把顶尖经验研究者的科研品味工程化为可执行的工作流与规范：
+| 模式 | 手头的材料 | 希望得到的结果 |
+|---|---|---|
+| 0 | 日志、反常现象或失败实验 | 一个值得追的问题、竞争解释、低成本验证和停止条件 |
+| 1 | 已有想法 | 最接近的先例、最强反例与剩余贡献 |
+| 2 | 实验预算 | 公平对照、单因素效应或交互实验 |
+| D | CSV 或 JSONL 记录 | 单位检查、排除原因、配对差值和不确定性 |
+| 3 | 想用图表表达的发现 | 源码、图表和最终版面字号检查 |
+| 4 | 草稿或互相冲突的结果 | 带图文引用的论文初稿、定向改写或审稿建议 |
 
-- **先重构问题，再堆架构。** 在写复杂模块之前，先用一张 2 曲线诊断图证伪流行误解，或用 2 维坐标系看清同期工作留下的结构性空位。
-- **把消融当成“实验物理”。** 全文锚定单一灰底默认基准，每张子表只改变一个变量，扫描连续工作区间与尺度定律，并诚实披露失败边界。
-- **高信息密度视觉 & 零浮夸写作。** 内置顶会配色与 Matplotlib 积木库、对称矢量概念图模板、`booktabs` 灰底多子表、15 行 PyTorch 伪代码与中英双语去浮夸词典。
-
-> **适用范围与反教条校准：** 最适合经验驱动的 ML、CV、表征学习与生成模型研究。面对系统架构、底层算子或纯理论论文时，保留第一性诊断、公平对照与零浮夸文风，但不僵化要求“15 行伪代码”或“极简基线”。若只需常规语法润色，请使用轻量级校对工具。
+**一个模拟案例。** 新分支比原基线高 7 个百分点。换成同 FLOPs 的加宽基线后，优势只剩 1 个百分点。分组看，白天高 4 个点，夜间低 11 个点。假设组内表现不变，夜间占比超过约 26.7% 就会翻转排名。下一步应检查样本构成，在新相机上复核，再判断能否主张跨相机泛化。
 
 ---
 
@@ -43,18 +45,69 @@ Mode 1 的每一条算子都脱胎于何恺明**放到同期竞争工作中**如
 
 | 算子 | 核心动作 | 经典代表作 vs. 同期竞争工作 | 极简破局 |
 | :--- | :--- | :--- | :--- |
-| **1. 证伪归因** | 先用 1 张诊断图拍死领域内“人人都信但没人验证”的解释。 | **ResNet** *(2015)* vs. Highway Networks（直接仿 LSTM 加门控，未诊断退化根因）。 | 画出 20 vs. 56 层训练/测试误差，一击否定“过拟合” → 零参数恒等捷径 `F(x) + x`。 |
-| **2. 统一抽象** | 把零碎技巧放进 2 维坐标系，暴露结构性空白象限。 | **MoCo** *(2019)* vs. SimCLR（TPU 大 batch）与 Memory Bank（旧特征不一致）。 | 抽象为**动态字典查询（大 × 一致）** → Queue + Momentum Encoder 落在右上空位。 |
+| **1. 证伪归因** | 找出两种解释预测不同的观测。 | **ResNet** 与深层普通网络 | 更深网络训练误差也升高，单靠泛化差距难以解释。 |
+| **2. 统一抽象** | 提出可检验的比较维度，再寻找反例。 | **MoCo** 与大批量或记忆库方案 | 同时检查字典规模、特征一致性和维护成本。 |
 | **3. 跨范式拆解** | 拒绝表面照搬，列出两个模态/领域在物理与信息密度上的 2–3 条差异。 | **MAE** *(2021)* vs. BEiT（将 BERT 离散词表机械翻译为 dVAE）。 | 针对高空间冗余与像素语义层级 → **75%** 高掩码 + 非对称编解码（提速 3×+）。 |
 | **4. 剥洋葱解构** | 从高度复杂的 SOTA 管线逐层做减法，还原真正起作用的 1–2 个核心。 | **Deconstructing DDM / JiT** *(2024–2025)* vs. 潜空间 VAE + 预测噪声定式。 | 回归古典 DAE 与流形假说 → 朴素 ViT 直接在原始像素大 patch 上预测干净 `x`。 |
 | **5. 外科手术解耦** | 用最小切口拆开被历史惯性错误绑死的两个子问题。 | **Mask R-CNN** *(2017)* vs. FCIS（类别与掩码耦合竞争 + RoIPool 取整量化）。 | 逐类二值 Sigmoid FCN + 零量化双线性 **RoIAlign**。 |
-| **6. 故意朴素载体** | 刻意剥离工程 trick，让核心洞见成为唯一变量。 | **Focal Loss / RetinaNet** *(2017)* vs. 复杂二阶段检测框架。 | 朴素一阶段检测器 + `(1 - p_t)^γ` 证明**类别不平衡**才是本质瓶颈。 |
+| **6. 朴素基线** | 固定其他条件，检验核心改动。 | **Focal Loss / RetinaNet** | 检验降低易分类样本权重对密集检测的影响。 |
 
 ---
 
+## 写论文时默认同步出图
+
+直接说“请根据项目中的模型代码和实验记录，写一篇英文论文初稿”即可。技能会查看代码、配置、已有图表和结果，把有证据支持的图嵌入正文，同时提供图注、引用和可复跑源码。只写方法章节时重点画模型图。仅润色、审稿、给提纲或明确只要文字时，会保持请求范围。缺少实验数据时只画已知机制，列明待补数据。
+
+### 复杂模型框架图
+
+先根据模型代码、配置或方法描述确定关键连接，再选取合适的布局。主图展示信息流，局部面板展开读者最需要理解的计算。写完整方法章节时会主动执行这一步。详见[复杂模型绘图指南](./.agents/skills/researcher-taste/references/complex-architecture.md)。
+
+**分层注入。** 三组视觉特征分别在语言模型第 4、8、12 层之后注入。右侧展开查询、键值、门控和残差。星系图由解析函数合成。结构匹配的项目可以把 `--demo` 换成 `--config model.json`，提供 2–5 组层号和 1–4 张配准图像。
+
+![视觉和语言双塔、分层注入、门控细节及图块对齐](./assets/layered_grounding.png)
+
+**多尺度汇合。** 频谱、三个膨胀率的响应、权重和输出由同一次模拟前向计算产生。下方展示滤波过程、感受野和跨尺度归一化。示例没有训练权重。
+
+![频域残差、并行膨胀滤波和尺度门控](./assets/temporal_pyramid.png)
+
+**迭代反馈。** 第一轮的引导图返回第二轮，双竖线标记梯度截断。重建损失只作用于第二轮。下方拆开共享融合模块。特征平面表示结构，不包含预测数据。
+
+![双路图像融合、反馈路径和互补门控](./assets/feedback_fusion.png)
+
+从仓库根目录运行以下命令，生成 PDF、可编辑 SVG、300 dpi PNG 和记录节点及连线的 JSON。请使用新目录。工具会检查已注册的连线、汇合输入和排版后的字号，仍需对照实际模型核验图义。
+
+```sh
+uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/layered_grounding.py --demo --outdir demo_figs/complex
+uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/temporal_pyramid.py --outdir demo_figs/complex
+uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/feedback_fusion.py --outdir demo_figs/complex
+```
+
+### 一个多模态网络的框架图
+
+![文本引导的定位网络，双编码器、残差路径、掩码头、训练分支及交叉注意力放大图](./assets/paper_fusion.png)
+
+上方是双编码器和残差路径。下方拆开一个注意力头，标出查询、键和值的来源。雪花表示冻结，橙色虚线只在训练时使用。示意权重由合成向量计算。输出格子表示形状，未展示模型预测。
+
+### 从动机到反例
+
+以下三张图来自同一个模拟研究。固定屋顶区域、阈值和输入，先展示整体亮度变化带来的误报，再解释中位数校正，最后检验大面积变化会怎样影响结论。
+
+![动机图，同一场景和色标对照误报](./assets/paper_motivation.png)
+
+![模型图，双输入特征差及逐块决策放大](./assets/paper_model.png)
+
+![实验图，偏移与覆盖率扫描和同一样本上的预测](./assets/paper_experiments.png)
+
+在仓库根目录运行以下命令，使用新的输出目录。第二条命令生成三张图、配对模拟记录及可直接查看的 `paper.md` 和可编译的 `paper.tex`。所有示例均为合成数据，不能作为实际论文结果。更多布局见[论文配图指南](./.agents/skills/researcher-taste/references/paper-figures.md)。
+
+```sh
+uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/fusion_example.py --outdir demo_figs/fusion
+uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/paper_example.py --outdir demo_figs/study
+```
+
 ## 图表与模板画廊（三风格预设：`paper-serif` + `cvpr-pastel` + `kaiming-minimal`）
 
-Mode 3 现已内置**三风格多引擎绘图体系**——涵盖 **`paper-serif`**（旗舰 STIX/Times 真 LaTeX 数学排版 + 莫兰迪色板 + 3D 悬浮神经几何，`paper_arch_kit.py` v2 与 `kaiming_plot_kit.py` v7）、**`cvpr-pastel`**（现代 CVPR 2025–2026 马卡龙柔色架构与编辑级结果图）以及 **`kaiming-minimal`**（经典何恺明极简红蓝诊断与 3D 张量），并强制执行 **5 项视觉自检闭环（生成 → `resvg_py` 栅格化 SVG → 看图检视 → 修碰撞/对齐 → 重渲染）**：
+Mode 3 可选 `paper-serif`（STIX Mathtext）、`cvpr-pastel` 和 `kaiming-minimal`。以下画廊使用示意数据，复杂多面板图按宽版展示。论文排版时请拆分面板、检查实际字号并查看渲染结果。
 
 ### 旗舰 `paper-serif` 模型架构与机制图（`paper_arch_kit.py --all`）
 
@@ -101,12 +154,12 @@ Mode 3 现已内置**三风格多引擎绘图体系**——涵盖 **`paper-serif
 
 <p align="center">
   <img src="./assets/showcase_exp_scaling_ebr.png" alt="EBR 与 ACTUS 风格的对数缩放加速曲线、分组柱状图与误差堆叠分解" width="100%" /><br/>
-  <sub><b>缩放加速与分解套件（<code>kaiming_plot_kit.py --academic</code>）</b> — 空心白芯标记、Logit 精度轴与横向加速箭头（<code>7×</code> / <code>345×</code>）、深蓝分组柱与 100% 横向堆叠误差分解。<i>（示意性合成数据）</i></sub>
+  <sub><b>缩放与分解套件</b> — 以达到目标精度的最低已测成本比较。示例中 92% 精度下迭代数之比为 8×，99.75% 精度下计算量之比为 420×。数据为合成示意。</sub>
 </p>
 
 <p align="center">
   <img src="./assets/showcase_exp_radial_multimodal.png" alt="环形极坐标多指标柱状图、莫兰迪 3D PCA 与断轴点须图" width="100%" /><br/>
-  <sub><b>多模态评估套件（<code>kaiming_plot_kit.py --academic</code>）</b> — (a) 环形多指标极坐标柱状图与蓝色最优标示，(b) 莫兰迪 3D PCA 表征散点，(c) 断轴中位数 + 95% Bootstrap 置信区间点须图（含噪声底纹）。<i>（示意性合成数据）</i></sub>
+  <sub><b>多模态评估套件（<code>kaiming_plot_kit.py --academic</code>）</b> — (a) 环形多指标极坐标柱状图与蓝色最优标示，(b) 莫兰迪 3D PCA 表征散点，(c) 断轴中位数 + 示意区间点须图（含噪声底纹）。<i>（示意性合成数据）</i></sub>
 </p>
 
 <table>
@@ -203,15 +256,15 @@ f_k.params = m * f_k.params + (1 - m) * f_q.params  # ← 动量更新
 | 环节 | 普通 AI 默认输出 | 使用 `researcher-taste` 后 |
 | :--- | :--- | :--- |
 | **选题与方案** | *“我们提出全新的 X-Net，无缝融合自适应注意力、多尺度融合与对比正则三大协同模块。”* | **直击单一瓶颈：** *“传统 RoIPool 两次取整引入像素错位（图 1 诊断）。将类别预测与掩码解耦并替换为双线性 RoIAlign，无需额外分支即可解决对齐误差。”* |
-| **消融设计** | 零散的 `w/o A`、`w/o B`、`w/o C` 开关表，训练设置不完全一致。 | **单一灰底默认锚点**；扫描连续区间（比例、深度、尺度）并配合双探针（`ft` vs. `lin`），用三拍法解读（*问题 → 规律 → 机制*）。 |
-| **中文写作去浮夸** | *“随着深度学习的蓬勃发展，本文首次提出一种颠覆性框架，显著超越所有现有 SOTA！”* | *“掩码建模在自然语言中已趋成熟，但在视觉中仍受限于空间冗余与解码目标。在同等算力下，掩码 75% 原始像素块可提速 3× 并提升 +X.X%（表 2）。”* |
+| **消融设计** | 更换训练配置后直接比较方法。 | 固定配置估计单因素效应。若要讨论协同，补齐四个组合并检验交互。 |
+| **论文写作** | “样本选择让模型学得更快。” | “本次训练从 10 小时缩至 7 小时。计入 5 小时打分后，首次运行共 12 小时。复用收益仍待测量。” |
 | **绘图与制表** | 彩虹配色、遮挡曲线的大图例框、粗重网格线、带竖线的 Word 风格表格。 | 低饱和学术色板、去上/右框线、贴线直标、无竖线 `booktabs` 网格、默认导出矢量 `.pdf` / `.svg` 与 300-DPI `.png`。 |
 
 ---
 
 ## 架构设计：渐进式按需加载（Progressive Disclosure）
 
-不会把一大坨冗长 Prompt 一次性塞满上下文。`SKILL.md` 充当轻量化路由入口，只按当前任务加载对应的规范、脚本或模板：
+`SKILL.md` 按需引导加载相应的研究指南、脚本和模板。
 
 <p align="center">
   <img src="./assets/workflow-architecture.svg" alt="researcher-taste 渐进式按需加载架构图" width="100%" />
@@ -272,11 +325,25 @@ uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/ka
 uv run --with resvg-py .agents/skills/researcher-taste/scripts/kaiming_diagram_kit.py --demo --outdir ./demo_figs
 ```
 
+### 4. 从原始记录复现一张配对差值图
+
+在仓库根目录运行，输出目录须为空或尚未创建。[合成样例](./tests/fixtures/runs.csv) 有 3 对有效结果，差值为 +2、−1、+1 个百分点，平均 +0.67，样本标准差 1.53。另有一次失败和两条未配对记录，结论只适用于双方都成功的种子。
+
+```sh
+uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/paired_runs.py tests/fixtures/runs.csv --baseline Base --method Ours --metric acc --step 100 --split test --direction higher --plot --outdir demo_figs/paired
+python .agents/skills/researcher-taste/scripts/check_svg.py demo_figs/paired/paired_01.svg --width 3.25
+uv run --with matplotlib --with numpy python -m unittest discover -s tests -v
+```
+
+去掉 `--plot` 即可只用 Python 标准库整理数据。查看 `audit.csv`、`pairs.csv` 和 `summary.json`，核实原始行号、配对和排除原因。键冲突或缺少有效配对时会标记结果为暂定，并返回非零退出码。详见[输入规范](./.agents/skills/researcher-taste/references/data-analysis.md)和[科研判断复测题](./tests/behavior.md)。
+
 ---
 
 ## 常用触发提示词
 
-- **Mode 1 · 选题诊断：** *“用 `researcher-taste` 帮我诊断这个研究 idea，把它放进 4 篇同期工作组成的 2 维坐标系里，并设计第 1 页的最小诊断实验图。”*
+- **Mode 0 · 发现问题**　“我只有这批失败日志。请找一个值得追的问题，先设计一次不用训练的检查，并说明什么结果会让你停下来。”
+- **Mode 1 · 选题诊断**　“找最可能推翻这个创新点的先例，说明还剩什么可验证的问题。”
+- **Mode D · 整理数据**　“按数据集和种子比较这两种方法。列出重复、失败与未配对行，画出每对的差值。”
 - **Mode 2 · 消融设计：** *“帮我围绕一个默认锚点设计 `E0`–`E5` 消融实验矩阵，优先扫机制曲线而不是只做模块开关。”*
 - **Mode 3 · 绘图与 LaTeX：** *“用 `kaiming_plot_kit.py` 把这组 CSV 数据画成单栏顶会风格图（直接贴线标注，导出 `.pdf` + `.png`），并配三段式英文 caption。”*
 - **Mode 4 · 写作与审稿：** *“按 `researcher-taste` 标准给我的引言/课程论文做去浮夸润色，输出倒推提纲、论断-证据对照表，并按 8 项何氏审稿清单挑刺。”*
@@ -292,6 +359,10 @@ researcher-taste-skill/
 ├── LICENSE                                    # MIT 开源协议
 ├── assets/                                    # Banner、架构图与示例图表画廊
 │   ├── hero-banner.svg
+│   ├── layered_grounding.png                  # 多层注入
+│   ├── temporal_pyramid.png                   # 多尺度滤波
+│   ├── feedback_fusion.png                    # 截断反馈
+│   ├── paper_*.png                            # 模型图和整篇配图示例
 │   ├── workflow-architecture.svg
 │   ├── showcase_arch_sadl_mechanism.png       # paper-serif SADL 机制图 + 实时内嵌相图
 │   ├── showcase_arch_wavelet_pipeline.png     # paper-serif 多阶段小波流水线（波形/分布圆/胶囊）
@@ -311,16 +382,30 @@ researcher-taste-skill/
 │   ├── archetype1_myth_killer.png
 │   ├── archetype5_sweet_spot.png
 │   └── positioning_2axis.png
+├── tests/                                  # 自动化测试、合成数据和科研判断题
 ├── research/
 │   └── kaiming-he-analysis.md                 # 深度调研底稿：何恺明 8 篇代表作 × 同期工作全景解剖
 └── .agents/skills/researcher-taste/           # 可直接安装的 Agent Skill 本体
-    ├── SKILL.md                               # 主入口、范围校准与四模式路由
+    ├── SKILL.md                               # 六种模式的入口
     ├── references/
-    │   ├── problem-formulation.md             # 六大何氏算子、6 行选题表与 Taste 体检
-    │   ├── ablation-and-experiments.md        # 单一默认锚点、尺度/迁移方案与三拍解读
-    │   ├── visuals-and-tables.md              # 多引擎选择矩阵、设计 Token 与 5 项视觉自检闭环
-    │   └── paper-writing.md                   # 写作结构模板、中英去浮夸词典与 8 项审稿清单
+    │   ├── exploration.md                    # 从异常出发寻找问题
+    │   ├── problem-formulation.md            # 先例、反例与选题
+    │   ├── ablation-and-experiments.md       # 对照、交互与预算
+    │   ├── data-analysis.md                  # 分析设计与数据约定
+    │   ├── complex-architecture.md           # 复杂模型构图与验证
+    │   ├── paper-figures.md                  # 论文配图与模型拓扑
+    │   ├── visuals-and-tables.md             # 图表选择和交付检查
+    │   └── paper-writing.md                  # 研究叙事与审稿
     ├── scripts/
+    │   ├── paired_runs.py                    # CSV / JSONL 配对审计与绘图
+    │   ├── architecture.py                   # 组件、连线和打印字号检查
+    │   ├── layered_grounding.py              # 可配置的双塔模型
+    │   ├── temporal_pyramid.py               # 多尺度计算与示例图
+    │   ├── feedback_fusion.py                # 迭代与互补门控
+    │   ├── paper_canvas.py                   # 物理尺寸画布与出图检查
+    │   ├── fusion_example.py                 # 多模态模型与机制放大图
+    │   ├── paper_example.py                  # 模拟研究和图文稿件
+    │   ├── check_svg.py                      # 印刷字号估算
     │   ├── paper_arch_kit.py                  # v2 STIX 衬线 Matplotlib 机制与流水线绘图引擎
     │   ├── kaiming_plot_kit.py                # v7 Matplotlib 数据、莫兰迪 PCA/t-SNE/UMAP 与 3D 几何引擎
     │   └── kaiming_diagram_kit.py             # v2 编程式 SVG 架构图引擎（3D 立方体、网格、梯形）
