@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/hero-banner.png" width="100%" alt="researcher-taste — First-principles empirical ML/AI research skill" />
+<img src="./assets/hero-banner.svg" width="100%" alt="research-taste — First-principles empirical ML/AI research skill" />
 
 <p>
   <b>English</b> · <a href="./README_zh.md">简体中文</a>
@@ -13,7 +13,7 @@
 
 Spot an anomaly, design a controlled experiment, audit raw CSV/JSONL runs, and write clear, zero-hype empirical papers.
 
-**`researcher-taste`** fuses **Kaiming He's first-principles research methodology** with **Zhuang Liu Lab @ Princeton's [`writing-guide`](https://github.com/zlab-princeton-internal/writing-guide)** (CC BY 4.0).
+**`research-taste`** fuses **Kaiming He's first-principles research methodology** with **Zhuang Liu Lab @ Princeton's [`writing-guide`](https://github.com/zlab-princeton-internal/writing-guide)** (CC BY 4.0).
 
 > **Looking for publication figures, complex model diagrams, Matplotlib kits, or zero-vertical-rule LaTeX tables?** Plotting, diagrams, and table templates now live in our standalone companion repository **[`INWLY/research-figure`](https://github.com/INWLY/research-figure)** — both skills work independently or co-activate automatically when drafting an illustrated paper.
 
@@ -21,7 +21,7 @@ Spot an anomaly, design a controlled experiment, audit raw CSV/JSONL runs, and w
 
 ## Modes & Entry Points
 
-Use [`researcher-taste`](./.agents/skills/researcher-taste/SKILL.md) for empirical ML, computer vision, representation learning, and generative modeling. Ask in English or Chinese and start at whichever mode matches your current decision:
+Use [`research-taste`](./.agents/skills/research-taste/SKILL.md) for empirical ML, computer vision, representation learning, and generative modeling. Ask in English or Chinese and start at whichever mode matches your current decision:
 
 | Mode | Starting point | Decision or artifact |
 | :--- | :--- | :--- |
@@ -77,7 +77,7 @@ Mode 4 (`references/paper-writing.md`) combines Kaiming He's zero-hype empirical
 - **Language & formatting**: Cut filler, ban hype (`novel`, `pivotal`, `delve`, `underscore`) and contractions, consistent simple present tense, sentence-case headings/labels, minimal dashes, sensible precision (`81.2%` not `81.23%`), and bilingual EN/ZH de-hyping tables.
 - **Layout, citations & appendix**: Remove widow lines (`microtype`), verify every reference (prefer published `@inproceedings` with 4-letter venues, drop page/volume clutter, `\citet` vs. `\citep`), keep Appendix at main-body quality (`\section*{\Large Appendix}`), and include ready-to-use LaTeX preamble macros (`\method`, soft MAE `hyperref` colors, `\commentsfalse`).
 
-| Stage | Generic LLM Default | With `researcher-taste` |
+| Stage | Generic LLM Default | With `research-taste` |
 | :--- | :--- | :--- |
 | **Idea Framing** | *"We propose a novel X-Net combining 3 synergistic modules."* | **Single bottleneck first:** isolate the failure with a controlled diagnostic before adding structure. |
 | **Ablation** | Changing training recipes between variants. | Match recipes for local contrasts; cross all four cells for interactions; keep core evidence dominant. |
@@ -90,36 +90,36 @@ Mode 4 (`references/paper-writing.md`) combines Kaiming He's zero-hype empirical
 Each request loads only the guide needed, while handing off figure/diagram/table creation to the standalone companion repository **[`INWLY/research-figure`](https://github.com/INWLY/research-figure)**:
 
 <p align="center">
-  <img src="./assets/workflow-architecture.svg" alt="Two-skill architecture: researcher-taste and research-figure" width="100%" />
+  <img src="./assets/workflow-architecture.svg" alt="Two-skill architecture: research-taste and research-figure" width="100%" />
 </p>
 
 ---
 
 ## Quick start
 
-### 1. Install `researcher-taste` (and optionally `research-figure`)
+### 1. Install `research-taste` (and optionally `research-figure`)
 
 **macOS / Linux (`bash`):**
 ```bash
-git clone https://github.com/INWLY/researcher-taste.git
-cd researcher-taste
+git clone https://github.com/INWLY/research-taste.git
+cd research-taste
 
 mkdir -p ~/.gemini/config/skills ~/.agents/skills
-rm -rf ~/.gemini/config/skills/researcher-taste ~/.agents/skills/researcher-taste
-cp -r .agents/skills/researcher-taste ~/.gemini/config/skills/researcher-taste
-cp -r .agents/skills/researcher-taste ~/.agents/skills/researcher-taste
+rm -rf ~/.gemini/config/skills/research-taste ~/.agents/skills/research-taste
+cp -r .agents/skills/research-taste ~/.gemini/config/skills/research-taste
+cp -r .agents/skills/research-taste ~/.agents/skills/research-taste
 ```
 
 **Windows (`PowerShell`):**
 ```powershell
-git clone https://github.com/INWLY/researcher-taste.git
-cd researcher-taste
+git clone https://github.com/INWLY/research-taste.git
+cd research-taste
 
 foreach ($base in @("$env:USERPROFILE\.gemini\config\skills", "$env:USERPROFILE\.agents\skills")) {
-  $dest = Join-Path $base "researcher-taste"
+  $dest = Join-Path $base "research-taste"
   New-Item -ItemType Directory -Force $base | Out-Null
   Remove-Item -Recurse -Force $dest -ErrorAction SilentlyContinue
-  Copy-Item -Recurse .\.agents\skills\researcher-taste $dest
+  Copy-Item -Recurse .\.agents\skills\research-taste $dest
 }
 ```
 
@@ -132,11 +132,11 @@ For publication figures, complex architecture diagrams, and LaTeX tables, also i
 Run from the repository root with a fresh output directory. The [synthetic fixture](./tests/fixtures/runs.csv) has three complete pairs (+2, −1, +1 pp; mean +0.67 pp, sample SD 1.53 pp), one failure, and two unpaired records.
 
 ```sh
-uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/paired_runs.py tests/fixtures/runs.csv --baseline Base --method Ours --metric acc --step 100 --split test --direction higher --plot --outdir demo_figs/paired
+uv run --with matplotlib --with numpy .agents/skills/research-taste/scripts/paired_runs.py tests/fixtures/runs.csv --baseline Base --method Ours --metric acc --step 100 --split test --direction higher --plot --outdir demo_figs/paired
 uv run --with matplotlib --with numpy python -m unittest discover -s tests -v
 ```
 
-Omit `--plot` to run strictly on the Python standard library. Inspect `audit.csv`, `pairs.csv`, and `summary.json` for full traceability. See [`references/data-analysis.md`](./.agents/skills/researcher-taste/references/data-analysis.md) and [`tests/behavior.md`](./tests/behavior.md).
+Omit `--plot` to run strictly on the Python standard library. Inspect `audit.csv`, `pairs.csv`, and `summary.json` for full traceability. See [`references/data-analysis.md`](./.agents/skills/research-taste/references/data-analysis.md) and [`tests/behavior.md`](./tests/behavior.md).
 
 ---
 
@@ -146,14 +146,14 @@ Omit `--plot` to run strictly on the Python standard library. Inspect `audit.csv
 - **Mode 1 · Problem framing:** *"Find the closest prior answer and the remaining testable difference."*
 - **Mode 2 · Ablations:** *"Design a matched single-default ablation matrix (`E0`–`E5`) focused on mechanism sweeps and failure cases."*
 - **Mode D · Data audit:** *"Compare methods within dataset and seed. Flag duplicates, failures, and missing partners, then plot the paired differences."*
-- **Mode 4 · Writing & audit:** *"Review my paper against `researcher-taste`: de-hype claims, check paragraph structure, citations, and appendix rules, and flag anything missing."*
+- **Mode 4 · Writing & audit:** *"Review my paper against `research-taste`: de-hype claims, check paragraph structure, citations, and appendix rules, and flag anything missing."*
 
 ---
 
 ## Repository Structure
 
 ```text
-researcher-taste/
+research-taste/
 ├── README.md                                  # English overview
 ├── README_zh.md                               # Chinese overview
 ├── LICENSE                                    # MIT License
@@ -168,7 +168,7 @@ researcher-taste/
 │   └── test_evidence.py                       # Standalone paired_runs.py regression tests
 ├── research/
 │   └── kaiming-he-analysis.md                 # Deep-dive dossier (8 landmark papers vs. peers, ZH)
-└── .agents/skills/researcher-taste/           # Installable Agent Skill package
+└── .agents/skills/research-taste/           # Installable Agent Skill package
     ├── SKILL.md                               # Modes 0, 1, 2, D, 4 + research-figure handoff
     ├── references/
     │   ├── exploration.md                     # From anomalies to falsifiable questions

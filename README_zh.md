@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/hero-banner.png" width="100%" alt="researcher-taste — 面向经验型 ML/AI 研究的第一性原理科研 Skill" />
+<img src="./assets/hero-banner.svg" width="100%" alt="research-taste — 面向经验型 ML/AI 研究的第一性原理科研 Skill" />
 
 <p>
   <a href="./README.md">English</a> · <b>简体中文</b>
@@ -13,7 +13,7 @@
 
 从反常日志中发现问题，用公平对照实验检验解释，审计原始 CSV/JSONL 记录，并写出克制、严谨、零浮夸的实证论文。
 
-**`researcher-taste`** 融合了 **何恺明（Kaiming He）的研究方法论** 与 **Princeton University · Zhuang Liu Lab 的 [`writing-guide`](https://github.com/zlab-princeton-internal/writing-guide)**（CC BY 4.0）。
+**`research-taste`** 融合了 **何恺明（Kaiming He）的研究方法论** 与 **Princeton University · Zhuang Liu Lab 的 [`writing-guide`](https://github.com/zlab-princeton-internal/writing-guide)**（CC BY 4.0）。
 
 > **需要顶会级科研绘图、复杂模型框架图、Matplotlib 绘图库或零竖线 LaTeX 三线表？** 全部绘图与制表能力已拆分到独立配套仓库 **[`INWLY/research-figure`](https://github.com/INWLY/research-figure)** — 两个 Skill 既可独立安装使用，也能在撰写论文时自动协同。
 
@@ -21,7 +21,7 @@
 
 ## 模式与入口
 
-[`researcher-taste`](./.agents/skills/researcher-taste/SKILL.md) 面向经验型机器学习、计算机视觉、表征学习和生成模型研究，支持中英文，按手头问题按需加载：
+[`research-taste`](./.agents/skills/research-taste/SKILL.md) 面向经验型机器学习、计算机视觉、表征学习和生成模型研究，支持中英文，按手头问题按需加载：
 
 | 模式 | 手头的材料 | 希望得到的结果 |
 | :--- | :--- | :--- |
@@ -77,7 +77,7 @@ Mode 4（`references/paper-writing.md`）融合何恺明零浮夸实证文风与
 - **语言与格式**：删冗余词、禁用自夸词与 AI 套话（`novel`、`delve`、`underscore`）及缩写词（`isn't`）、统一一般现在时、句首大小写（sentence case）、克制破折号与加粗、合理精度（`81.2%` 而非 `81.23%`），内置中英去浮夸词典。
 - **排版、引用与附录**：去孤行/寡段（`microtype`）、核验每条参考文献（优先会议版 `@inproceedings`、4 字母缩写、去页码卷号、规范 `\citet`/`\citep`）、附录与正文同标准（`\section*{\Large Appendix}`），附带常用 LaTeX 导言区宏包片段。
 
-| 环节 | 普通 AI 默认输出 | 使用 `researcher-taste` 后 |
+| 环节 | 普通 AI 默认输出 | 使用 `research-taste` 后 |
 | :--- | :--- | :--- |
 | **选题与方案** | *“我们提出全新的 X-Net，无缝融合三大协同模块。”* | **直击单一瓶颈：** 先做受控诊断隔离失效根因，再决定最小改动。 |
 | **消融设计** | 更换训练配置后直接比较方法。 | 固定配置估计单因素效应；谈协同则补齐四格交互；主体实验聚焦核心论点。 |
@@ -90,37 +90,37 @@ Mode 4（`references/paper-writing.md`）融合何恺明零浮夸实证文风与
 每次请求仅按需加载对应指南；图表绘制与表格模板交由独立配套仓库 **[`INWLY/research-figure`](https://github.com/INWLY/research-figure)** 处理：
 
 <p align="center">
-  <img src="./assets/workflow-architecture.svg" alt="双 Skill 架构图：researcher-taste 与 research-figure" width="100%" />
+  <img src="./assets/workflow-architecture.svg" alt="双 Skill 架构图：research-taste 与 research-figure" width="100%" />
 </p>
 
 ---
 
 ## 快速安装与使用
 
-### 1. 全局安装 `researcher-taste`（按需搭配 `research-figure`）
+### 1. 全局安装 `research-taste`（按需搭配 `research-figure`）
 
 **Windows（PowerShell）：**
 ```powershell
-git clone https://github.com/INWLY/researcher-taste.git
-cd researcher-taste
+git clone https://github.com/INWLY/research-taste.git
+cd research-taste
 
 foreach ($base in @("$env:USERPROFILE\.gemini\config\skills", "$env:USERPROFILE\.agents\skills")) {
-  $dest = Join-Path $base "researcher-taste"
+  $dest = Join-Path $base "research-taste"
   New-Item -ItemType Directory -Force $base | Out-Null
   Remove-Item -Recurse -Force $dest -ErrorAction SilentlyContinue
-  Copy-Item -Recurse .\.agents\skills\researcher-taste $dest
+  Copy-Item -Recurse .\.agents\skills\research-taste $dest
 }
 ```
 
 **macOS / Linux（bash）：**
 ```bash
-git clone https://github.com/INWLY/researcher-taste.git
-cd researcher-taste
+git clone https://github.com/INWLY/research-taste.git
+cd research-taste
 
 mkdir -p ~/.gemini/config/skills ~/.agents/skills
-rm -rf ~/.gemini/config/skills/researcher-taste ~/.agents/skills/researcher-taste
-cp -r .agents/skills/researcher-taste ~/.gemini/config/skills/researcher-taste
-cp -r .agents/skills/researcher-taste ~/.agents/skills/researcher-taste
+rm -rf ~/.gemini/config/skills/research-taste ~/.agents/skills/research-taste
+cp -r .agents/skills/research-taste ~/.gemini/config/skills/research-taste
+cp -r .agents/skills/research-taste ~/.agents/skills/research-taste
 ```
 
 如需绘图、复杂模型架构图与无竖线 LaTeX 表格模板，请同步安装 **[`INWLY/research-figure`](https://github.com/INWLY/research-figure)**。
@@ -132,11 +132,11 @@ cp -r .agents/skills/researcher-taste ~/.agents/skills/researcher-taste
 在仓库根目录运行，输出目录须为空或尚未创建。[合成样例](./tests/fixtures/runs.csv)含 3 对有效结果（+2、−1、+1 pp；均值 +0.67 pp，样本标准差 1.53 pp）、1 次失败与 2 条未配对记录。
 
 ```sh
-uv run --with matplotlib --with numpy .agents/skills/researcher-taste/scripts/paired_runs.py tests/fixtures/runs.csv --baseline Base --method Ours --metric acc --step 100 --split test --direction higher --plot --outdir demo_figs/paired
+uv run --with matplotlib --with numpy .agents/skills/research-taste/scripts/paired_runs.py tests/fixtures/runs.csv --baseline Base --method Ours --metric acc --step 100 --split test --direction higher --plot --outdir demo_figs/paired
 uv run --with matplotlib --with numpy python -m unittest discover -s tests -v
 ```
 
-去掉 `--plot` 即可仅用 Python 标准库运行审计。详见 [`references/data-analysis.md`](./.agents/skills/researcher-taste/references/data-analysis.md) 与 [`tests/behavior.md`](./tests/behavior.md)。
+去掉 `--plot` 即可仅用 Python 标准库运行审计。详见 [`references/data-analysis.md`](./.agents/skills/research-taste/references/data-analysis.md) 与 [`tests/behavior.md`](./tests/behavior.md)。
 
 ---
 
@@ -146,14 +146,14 @@ uv run --with matplotlib --with numpy python -m unittest discover -s tests -v
 - **Mode 1 · 选题诊断：** “找最可能推翻这个创新点的先例，说明还剩什么可验证的问题。”
 - **Mode 2 · 消融设计：** “围绕单一默认锚点设计 `E0`–`E5` 消融矩阵，优先扫机制曲线并纳入失败样例。”
 - **Mode D · 整理数据：** “按数据集和种子比较这两种方法。列出重复、失败与未配对行，画出每对差值。”
-- **Mode 4 · 写作与审稿：** “按 `researcher-taste` 审查我的论文：去浮夸、核查段落长度、引用规范与附录结构，指出缺口。”
+- **Mode 4 · 写作与审稿：** “按 `research-taste` 审查我的论文：去浮夸、核查段落长度、引用规范与附录结构，指出缺口。”
 
 ---
 
 ## 仓库结构
 
 ```text
-researcher-taste/
+research-taste/
 ├── README.md                                  # 英文说明
 ├── README_zh.md                               # 中文说明
 ├── LICENSE                                    # MIT 开源协议
@@ -168,7 +168,7 @@ researcher-taste/
 │   └── test_evidence.py                       # paired_runs.py 独立回归测试
 ├── research/
 │   └── kaiming-he-analysis.md                 # 深度调研底稿：何恺明 8 篇代表作 × 同期工作
-└── .agents/skills/researcher-taste/           # 可直接安装的 Agent Skill 本体
+└── .agents/skills/research-taste/           # 可直接安装的 Agent Skill 本体
     ├── SKILL.md                               # Modes 0、1、2、D、4 与 research-figure 协同入口
     ├── references/
     │   ├── exploration.md                     # 从异常出发寻找问题

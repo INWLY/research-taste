@@ -1,5 +1,5 @@
 ---
-name: researcher-taste
+name: research-taste
 description: >-
   Apply Kaiming He-inspired research judgment and Zhuang Liu Lab paper-writing
   discipline to empirical ML/AI, CV, representation learning and generative modeling.
@@ -11,7 +11,7 @@ description: >-
   发现问题、定义问题、设计实验、数据审计、论文写作与审稿。
 ---
 
-# Researcher Taste
+# Research Taste
 
 Start with the decision the researcher faces. What finding would change the next experiment, the method chosen, or the sentence the paper can defend? Use the user's language, scope, compute budget and requested output. A quick question may need only one calculation and a recommendation.
 

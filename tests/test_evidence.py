@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 
 os.environ["MPLBACKEND"] = "Agg"
 sys.dont_write_bytecode = True
-skill_taste = Path(__file__).resolve().parents[1] / ".agents/skills/researcher-taste"
+skill_taste = Path(__file__).resolve().parents[1] / ".agents/skills/research-taste"
 sys.path.insert(0, str(skill_taste / "scripts"))
 import paired_runs
 
