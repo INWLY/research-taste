@@ -196,13 +196,57 @@ def write_csv(path, rows, fields):
 
 def plot_pairs(out, pairs, summaries, args):
     """Render the same complete pairs and means used in the exported tables."""
-    from kaiming_plot_kit import apply_kaiming_style, save_figure
+    import matplotlib as mpl
     import matplotlib.pyplot as plt
 
+    base_font_size = 9.0
+    style = {
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"],
+        "mathtext.fontset": "stixsans",
+        "font.size": base_font_size,
+        "axes.titlesize": base_font_size + 0.6,
+        "axes.titleweight": "bold",
+        "axes.titlepad": 6.0,
+        "axes.labelsize": base_font_size,
+        "axes.labelpad": 4.0,
+        "axes.edgecolor": "#2D3748",
+        "axes.linewidth": 0.8,
+        "axes.labelcolor": "#2D3748",
+        "xtick.labelsize": base_font_size - 0.6,
+        "ytick.labelsize": base_font_size - 0.6,
+        "xtick.color": "#2D3748",
+        "ytick.color": "#2D3748",
+        "xtick.direction": "out",
+        "ytick.direction": "out",
+        "xtick.major.width": 0.75,
+        "ytick.major.width": 0.75,
+        "xtick.major.size": 2.8,
+        "ytick.major.size": 2.8,
+        "legend.frameon": False,
+        "legend.fontsize": base_font_size - 0.6,
+        "lines.linewidth": 1.6,
+        "lines.solid_capstyle": "round",
+        "lines.markersize": 4.4,
+        "grid.color": "#CBD5E0",
+        "grid.linestyle": "--",
+        "grid.linewidth": 0.6,
+        "grid.alpha": 0.45,
+        "figure.dpi": 150,
+        "figure.facecolor": "white",
+        "axes.facecolor": "white",
+        "savefig.dpi": 300,
+        "savefig.bbox": "tight",
+        "savefig.pad_inches": 0.05,
+        "savefig.facecolor": "white",
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+        "svg.fonttype": "none",
+        "text.parse_math": False,
+    }
+
     start = 0
-    with plt.rc_context():
-        apply_kaiming_style(9)
-        plt.rcParams["text.parse_math"] = False
+    with mpl.rc_context(style):
         for index, summary in enumerate(summaries, 1):
             n = summary["n"]
             rows = sorted(pairs[start:start + n], key=lambda p: p["delta"])
@@ -231,7 +275,9 @@ def plot_pairs(out, pairs, summaries, args):
                              pad=22)
                 ax.legend(loc="lower center", bbox_to_anchor=(.5, 1), borderaxespad=0)
                 ax.spines[["top", "right"]].set_visible(False)
-                save_figure(fig, out / f"paired_{index:02d}")
+                stem = out / f"paired_{index:02d}"
+                for ext in (".pdf", ".svg", ".png"):
+                    fig.savefig(stem.with_suffix(ext))
             finally:
                 plt.close(fig)
 
@@ -278,7 +324,7 @@ def main(argv=None):
         try:
             plot_pairs(out, pairs, summaries, args)
         except ImportError as err:
-            parser.error(f"Tables saved. Plotting needs the bundled plot kit, matplotlib>=3.6 and numpy. {err}")
+            parser.error(f"Tables saved. Plotting needs matplotlib>=3.6 and numpy. {err}")
 
 
 if __name__ == "__main__":

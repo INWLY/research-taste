@@ -1,19 +1,32 @@
-# Paper Writing & Adversarial Review (Kaiming Prose Style)
+# Paper Writing, Formatting, Citations & Adversarial Review
 
-## Deliver an illustrated paper by default
+> Synthesizes Kaiming He's zero-hype empirical prose with practical writing, layout, citation, appendix, and submission discipline adapted from Zhuang Liu Lab @ Princeton's [writing-guide](https://github.com/zlab-princeton-internal/writing-guide) (CC BY 4.0). Treat rules as strong defaults; break any rule thoughtfully when clarity genuinely improves.
 
-When drafting a manuscript, follow [paper figures](paper-figures.md) alongside this guide. Find evidence and make a first render before drafting around the results. Revise the claim when a plot exposes a contradiction. A figure plan, a caption alone or an empty figure environment is incomplete.
+## Illustrate while drafting (via `research-figure`)
+
+When drafting a manuscript or a full Introduction/Method/Experiments section, use the companion [**`research-figure`**](https://github.com/INWLY/research-figure) skill alongside this guide (if installed). Gather checked evidence and inspect a first render before drafting around the results. Revise the claim when a plot exposes a contradiction. A figure plan, a caption alone, or an empty figure environment is incomplete.
 
 | Drafting scope | Work to carry out in this turn |
 |---|---|
-| Introduction | Make the problem visible with one observation, controlled counterexample or explicitly conceptual contrast. Place and cite it near the first claim. |
+| Introduction | Make the tension visible with one observation, controlled counterexample or explicitly conceptual contrast. Place and cite it near the first claim. |
 | Method | Trace the actual forward pass, render the architecture and enlarge the novel operation. Use the same names, symbols and train/test paths in equations and caption. |
 | Experiments | Read the records, plot the decisive comparison with a boundary or exception, and connect it to representative outputs when available. Quantify what the reader sees. |
 | Full paper | Integrate all applicable roles. Inspect the compiled or rendered manuscript, fix placement and include rerunnable figure sources. |
 
-Keep the requested format. An abstract, a prose-only edit, a review or a short outline does not trigger a full illustration workflow.
+Keep the requested format. An abstract, prose-only edit, review, citation check or short outline does not trigger a full illustration workflow.
 
-## Select the story before polishing
+---
+
+## 1. Reader-First Principles
+
+1. **Write for the reader, not for yourself.** Minimize decoding effort on every sentence.
+   - Do **not** introduce new terminology unless strictly necessary; most landmark papers coin at most **one** new term (e.g., *Transformer*, *ResNet*).
+2. **State the core contributions explicitly.** Readers should never have to guess them. Summarize them clearly in 2–3 sentences inside the Abstract and Introduction (a bulleted list is optional), and echo/paraphrase them consistently where relevant.
+3. **Tell a story with a real conflict.** Every compelling paper establishes a tension the reader cannot ignore—a failing status quo, two goals seemingly in conflict, or a widely accepted belief contradicted by evidence—before presenting the work as the resolution (e.g., ConvNeXt, DyT, Rethinking Pruning).
+4. **Keep most evidence focused on the core claims.** Side analyses are secondary; allocate pages to strong baselines, datasets, and settings that prove your main thesis.
+5. **Never overclaim.** Modest, airtight claims beat grand, fragile ones. Add conditions and scope qualifiers whenever certainty is partial.
+
+## 2. Select the story before polishing
 
 Ask what a skeptical reader would decide differently. For ambiguous evidence, compare two plausible theses against the strongest counterexample. A boundary, negative result, measurement correction or cost trade-off may explain more than a new-method story. Choose the thesis that survives a fair comparator with the fewest unsupported assumptions.
 
@@ -24,15 +37,7 @@ Ask what a skeptical reader would decide differently. For ambiguous evidence, co
 | Lower training time with offline expense | “The training phase took less time” | Total cost, reuse assumptions and checkpoints for time to target |
 | A more separated embedding | “This projection shows …” | Original-space probes and sensitivity to projection settings |
 
-Build the opening around the reader's belief, the observation that challenges it, and the smallest change in belief warranted. Put adverse results where they affect interpretation. Test title, first figure and conclusion together. Would changing the baseline, counting all costs or removing a qualifier reverse the story?
-
-Use the following patterns as options. For a measurement or negative-result paper, replace solution beats with the diagnostic, rejected explanations, scope and consequence. Respect length and format.
-
----
-
-## 1. Build the argument
-
-Before drafting a long section, write a provisional opening and the strongest fair reviewer objection. Find the result that answers the objection. If none does, let the objection shape the title and scope. Order the evidence by the questions a reader would ask next. Remove a paragraph if the next one follows just as well without it.
+Test title, first figure and conclusion together. Would changing the baseline, counting all costs or removing a qualifier reverse the story?
 
 ### Worked example with synthetic timings
 
@@ -46,70 +51,124 @@ An endpoint at 100k steps shows 80.0% in 10 h for a baseline and 80.1% in 7 h wi
 
 **中文开场** — “一次训练省下的 3 小时，能抵消样本打分花掉的 5 小时吗？首次运行的实测总耗时从 10 小时增至 12 小时。若评分可复用且每次训练耗时不变，第二次训练结束时累计耗时才可能占优。”
 
-### Title options
-Name the variable or boundary that changes the decision. Use a question when the answer depends on conditions. Examples from the style corpus follow.
-1. **Declarative Claim**: *"Masked Autoencoders Are Scalable Vision Learners"* / *"Image Generators are Generalist Vision Learners"*
-2. **Core Mechanism + Domain**: *"Deep Residual Learning for Image Recognition"* / *"Momentum Contrast for Unsupervised Visual Representation Learning"*
-3. **First-Principles Question / Return to Essence**: *"Back to Basics: Let Denoising Generative Models Denoise"* / *"Is Noise Conditioning Necessary for Denoising Generative Models?"*
+---
 
-### Abstract and introduction
+## 3. Section Structure & Length Budgets
 
-- Open with a concrete tension or observation. Say what a reader might have expected and why.
-- Introduce the test, intervention or measurement correction that separates competing accounts. Use a mechanism only if tested.
-- Quantify the result against the strongest relevant comparator. Name one material boundary, cost or exception. End with the implication the evidence supports.
-- Give the introduction room to explain why the old comparison left this unresolved. Move implementation details to the method. If shortening the abstract, preserve the qualifier that would change the reader's decision.
+### Paragraph & Hierarchy Discipline
+- **One paragraph = one point.** A reader should be able to summarize every paragraph effortlessly in one short sentence; otherwise split it.
+- **Target length**: **5–8 lines** in single-column format, or at most **~14 lines** in double-column format (excluding citations). Merge orphan paragraphs shorter than 3 lines.
+- **Abstract budget**: Under **18 lines** in single-column format; shorter is often stronger (10–14 lines is ideal).
+- **Heading discipline**: Do **not** use `\subsubsection`. Never leave a section with **only one subsection**—either merge it into the section or add a second subsection.
+- **Informative titles**: For Method and Analysis sections, consider concise descriptive or question-style titles (e.g., *"What Do Normalization Layers Do?"*, *"Modernizing a ConvNet: a Roadmap"*).
 
-### Related work
-- **Do not** write *"Author A did X. Author B did Y. Author C did Z."*
-- **Do** organize prior work by the **conceptual axes** you introduced (e.g., *End-to-end vs. Memory Bank*, *Discrete Tokenizer vs. Pixel Reconstruction*).
-- Give generous, accurate credit to predecessors—especially close contemporaneous works—and pinpoint the **exact structural difference** rather than dismissing them.
-
-### Method (Intuition → Formulation → Explicit Omissions)
-1. **Intuition First**: Before any equation, give a 1–2 sentence geometric, statistical, or systems-level intuition.
-2. **Clean Math & Notation**: Introduce the fewest symbols necessary; reuse them consistently across text, figures, and tables.
-3. **Explicit omissions**: Explain which complexity was removed and which controls test its contribution.
-4. **Compact Algorithm / Architecture Summary**: Use pseudocode or a diagram if it clarifies the implementation. Show enough detail to reproduce the key step.
-
-### Experiments & Discussion
-- Give the **Default Setting / Implementation Details** (concise, reproducible) so every subsequent table can anchor to it.
-- Lead with **Ablation / Main Properties** when the paper's contribution is a new principle or paradigm (like MAE, ResNet, MoCo), then present **System-Level Comparisons** and **Transfer Learning**.
-- Include an honest **Discussion / Limitations** subsection that examines failure modes, unexpected behaviors, or open questions.
+### Section-by-Section Blueprint
+- **Title**: Name the variable, mechanism, or boundary that changes the decision. Patterns: (1) *Declarative Claim* (*"Masked Autoencoders Are Scalable Vision Learners"*), (2) *Core Mechanism + Domain* (*"Deep Residual Learning for Image Recognition"*), (3) *First-Principles Question* (*"Back to Basics: Let Denoising Generative Models Denoise"*).
+- **Abstract & Introduction**:
+  - Open with a concrete tension or observation, introduce the diagnostic/intervention, quantify the result against the strongest comparator, note one material boundary/cost, and end with the supported implication.
+  - **Keep method-level details out of the Introduction.** Specific data versions, tools, hyperparameters, or phrases requiring later definitions belong in Method/Setup.
+  - Keep the Introduction focused on problem, motivation, and high-level contributions; preserve qualifiers that affect the reader's decision when trimming the Abstract.
+- **Method (Intuition → Formulation → Explicit Omissions)**:
+  - Lead with 1–2 sentences of geometric, statistical, or systems intuition before equations.
+  - Reuse the fewest necessary symbols consistently across text, equations, figures, and tables.
+  - State explicitly which complexity was omitted and which controls test it.
+  - Include compact pseudocode or a diagram if it clarifies the decisive operation.
+- **Experiments, Failure Cases & Limitations**:
+  - Give a concise, reproducible **default setting** upfront.
+  - Lead with ablation/properties when the contribution is a principle or paradigm; follow with system-level comparisons and transfer tests.
+  - **Show concrete failure cases** (especially for VLM, VQA, and generation work) in the main body or appendix.
+  - **Explicitly discuss limitations** rather than hiding edge cases or costs.
+- **Related Work** (default placement: **before Conclusion**):
+  - Placing Related Work before the Conclusion keeps the narrative flowing directly from Introduction into Method (move it after Introduction only if readers genuinely need that prerequisite background first).
+  - Keep it tight: **2–3 solid paragraphs** (6–8 lines each, excluding citations), 4 at most.
+  - Organize by **conceptual axes**—not *"A did X. B did Y."* Start each topic with `\paragraph{}`, **not** a `\subsection`. Credit close predecessors accurately and pinpoint the exact structural difference.
+- **Conclusion and Discussion**:
+  - **Go beyond the Abstract.** Do not merely paraphrase summary numbers. Use *"Conclusion and Discussion"* to add implications, interpretation, open questions, or future directions not contained in the Abstract.
 
 ---
 
-## 2. The De-Hyping Dictionary (Prose Guardrails)
+## 4. Language, De-Hyping & Formatting Discipline
 
-Treat these replacements as examples. Remove unsupported assertions. Words like consistent, general and significant and claims of zero extra parameters also require evidence.
+### Sentence-Level Clarity
+- **Cut filler ruthlessly**: *"X is a method that does ..."* → *"X does ..."*; *"in order to"* → *"to"*.
+- **Zero typos everywhere—especially captions.** Captions attract last-minute edits; always re-check them after revisions.
+- **Vary sentence length** and break up chains of `which`, `that`, `and`, or trailing `-ing` clauses (`highlighting`, `demonstrating`) into crisp separate sentences.
+- **Consistent tense**: Use **simple present** consistently within each section (simple past is also acceptable in Related Work if kept uniform).
+- **Formal register**: No contractions (`isn't` → `is not`, `don't` → `do not`). Spell out abbreviations on first use (unless naming a cited prior work).
+- **Correct Latin abbreviations**: `i.e.,` (*that is*) and `e.g.,` (*for example*) — periods included, trailing comma required (`e.g., ImageNet`).
+- **Cite claimed consensus**: Never write *"commonly assumed"* or *"widely believed"* without a citation establishing it.
+- **Avoid AI clichés**: Strip words such as `delve`, `underscore`, `tapestry`, `realm`, `multifaceted`, `crucial`, `pivotal`, `seamlessly`, `leverage` (when plain `use` works).
 
-| Avoid (Hype / Vague Fluff) | Prefer (Kaiming Scientific Prose) |
+### The De-Hyping Dictionary (EN & ZH)
+
+| Avoid (Hype / Vague Fluff) | Prefer (Empirical Scientific Prose) |
 | :--- | :--- |
-| *novel, pioneering* | Describe the change and name the closest prior design. |
+| *novel, pioneering, critical, great* | Describe the exact change and name the closest prior design (`new` or `comprehensive` only when factual). |
 | *dramatic, consistent, state of the art* | Report the effect, matched conditions, repetitions and largest exception. |
 | *seamlessly integrates* | Name the operation, input and output. |
 | *plug-and-play, free* | Report new dependencies, preparation cost and inference overhead. |
-| *learns faster* | At a fixed step, name the observed time and score. At a fixed target, show the measured time to reach it. |
+| *learns faster* | At a fixed step, state observed time and score. At a fixed target, show measured time to reach it. |
 
-### Chinese revisions (中文去浮夸)
+| 需要核查的中文表述 | 改写方向 |
+| :--- | :--- |
+| 首次提出 | 指明与最接近工作的可验证差别；检索范围有限时删去优先权断言。 |
+| 三个模块相互协同 | 明确共同基线、交互对比（四格实验）和仍可能存在的混杂。 |
+| 显著超越 | 写明比较对象、绝对差、单位、重复次数和不确定性；勿混淆“%”与“百分点（pp）”。 |
+| 实现泛化 | 交代未参与选择的任务、环境和例外，限定适用范围。 |
 
-| 需要核查的说法 | 改写方向 |
-|---|---|
-| 首次提出 | 指明与最接近工作的可验证差别，检索范围有限时删去优先权断言。 |
-| 三个模块相互协同 | 明确共同基线、交互对比和仍可能存在的混杂。 |
-| 显著超越 | 写明比较对象、绝对差、单位、重复次数和不确定性。不要把百分比和百分点混用。 |
-| 实现泛化 | 交代未参与选择的任务、环境和例外，限定结论适用范围。 |
+### Formatting Consistency
+- **Pick one spelling/style globally**: italic vs. roman `e.g.,`, `pre-training` vs. `pretraining`, `GPT-6` vs. `GPT 6`, short vs. long dashes, math-mode numbers (`$82.8$`) vs. plain (`82.8`) within text and within tables.
+- **Limit em/en dashes (`---` / `--`)**: Use at most a couple across the entire paper; remove excess AI-inserted dashes.
+- **Bold sparingly**: Do not bold whole sentences or multiple phrases per paragraph—when everything is bold, nothing stands out.
+- **Sentence-case capitalization**: Capitalize only sentence starts, titles, and proper nouns—not after colons (`:`), dashes (`—`), list numbers, or in table headers and figure labels.
+- **Right numerical precision**: Avoid false precision (prefer `81.2%` over `81.23%` unless differences live in the second decimal).
+- **Smooth paragraph headings**: Use MAE-style `\paragraph{Mask sampling strategy.}` (sentence case, see Section 8).
+
+### Reverse Outlining & Claim-Support Check
+1. Extract only the **first sentence of each paragraph** across a section and read sequentially; restructure if the logical chain breaks.
+2. Trace every empirical claim to checked results, background claims to primary sources, and mathematical claims to explicit assumptions. Narrow or delete unsupported sentences.
 
 ---
 
-## 3. Sentence & Paragraph Flow Rules
+## 5. Layout, Citations & Bibliography Hygiene
 
-1. **One Paragraph = One Message**: Put the topic claim in Sentence 1.
-2. **Logical chain**: Across the section, connect observations, rival hypotheses, design, evidence and takeaway as needed. A single paragraph can handle just one step.
-3. **Reverse Outlining**: After drafting a section, extract only the first sentence of each paragraph. Read them sequentially. If they do not read like a tight logical proof, restructure before polishing word choice.
-4. **Claim support**: Trace empirical claims to results, background to primary sources and mathematics to arguments and assumptions. Check entailment, then narrow or cut unsupported claims.
+### Layout Checks (Final Pass Only)
+- Do **not** squeeze prose to fit page limits while drafting; tune page limits only in the final 24 hours.
+- **Eliminate widow lines** (1–3 orphan words on a paragraph's last line) and **widow paragraphs** (last line spilling alone onto the next column/page). `\usepackage{microtype}` helps.
+- Place every figure/table near the prose describing it (ideally right below the corresponding setup text / within half a page). Inspect vertical gaps around floats after LaTeX layout.
+
+### Citations & `.bib` Hygiene
+- **Verify every single reference**: Real paper, exact title, authors, year, and intended paper (watch colliding method names). Never trust LLM-generated BibTeX without checking.
+- **Precision & density**: Cite the most relevant primary works with balanced density across sections (as a benchmark, thorough ML papers often carry 60–90+ references). Leave a space between text and `\cite`. Order multiple citations chronologically.
+- **`\citet` vs. `\citep` test**: Remove the citation mentally—if the sentence stays grammatically complete, use `\citep` (`as shown previously~\citep{x}`); if removing it breaks the sentence, use `\citet` (`\citet{x} show that...`).
+- **Clean `.bib` format**:
+  - Use **published versions** (`@inproceedings`) over arXiv (`@article`) when available.
+  - Use **4-letter venue abbreviations** (`CVPR`, `ICML`, `ICLR`, `NeurIPS`), not verbose full proceedings titles.
+  - Remove clutter (`pages`, `volume`, `number`, extra URLs/notes where unneeded).
+  - Deduplicate entries thoroughly. Prefer starting from Google Scholar entries and cleaning them to match the rules above.
+- **Soft link colors**: Use MAE-style blue citations (`#0071BC`) instead of jarring neon green/pink (snippet in Section 8).
 
 ---
 
-## 4. Kaiming-Style Adversarial Self-Review Checklist
+## 6. Appendix, Project Setup, LLM Audit & Submission
+
+### Appendix Standards
+- Apply the **same** writing, figure, formatting, and layout standards as the main body.
+- Avoid sparse pages with a single tiny figure and huge whitespace—resize, combine, or add prose. Every section/subsection needs descriptive text, and paragraphs should not all be 1–3 lines.
+- Use `\newpage` at section boundaries to isolate float cascades—skip it if it leaves the prior page more than half empty.
+- Cross-check that every appendix reference (`Appendix B`) exists and that numbers/names stay synced with the main text.
+- If the appendix exceeds 5 pages, add a table of contents (`\minitoc` or manual `\hyperref` list).
+- Start with `\section*{\Large Appendix}` and call it *"Appendix"* rather than *"supplementary materials"*.
+
+### Project Setup, Verification & Submission
+- **Workspace hygiene**: Prefer one `main.tex` (easy global search/review); define `\newcommand{\method}{Name\xspace}`; sync local builds cleanly (e.g., Overleaf + Dropbox); remove stale `.tex`, `.bib`, and unused figure files before sharing.
+- **LLM review workflow**: Prefer **suggestion-only reviews** rather than blind direct rewriting. Inspect `.tex` source and compiled PDF together across **more than one strong model/session**—fresh sessions catch different typos, inconsistencies, and guide violations. Check and disclose LLM use per venue policy.
+- **Final submission**: Fill conference page limits accurately (arXiv does not need forced filling); sync OpenReview/arXiv abstracts with the final PDF (**strip LaTeX macros** like `\citet`, `\emph`, `\method`); hide author comments (`\commentsfalse`) and strip private LaTeX comments before publishing arXiv source; add venue info to arXiv comments after acceptance.
+- **Code release & dissemination** (zero-hype): README with exact run commands, paper metadata, license, BibTeX, and clickable links; concise X/LinkedIn thread, blog post, or ~5-min slide video sharing the work and lessons without hype.
+
+---
+
+## 7. Kaiming-Style Adversarial Self-Review Checklist
 
 Before finalizing any draft, run these 8 skeptical-reviewer questions:
 
@@ -124,8 +183,39 @@ Before finalizing any draft, run these 8 skeptical-reviewer questions:
 
 ---
 
-## 5. Output Contract
+## 8. Useful LaTeX Preamble Commands
 
-For a rewrite, deliver the requested prose. Use the reverse outline and claim map internally unless requested or helpful. Track each central claim, source, comparator, scope, strongest alternative, what would overturn it and allowed wording. In Chinese, distinguish “本次观察到”, “在……假设下推算” and “尚待独立验证”.
+```latex
+% Finer micro-typography (helps eliminate widow lines)
+\usepackage{microtype}
 
-For review, prioritize findings by risk to the conclusion. Locate the passage or figure, explain what the reader can infer, and propose the smallest revision or experiment that resolves the issue. Skip inapplicable checks.
+% Method name (\xspace adds trailing space automatically)
+\usepackage{xspace}
+\newcommand{\method}{MethodName\xspace}
+
+% MAE-style soft citation and link colors
+\usepackage{xcolor}
+\usepackage[pagebackref=false, breaklinks=true, colorlinks,
+            citecolor=citecolor, linkcolor=linkcolor, bookmarks=false]{hyperref}
+\definecolor{citecolor}{HTML}{0071BC}
+\definecolor{linkcolor}{HTML}{ED1C24}
+
+% Clean URL line breaks
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-}
+
+% Compact bold paragraph titles (sentence case)
+\renewcommand{\paragraph}[1]{\vspace{1.25mm}\noindent\textbf{#1}}
+
+% Toggle author comments off cleanly before submission (\commentsfalse)
+\newif\ifcomments \commentstrue
+\newcommand{\note}[1]{\ifcomments{\color{orange}[TODO: #1]}\fi}
+```
+
+---
+
+## 9. Output Contract & Attribution
+
+- **Rewrite / Draft**: Deliver the requested prose. Keep reverse outlines and claim-evidence maps internal unless helpful or requested. In Chinese, distinguish “本次观察到”, “在……假设下推算”, and “尚待独立验证”.
+- **Review**: Prioritize findings by risk to the conclusion. Cite the exact passage, explain what a reader can legitimately infer, and propose the smallest edit or experiment that resolves it.
+- **Attribution**: Workflow and formatting rules adapted in part from [zlab-princeton-internal/writing-guide](https://github.com/zlab-princeton-internal/writing-guide) by Zhuang Liu Lab @ Princeton University (CC BY 4.0), integrated with Kaiming He empirical research methodology.

@@ -35,6 +35,10 @@ Start from the decision and competing predictions. If the available measurements
   - *MAE*: Explicitly analyzed why random masking beats block/grid masking and why pixel-level reconstruction is blurry yet produces superior representations.
 - Reviewers trust authors who tell them where the boundary is; they distrust authors who pretend every knob miraculously boosts every metric.
 
+### Pillar 6: Core-Evidence Majority & Failure Cases
+- **Keep the bulk of experiments aimed at the core claims.** Devote most datasets, settings, and essential baseline comparisons to verifying your primary contributions; do not let intriguing side analyses crowd out decisive proof.
+- **Inspect and report concrete failure cases**, especially for VLM, VQA, and generative tasks (in the main body if space allows, or in the appendix). Failure cases show readers what the method actually does and where it breaks.
+
 ---
 
 ## 2. Experiment Design Blueprint (Pre-Run Checklist)
