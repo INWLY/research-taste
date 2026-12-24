@@ -1,127 +1,107 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 436" width="1040" height="436"
-     font-family="Arial, Helvetica, DejaVu Sans, sans-serif" fill="#000000">
-  <title>Two-skill research architecture: research-taste and research-figure</title>
-  <rect x="0" y="0" width="1040" height="436" fill="#FFFFFF"/>
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 416" width="1280" height="416">
+  <title>Two-skill architecture: research-taste and research-figure</title>
+  <rect x="0" y="0" width="1280" height="416" fill="#FFFFFF"/>
 
-  <!-- Outer frame 1: research-taste -->
-  <rect x="18" y="18" width="1004" height="236" rx="6" fill="#F4F7FB" stroke="#000000" stroke-width="1.2"/>
-  <text x="36" y="42" font-size="14" font-weight="bold" fill="#000000">research-taste</text>
-  <text x="152" y="42" font-size="12.5" fill="#334155">Discovery, problem framing, experiments, data audit, and paper writing</text>
+  <!-- Left column: mirrors Option C hero-banner wordmark aesthetic -->
+  <g transform="translate(64, 0)">
+    <!-- Upper anchor: research-taste -->
+    <text x="0" y="150" fill="#1E3348"
+          font-family="Georgia, 'Times New Roman', serif" font-size="38" letter-spacing="-0.6">
+      <tspan font-weight="bold">research-</tspan><tspan font-style="italic" font-weight="normal">taste</tspan>
+    </text>
+    <rect x="2" y="164" width="52" height="3" rx="1.5" fill="#2563EB"/>
+    <text x="2" y="190" fill="#64748B" font-family="Arial, Helvetica, sans-serif" font-size="13.5">
+      Load only the needed guide
+    </text>
 
-  <!-- Entry node: research-taste SKILL.md -->
-  <rect x="36" y="112" width="166" height="84" rx="4" fill="#1B3B6F" stroke="#000000" stroke-width="1.1"/>
-  <g text-anchor="middle" fill="#FFFFFF">
-    <text x="119" y="148" font-size="14" font-weight="bold">SKILL.md</text>
-    <text x="119" y="170" font-size="11.5">Load only the</text>
-    <text x="119" y="186" font-size="11.5">needed guide</text>
+    <!-- Lower companion anchor: research-figure -->
+    <text x="0" y="346" fill="#1E3348"
+          font-family="Georgia, 'Times New Roman', serif" font-size="29" letter-spacing="-0.4">
+      <tspan font-weight="bold">research-</tspan><tspan font-style="italic" font-weight="normal">figure</tspan>
+    </text>
+    <rect x="2" y="359" width="42" height="2.8" rx="1.4" fill="#C44E52"/>
+    <text x="2" y="381" fill="#64748B" font-family="Arial, Helvetica, sans-serif" font-size="12.5">
+      Standalone companion repo
+    </text>
   </g>
 
-  <!-- Crisp black routing lines -->
-  <path d="M202 154 H232 M232 76 V232" stroke="#000000" stroke-width="1.2" fill="none"/>
-  <g stroke="#000000" stroke-width="1.2">
-    <line x1="232" y1="76" x2="254" y2="76"/>
-    <line x1="232" y1="115" x2="254" y2="115"/>
-    <line x1="232" y1="154" x2="254" y2="154"/>
-    <line x1="232" y1="193" x2="254" y2="193"/>
-    <line x1="232" y1="232" x2="254" y2="232"/>
+  <!-- Center smooth Bezier curve fan from hollow SKILL.md node to 5 hollow row dots -->
+  <g fill="none" stroke="#93B4E8" stroke-width="1.9" stroke-linecap="round">
+    <path d="M 378 156 C 410 156, 408 58, 434 58"/>
+    <path d="M 378 156 C 406 156, 410 107, 434 107"/>
+    <path d="M 378 156 C 408 156, 410 156, 434 156"/>
+    <path d="M 378 156 C 406 156, 410 205, 434 205"/>
   </g>
-  <g fill="#000000">
-    <polygon points="258,76 250,72.5 250,79.5"/>
-    <polygon points="258,115 250,111.5 250,118.5"/>
-    <polygon points="258,154 250,150.5 250,157.5"/>
-    <polygon points="258,193 250,189.5 250,196.5"/>
-    <polygon points="258,232 250,228.5 250,235.5"/>
-  </g>
+  <!-- Highlighted cobalt path to Writing & review -->
+  <path d="M 378 156 C 410 156, 408 254, 434 254"
+        fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round"/>
 
-  <!-- Mode rows inside research-taste -->
-  <g font-size="12">
-    <!-- Mode 0 -->
-    <rect x="260" y="61" width="742" height="30" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <rect x="268" y="66" width="22" height="20" rx="2" fill="#18695F"/>
-    <text x="279" y="80.5" text-anchor="middle" fill="#FFFFFF" font-size="11.5">0</text>
-    <text x="302" y="80.5">Exploration</text>
-    <text x="505" y="80.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="11">references/exploration.md</text>
-    <text x="774" y="80.5" fill="#1F2937">Falsifiable question &amp; stop rule</text>
+  <!-- Central hollow cobalt anchor dot -->
+  <circle cx="372" cy="156" r="7.5" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.4"/>
+  <text x="372" y="136" text-anchor="middle" fill="#1D4ED8"
+        font-family="Consolas, 'DejaVu Sans Mono', monospace" font-size="11.5" font-weight="bold">
+    SKILL.md
+  </text>
 
-    <!-- Mode 1 -->
-    <rect x="260" y="100" width="742" height="30" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <rect x="268" y="105" width="22" height="20" rx="2" fill="#1B76D2"/>
-    <text x="279" y="119.5" text-anchor="middle" fill="#FFFFFF" font-size="11.5">1</text>
-    <text x="302" y="119.5">Problem framing</text>
-    <text x="505" y="119.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="11">references/problem-formulation.md</text>
-    <text x="774" y="119.5" fill="#1F2937">Closest prior work &amp; gap</text>
+  <!-- Subtle vertical dashed handoff connecting row 4 down to research-figure strip -->
+  <path d="M 352 346 L 424 346" fill="none" stroke="#E2B4B6" stroke-width="1.6" stroke-dasharray="4,4"/>
+  <path d="M 826 276 C 826 294, 826 296, 826 309" fill="none" stroke="#C44E52" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <polygon points="826,315 821.8,307 830.2,307" fill="#C44E52"/>
+  <text x="838" y="298" fill="#9A3F42" font-family="Arial, Helvetica, sans-serif" font-size="11.5">
+    Co-activates when drafting papers
+  </text>
 
-    <!-- Mode 2 -->
-    <rect x="260" y="139" width="742" height="30" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <rect x="268" y="144" width="22" height="20" rx="2" fill="#1B76D2"/>
-    <text x="279" y="158.5" text-anchor="middle" fill="#FFFFFF" font-size="11.5">2</text>
-    <text x="302" y="158.5">Experiments &amp; ablations</text>
-    <text x="505" y="158.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="11">references/ablation-and-experiments.md</text>
-    <text x="774" y="158.5" fill="#1F2937">Matched controls &amp; failure cases</text>
+  <!-- Right column: 5 airy hairline rows -->
+  <g font-family="Arial, Helvetica, sans-serif">
+    <!-- Row 0 -->
+    <rect x="442" y="38" width="774" height="40" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.1"/>
+    <circle cx="434" cy="58" r="4.5" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2.0"/>
+    <text x="468" y="63" fill="#2563EB" font-size="13.5" font-weight="bold">0</text>
+    <text x="498" y="63" fill="#1E3348" font-size="14.5" font-weight="bold">Exploration</text>
+    <text x="690" y="62.5" fill="#64748B" font-family="Consolas, 'DejaVu Sans Mono', monospace" font-size="12">exploration.md</text>
+    <text x="954" y="63" fill="#475569" font-size="13">Falsifiable question &amp; stop rule</text>
 
-    <!-- Mode D -->
-    <rect x="260" y="178" width="742" height="30" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <rect x="268" y="183" width="22" height="20" rx="2" fill="#18695F"/>
-    <text x="279" y="197.5" text-anchor="middle" fill="#FFFFFF" font-size="11.5">D</text>
-    <text x="302" y="197.5">Data analysis</text>
-    <text x="505" y="197.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="11">data-analysis.md + paired_runs.py</text>
-    <text x="774" y="197.5" fill="#1F2937">Audited paired contrasts (standalone)</text>
+    <!-- Row 1 -->
+    <rect x="442" y="87" width="774" height="40" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.1"/>
+    <circle cx="434" cy="107" r="4.5" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2.0"/>
+    <text x="468" y="112" fill="#2563EB" font-size="13.5" font-weight="bold">1</text>
+    <text x="498" y="112" fill="#1E3348" font-size="14.5" font-weight="bold">Problem framing</text>
+    <text x="690" y="111.5" fill="#64748B" font-family="Consolas, 'DejaVu Sans Mono', monospace" font-size="12">problem-formulation.md</text>
+    <text x="954" y="112" fill="#475569" font-size="13">Closest prior work &amp; gap</text>
 
-    <!-- Mode 4 -->
-    <rect x="260" y="217" width="742" height="30" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <rect x="268" y="222" width="22" height="20" rx="2" fill="#483E8C"/>
-    <text x="279" y="236.5" text-anchor="middle" fill="#FFFFFF" font-size="11.5">4</text>
-    <text x="302" y="236.5">Paper writing &amp; review</text>
-    <text x="505" y="236.5" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="11">references/paper-writing.md</text>
-    <text x="774" y="236.5" fill="#1F2937">Kaiming prose + zlab writing-guide</text>
-  </g>
+    <!-- Row 2 -->
+    <rect x="442" y="136" width="774" height="40" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.1"/>
+    <circle cx="434" cy="156" r="4.5" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2.0"/>
+    <text x="468" y="161" fill="#2563EB" font-size="13.5" font-weight="bold">2</text>
+    <text x="498" y="161" fill="#1E3348" font-size="14.5" font-weight="bold">Experiments</text>
+    <text x="690" y="160.5" fill="#64748B" font-family="Consolas, 'DejaVu Sans Mono', monospace" font-size="12">ablation-and-experiments.md</text>
+    <text x="954" y="161" fill="#475569" font-size="13">Matched controls &amp; failure cases</text>
 
-  <!-- Handoff arrow between the two standalone skills -->
-  <line x1="520" y1="254" x2="520" y2="278" stroke="#000000" stroke-width="1.3"/>
-  <polygon points="520,283 516.5,275 523.5,275" fill="#000000"/>
-  <text x="532" y="272" font-size="11" fill="#000000">Co-activates when drafting illustrated manuscripts (standalone when used separately)</text>
+    <!-- Row D -->
+    <rect x="442" y="185" width="774" height="40" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.1"/>
+    <circle cx="434" cy="205" r="4.5" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2.0"/>
+    <text x="468" y="210" fill="#2563EB" font-size="13.5" font-weight="bold">D</text>
+    <text x="498" y="210" fill="#1E3348" font-size="14.5" font-weight="bold">Data analysis</text>
+    <text x="690" y="209.5" fill="#64748B" font-family="Consolas, 'DejaVu Sans Mono', monospace" font-size="12">data-analysis.md + paired_runs.py</text>
+    <text x="954" y="210" fill="#475569" font-size="13">Audited paired contrasts</text>
 
-  <!-- Outer frame 2: research-figure -->
-  <rect x="18" y="284" width="1004" height="134" rx="6" fill="#FBF5F2" stroke="#000000" stroke-width="1.2"/>
-  <text x="36" y="308" font-size="14" font-weight="bold" fill="#000000">research-figure</text>
-  <text x="155" y="308" font-size="12.5" fill="#334155">Figures, architecture diagrams, plots, LaTeX tables, pseudocode, and print-width checks</text>
+    <!-- Row 4 (focal cobalt accent) -->
+    <rect x="442" y="234" width="774" height="42" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.25"/>
+    <circle cx="434" cy="254" r="5" fill="#2563EB" stroke="#1D4ED8" stroke-width="1.5"/>
+    <text x="468" y="260" fill="#1D4ED8" font-size="13.5" font-weight="bold">4</text>
+    <text x="498" y="260" fill="#1E3348" font-size="14.5" font-weight="bold">Writing &amp; review</text>
+    <text x="690" y="259.5" fill="#1E40AF" font-family="Consolas, 'DejaVu Sans Mono', monospace" font-size="12">paper-writing.md</text>
+    <text x="954" y="260" fill="#1E3348" font-size="13">Kaiming + zlab writing-guide</text>
 
-  <!-- Entry node: research-figure SKILL.md -->
-  <rect x="36" y="325" width="166" height="74" rx="4" fill="#B65B3A" stroke="#000000" stroke-width="1.1"/>
-  <g text-anchor="middle" fill="#FFFFFF">
-    <text x="119" y="357" font-size="14" font-weight="bold">SKILL.md</text>
-    <text x="119" y="378" font-size="11.5">Scanning Test &amp;</text>
-    <text x="119" y="392" font-size="11.5">figure-guide rules</text>
-  </g>
-
-  <path d="M202 362 H232 M232 332 V392" stroke="#000000" stroke-width="1.2" fill="none"/>
-  <g stroke="#000000" stroke-width="1.2">
-    <line x1="232" y1="332" x2="254" y2="332"/>
-    <line x1="232" y1="362" x2="254" y2="362"/>
-    <line x1="232" y1="392" x2="254" y2="392"/>
-  </g>
-  <g fill="#000000">
-    <polygon points="258,332 250,328.5 250,335.5"/>
-    <polygon points="258,362 250,358.5 250,365.5"/>
-    <polygon points="258,392 250,388.5 250,395.5"/>
-  </g>
-
-  <!-- Three module cards inside research-figure -->
-  <g font-size="11.8">
-    <rect x="260" y="319" width="742" height="26" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <text x="274" y="336">Paper figures &amp; layout</text>
-    <text x="480" y="336" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="10.8">paper-figures.md, paper_canvas.py</text>
-    <text x="774" y="336" fill="#1F2937">Vector PDF, captions &amp; page rhythm</text>
-
-    <rect x="260" y="349" width="742" height="26" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <text x="274" y="366">Architectures &amp; diagrams</text>
-    <text x="480" y="366" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="10.8">complex-architecture.md, architecture.py</text>
-    <text x="774" y="366" fill="#1F2937">Crisp black borders, arrows &amp; checks</text>
-
-    <rect x="260" y="379" width="742" height="26" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.9"/>
-    <text x="274" y="396">Plots, tables &amp; code</text>
-    <text x="480" y="396" font-family="Consolas, DejaVu Sans Mono, monospace" font-size="10.8">kaiming_plot_kit.py, mae_comparison_table.tex</text>
-    <text x="774" y="396" fill="#1F2937">Arial, round ticks, 0 vertical rules</text>
+    <!-- Companion research-figure card -->
+    <rect x="442" y="317" width="774" height="58" rx="9" fill="#FDF9F8" stroke="#E8D8D5" stroke-width="1.2"/>
+    <circle cx="434" cy="346" r="4.8" fill="#FFFFFF" stroke="#C44E52" stroke-width="2.1"/>
+    <text x="468" y="342" fill="#9A3F42" font-size="13.5" font-weight="bold">Mode 3 · Visuals &amp; LaTeX Tables</text>
+    <text x="1192" y="342" text-anchor="end" fill="#9A3F42"
+          font-family="Consolas, 'DejaVu Sans Mono', monospace" font-size="11.5">INWLY/research-figure</text>
+    <text x="468" y="362" fill="#475569" font-family="Consolas, 'DejaVu Sans Mono', monospace" font-size="11.5">
+      paper-figures.md  ·  complex-architecture.md  ·  visuals-and-tables.md  →  Vector PDF
+    </text>
   </g>
 </svg>
