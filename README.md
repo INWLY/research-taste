@@ -101,8 +101,8 @@ Each request loads only the guide needed, while handing off figure/diagram/table
 
 **macOS / Linux (`bash`):**
 ```bash
-git clone https://github.com/INWLY/researcher-taste-skill.git
-cd researcher-taste-skill
+git clone https://github.com/INWLY/researcher-taste.git
+cd researcher-taste
 
 mkdir -p ~/.gemini/config/skills ~/.agents/skills
 rm -rf ~/.gemini/config/skills/researcher-taste ~/.agents/skills/researcher-taste
@@ -112,8 +112,8 @@ cp -r .agents/skills/researcher-taste ~/.agents/skills/researcher-taste
 
 **Windows (`PowerShell`):**
 ```powershell
-git clone https://github.com/INWLY/researcher-taste-skill.git
-cd researcher-taste-skill
+git clone https://github.com/INWLY/researcher-taste.git
+cd researcher-taste
 
 foreach ($base in @("$env:USERPROFILE\.gemini\config\skills", "$env:USERPROFILE\.agents\skills")) {
   $dest = Join-Path $base "researcher-taste"
@@ -153,7 +153,7 @@ Omit `--plot` to run strictly on the Python standard library. Inspect `audit.csv
 ## Repository Structure
 
 ```text
-researcher-taste-skill/
+researcher-taste/
 ├── README.md                                  # English overview
 ├── README_zh.md                               # Chinese overview
 ├── LICENSE                                    # MIT License

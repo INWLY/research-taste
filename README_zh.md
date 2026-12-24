@@ -101,8 +101,8 @@ Mode 4（`references/paper-writing.md`）融合何恺明零浮夸实证文风与
 
 **Windows（PowerShell）：**
 ```powershell
-git clone https://github.com/INWLY/researcher-taste-skill.git
-cd researcher-taste-skill
+git clone https://github.com/INWLY/researcher-taste.git
+cd researcher-taste
 
 foreach ($base in @("$env:USERPROFILE\.gemini\config\skills", "$env:USERPROFILE\.agents\skills")) {
   $dest = Join-Path $base "researcher-taste"
@@ -114,8 +114,8 @@ foreach ($base in @("$env:USERPROFILE\.gemini\config\skills", "$env:USERPROFILE\
 
 **macOS / Linux（bash）：**
 ```bash
-git clone https://github.com/INWLY/researcher-taste-skill.git
-cd researcher-taste-skill
+git clone https://github.com/INWLY/researcher-taste.git
+cd researcher-taste
 
 mkdir -p ~/.gemini/config/skills ~/.agents/skills
 rm -rf ~/.gemini/config/skills/researcher-taste ~/.agents/skills/researcher-taste
@@ -153,7 +153,7 @@ uv run --with matplotlib --with numpy python -m unittest discover -s tests -v
 ## 仓库结构
 
 ```text
-researcher-taste-skill/
+researcher-taste/
 ├── README.md                                  # 英文说明
 ├── README_zh.md                               # 中文说明
 ├── LICENSE                                    # MIT 开源协议
