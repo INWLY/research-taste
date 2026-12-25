@@ -70,7 +70,7 @@ Every operator in Mode 1 is grounded in how Kaiming He framed problems **relativ
 
 ## Writing Discipline (Kaiming Prose + Princeton zlab `writing-guide`)
 
-Mode 4 (`references/paper-writing.md`) combines Kaiming He's zero-hype empirical voice with practical discipline from Zhuang Liu Lab @ Princeton's `writing-guide`:
+Mode 4 (`references/writing-prose.md`, `review-checklist.md`, `latex-and-submission.md`) combines Kaiming He's zero-hype empirical voice with practical discipline from Zhuang Liu Lab @ Princeton's `writing-guide`:
 
 - **Reader-first clarity**: Build a real conflict in the motivation; introduce at most one new term unless strictly necessary; state core contributions explicitly in 2–3 sentences; never overclaim.
 - **Structure & length**: One point per paragraph (5–8 lines single-column / ≤14 lines double-column); Abstract <18 lines; no method details in Introduction; Related Work before Conclusion by default (2–4 `\paragraph{}` blocks); no `\subsubsection` or lone subsections; Conclusion goes beyond the Abstract; show concrete failure cases and explicit limitations.
@@ -158,7 +158,7 @@ research-taste/
 ├── README_zh.md                               # Chinese overview
 ├── LICENSE                                    # MIT License
 ├── assets/
-│   ├── hero-banner.png
+│   ├── hero-banner.svg
 │   ├── workflow-architecture.svg
 │   ├── archetype1_myth_killer.png
 │   └── positioning_2axis.png
@@ -169,13 +169,15 @@ research-taste/
 ├── research/
 │   └── kaiming-he-analysis.md                 # Deep-dive dossier (8 landmark papers vs. peers, ZH)
 └── .agents/skills/research-taste/           # Installable Agent Skill package
-    ├── SKILL.md                               # Modes 0, 1, 2, D, 4 + research-figure handoff
+    ├── SKILL.md                               # Slim router (Modes 0, 1, 2, D, 4a–4c) + research-figure handoff
     ├── references/
     │   ├── exploration.md                     # From anomalies to falsifiable questions
     │   ├── problem-formulation.md             # Prior work, counterexamples & Six Kaiming Moves
     │   ├── ablation-and-experiments.md        # Controls, interactions, budget & failure cases
     │   ├── data-analysis.md                   # Analysis design & paired_runs.py schema
-    │   └── paper-writing.md                   # Kaiming prose + zlab writing-guide (CC BY 4.0)
+    │   ├── writing-prose.md                   # Story selection, structure & EN/ZH de-hyping
+    │   ├── review-checklist.md                # 8 Kaiming referee checks & claim alignment
+    │   └── latex-and-submission.md            # BibTeX, appendix, layout & preamble snippet
     └── scripts/
         └── paired_runs.py                     # Standalone CSV/JSONL audit & paired plots
 ```

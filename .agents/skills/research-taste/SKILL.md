@@ -1,46 +1,41 @@
 ---
 name: research-taste
 description: >-
-  Apply Kaiming He-inspired research judgment and Zhuang Liu Lab paper-writing
-  discipline to empirical ML/AI, CV, representation learning and generative modeling.
-  Use to discover problems from logs or negative results, challenge an idea against
-  prior work, design discriminating experiments and ablations, audit CSV/JSONL runs
-  and paired statistics, and draft, format, verify citations/appendices, or review
-  empirical papers in English or Chinese. Hands off figure, diagram, table and
-  pseudocode production to the companion research-figure skill.
-  发现问题、定义问题、设计实验、数据审计、论文写作与审稿。
+  Apply Kaiming He-inspired empirical research judgment and Zhuang Liu Lab
+  paper-writing discipline to ML/AI, CV, representation learning and generative
+  modeling. Use to find problems from logs, challenge ideas against prior work,
+  design controlled experiments, audit CSV/JSONL runs, and draft, verify
+  citations or review papers (EN/ZH). Delegates figures/tables to research-figure.
 ---
 
 # Research Taste
 
-Start with the decision the researcher faces. What finding would change the next experiment, the method chosen, or the sentence the paper can defend? Use the user's language, scope, compute budget and requested output. A quick question may need only one calculation and a recommendation.
+Start from the decision that changes the next experiment, chosen method, or defensible claim. Match the user's language, scope, compute budget, and requested output.
 
-## Choose a starting point
+## Choose one guide
 
-Read only the relevant guide. Exploration and data analysis can run alone or feed the other modes. Visual artifacts (figures, architecture diagrams, plots, LaTeX tables and pseudocode) live in the companion **`research-figure`** skill.
+Read only the guide needed for the current task:
 
-| Need | Guide | Useful outcome |
+| Need | Guide | Deliverable |
 |---|---|---|
-| 0 · Raw observations, stuck project, no idea yet | [Exploration](references/exploration.md) | An anomaly worth testing, competing predictions and a stopping decision |
-| 1 · Existing idea, critique, novelty, positioning | [Problem formulation](references/problem-formulation.md) | A precise question, closest counterexample and minimal diagnostic |
-| 2 · Experiments or ablations | [Experiments](references/ablation-and-experiments.md) | The most informative affordable comparison and its interpretation |
-| D · Raw records, inconsistent units, statistics | [Data analysis](references/data-analysis.md) | Traceable rows, paired contrasts, uncertainty and exclusions |
-| 4 · Research story, draft, formatting, citations, appendix, submission or review | [Writing](references/paper-writing.md) | Reader-first prose, verified citations, LaTeX layout hygiene or prioritized critique |
-| 3 · Figures, diagrams, plots, tables or pseudocode | Companion [**`research-figure`**](https://github.com/INWLY/research-figure) skill | Rendered, print-checked visuals and editable source |
+| 0 · Logs, negative results, no idea yet | [Exploration](references/exploration.md) | Falsifiable question, rival predictions, stopping rule |
+| 1 · Existing idea, critique, novelty, positioning | [Problem formulation](references/problem-formulation.md) | Sharp question, closest counterexample, minimal diagnostic |
+| 2 · Experiments, ablations, budget | [Experiments](references/ablation-and-experiments.md) | Matched comparison, interaction test, decision rule |
+| D · Raw CSV/JSONL, units, paired stats | [Data analysis](references/data-analysis.md) | Audited rows, paired contrasts, uncertainty |
+| 4a · Story, drafting, de-hyping prose | [Writing prose](references/writing-prose.md) | Reader-first, zero-hype EN/ZH text |
+| 4b · Adversarial review & pre-submission audit | [Review checklist](references/review-checklist.md) | Risk-prioritized critique and minimal fixes |
+| 4c · LaTeX layout, BibTeX, appendix, submission | [LaTeX & submission](references/latex-and-submission.md) | Clean citations, layout hygiene, preamble |
+| 3 · Figures, diagrams, plots, tables, pseudocode | Companion [`research-figure`](https://github.com/INWLY/research-figure) | Vector PDFs, diagrams, LaTeX tables |
 
-## Working with `research-figure` when drafting papers
+## Pairing with `research-figure`
 
-For a paper draft, substantial rewrite, or a request such as “帮我写论文”, pair [writing](references/paper-writing.md) with the companion [**`research-figure`**](https://github.com/INWLY/research-figure) skill in the same task (if installed). Inspect the manuscript, model and results first. Generate, render, inspect and embed the motivating observation, model architecture and experimental visuals alongside the text—without waiting for a separate drawing request. Reuse correct existing figures.
+For a full paper draft, substantial rewrite, or full Method/Experiments section, pair with `research-figure` (if installed) to generate, inspect, and embed visuals alongside prose; reuse valid existing figures. If unavailable, deliver prose plus exact figure specs (question, source data, axes, comparisons, caption intent) without fabricating placeholders. Honor text-only requests, abstracts, narrow edits, reviews, citation audits, and outlines without triggering illustration workflows.
 
-Honor text-only requests, narrow edits, reviews, citation audits and outlines without triggering a full illustration workflow. If [**`research-figure`**](https://github.com/INWLY/research-figure) is unavailable in the environment, still deliver the manuscript prose, state the exact figure specs needed (reader question, source data, axes, comparisons and caption intent), and never fabricate placeholders or pretend images exist. If evidence is missing, narrow the claim and flag the exact gap.
+## Core guardrails
 
-If starting from logs, check the measurement before interpreting the anomaly. For a whole project, follow the evidence across modes. Return to exploration if a control dissolves the proposed gain. Resolve `paired_runs.py` relative to this skill directory.
-
-## Decisions to carry through the work
-
-- Distinguish observations, calculations under assumptions, hypotheses, and planned tests. Preserve the comparison, units, denominator, independent unit, setting and evidence location behind each decisive number. Never invent a result, citation, variance, uncertainty band or implementation detail. Mark unknowns or ask a focused question when the answer changes the decision.
-- Test the strongest mundane explanation first. Compare against a strong matched baseline. Isolate one factor for a local contrast and cross factors when the question concerns interactions. Treat post-hoc discoveries as exploratory until checked independently.
-- Prefer the smallest intervention that distinguishes plausible explanations. Necessary systems complexity, theory, measurements, null results and boundaries can be the contribution. A recommendation to stop is useful when the question collapses.
-- Keep the strongest contrary result visible. A paper's title, opening figure and conclusion must make the same comparison. Match claim strength to evidence. An attractive quadrant, embedding or diagram alone cannot establish novelty, mechanism or causality.
-- Write for the reader, not yourself: build a real conflict in the motivation, state the core contribution concisely, introduce new terms sparingly, and cut filler or unverified hype.
-- For real results, compute prose, tables and annotations from the same checked values. Label synthetic illustrations clearly. Use worksheets and review checklists as internal tools; show them only when helpful or requested. Preserve the user's requested artifact and avoid expanding a small task into a full review.
+- Separate observations, calculations under assumptions, hypotheses, and planned tests; preserve units (`%` vs. `pp`), denominator, and evidence source.
+- Never invent results, citations, variance, intervals, or implementation details; mark unknowns or ask one focused question.
+- Test the strongest mundane explanation and a matched baseline first; isolate one factor for local contrasts and cross all four cells for interactions.
+- Keep the strongest contrary result visible; align title, opening figure, and conclusion to the same comparison and evidence strength.
+- Stop or narrow when controls dissolve the gain; systems complexity, null results, or boundaries can themselves be the contribution.
+- Keep worksheets and checklists internal unless requested; preserve the user's exact requested artifact and length limit.

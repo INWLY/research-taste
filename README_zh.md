@@ -70,7 +70,7 @@ Mode 1 脱胎于何恺明**放到同期竞争工作中**如何破局的真实切
 
 ## 写作规范（何氏文风 + Princeton zlab `writing-guide`）
 
-Mode 4（`references/paper-writing.md`）融合何恺明零浮夸实证文风与 Princeton Zhuang Liu Lab `writing-guide` 实用准则：
+Mode 4（`references/writing-prose.md`、`review-checklist.md`、`latex-and-submission.md`）融合何恺明零浮夸实证文风与 Princeton Zhuang Liu Lab `writing-guide` 实用准则：
 
 - **读者优先**：开篇建立真实冲突/张力；少造新词（通常 ≤1 个）；用 2–3 句明确写出核心贡献；不夸大结论。
 - **结构与篇幅**：单段单一要点（单栏 5–8 行 / 双栏 ≤14 行）；摘要 <18 行；引言不放方法细节；Related Work 默认放 Conclusion 前（2–4 段 `\paragraph{}`）；禁用 `\subsubsection` 与单子节；Conclusion 须超越摘要；补充失败样例与局限性。
@@ -158,7 +158,7 @@ research-taste/
 ├── README_zh.md                               # 中文说明
 ├── LICENSE                                    # MIT 开源协议
 ├── assets/
-│   ├── hero-banner.png
+│   ├── hero-banner.svg
 │   ├── workflow-architecture.svg
 │   ├── archetype1_myth_killer.png
 │   └── positioning_2axis.png
@@ -169,13 +169,15 @@ research-taste/
 ├── research/
 │   └── kaiming-he-analysis.md                 # 深度调研底稿：何恺明 8 篇代表作 × 同期工作
 └── .agents/skills/research-taste/           # 可直接安装的 Agent Skill 本体
-    ├── SKILL.md                               # Modes 0、1、2、D、4 与 research-figure 协同入口
+    ├── SKILL.md                               # 精简路由入口（Modes 0、1、2、D、4a–4c）与协同规则
     ├── references/
     │   ├── exploration.md                     # 从异常出发寻找问题
     │   ├── problem-formulation.md             # 先例、反例与六大何氏算子
     │   ├── ablation-and-experiments.md        # 对照、交互、预算与失败样例
-    │   ├── data-analysis.md                   # 分析设计与数据约定
-    │   └── paper-writing.md                   # 何氏文风 + zlab writing-guide（CC BY 4.0）
+    │   ├── data-analysis.md                   # 分析设计与 paired_runs.py 约定
+    │   ├── writing-prose.md                   # 叙事选型、章节结构与中英去浮夸
+    │   ├── review-checklist.md                # 8 项何氏对抗审稿清单与证据核对
+    │   └── latex-and-submission.md            # 引用清洗、附录、版面与导言区宏
     └── scripts/
         └── paired_runs.py                     # 独立 CSV / JSONL 配对审计与绘图
 ```
